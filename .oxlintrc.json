@@ -29,6 +29,12 @@
         "react/refs": "off",
         "react/purity": "off"
       }
+    },
+    {
+      "files": ["registry/wake-slider/WakeSlider.tsx"],
+      "rules": {
+        "react/refs": "off"
+      }
     }
   ],
   "ignorePatterns": ["dist", "src/routeTree.gen.ts"]

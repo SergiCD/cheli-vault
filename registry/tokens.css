@@ -1,6 +1,6 @@
 /*
  * Design tokens the Bencho blocks read (light theme only).
- * From Bencho by Lorenzo Cabra, MIT licence: https://github.com/cabralorenzo/bencho
+ * Based on Bencho by Lorenzo Cabra, MIT licence: https://github.com/cabralorenzo/bencho
  */
 :root {
   --font-ui: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
