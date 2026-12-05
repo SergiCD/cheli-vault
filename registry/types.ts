@@ -1,0 +1,75 @@
+/**
+ * The shape every `registry/<slug>/meta.ts` must follow.
+ *
+ * The home page reads it to draw the grid and search, and the detail page
+ * reads it to build the settings panel and the props table.
+ */
+
+/** Fields every prop shares, whatever its type. */
+interface BasePropMeta {
+  /** The prop name exactly as the component receives it, e.g. `duration`. */
+  name: string
+  /** One short sentence shown in the props table. */
+  description: string
+}
+
+/** A number, drawn as a slider when `min` and `max` are set. */
+interface NumberPropMeta extends BasePropMeta {
+  type: 'number'
+  default: number
+  min?: number
+  max?: number
+  step?: number
+}
+
+/** An on/off switch. */
+interface BooleanPropMeta extends BasePropMeta {
+  type: 'boolean'
+  default: boolean
+}
+
+/** Free text. */
+interface StringPropMeta extends BasePropMeta {
+  type: 'string'
+  default: string
+}
+
+/** A colour, drawn as a colour picker. */
+interface ColorPropMeta extends BasePropMeta {
+  type: 'color'
+  /** A CSS colour, e.g. `#0a0a0a`. */
+  default: string
+}
+
+/** One choice from a fixed list, drawn as a dropdown. */
+interface SelectPropMeta extends BasePropMeta {
+  type: 'select'
+  options: readonly string[]
+  default: string
+}
+
+/**
+ * One prop of a component. `type` decides which of the shapes above applies,
+ * so TypeScript only allows `min` on numbers and `options` on selects.
+ */
+export type PropMeta = NumberPropMeta | BooleanPropMeta | StringPropMeta | ColorPropMeta | SelectPropMeta
+
+/** The card of one component in the vault. */
+export interface ComponentMeta {
+  /** URL-safe id; must match the folder name, e.g. `rolling-counter`. */
+  slug: string
+  /** Display name, e.g. `Rolling counter`. */
+  name: string
+  /** One sentence for the home card. Spanish, like all UI text. */
+  description: string
+  /** Extra words the search should match, e.g. `['número', 'animación']`. */
+  tags: readonly string[]
+  /** SPDX id of the original license, e.g. `MIT`. */
+  license: string
+  /** Who made the original, so we always credit them. */
+  author: {
+    name: string
+    url?: string
+  }
+  props: readonly PropMeta[]
+}
