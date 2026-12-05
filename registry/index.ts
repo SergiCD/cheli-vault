@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react'
 import type { ComponentMeta } from './types'
 
 // Vite finds every `registry/<slug>/meta.ts` at build time, so adding a
@@ -8,3 +9,12 @@ const modules = import.meta.glob<{ meta: ComponentMeta }>('./*/meta.ts', { eager
 export const components: readonly ComponentMeta[] = Object.values(modules)
   .map((module) => module.meta)
   .toSorted((a, b) => a.name.localeCompare(b.name))
+
+// Each folder may also have a `preview.tsx` that renders the component with
+// its default props; the home card draws it live.
+const previewModules = import.meta.glob<{ default: ComponentType }>('./*/preview.tsx', { eager: true })
+
+/** The live preview of each component, keyed by slug. */
+export const previews: Readonly<Record<string, ComponentType>> = Object.fromEntries(
+  Object.entries(previewModules).map(([path, module]) => [path.split('/')[1], module.default]),
+)
