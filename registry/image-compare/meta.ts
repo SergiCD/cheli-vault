@@ -1,0 +1,14 @@
+import type { ComponentMeta } from '../types'
+
+export const meta: ComponentMeta = {
+  slug: 'image-compare',
+  name: 'Image compare',
+  description: 'Arrastra la línea para comparar dos imágenes; si la lanzas, se desliza hasta el borde.',
+  tags: ['imagen', 'foto', 'antes y después'],
+  license: 'MIT',
+  author: { name: 'Lorenzo Cabra (Bencho)', url: 'https://bencho.dev' },
+  props: [
+    { name: 'labels', type: 'boolean', default: true, description: 'Show the Before and After tags.' },
+    { name: 'corner', type: 'number', default: 20, min: 0, max: 28, description: 'Corner radius in pixels.' },
+  ],
+}
