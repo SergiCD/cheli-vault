@@ -1,4 +1,4 @@
-// From Bencho by Lorenzo Cabra, MIT licence: https://github.com/cabralorenzo/bencho
+// Based on Bencho by Lorenzo Cabra, MIT licence: https://github.com/cabralorenzo/bencho
 import { useEffect, useRef, useState } from 'react'
 import { Minus, Plus } from 'lucide-react'
 
