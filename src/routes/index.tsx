@@ -39,7 +39,7 @@ function Home() {
       </p>
 
       {results.length > 0 && (
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-6 grid gap-4 md:grid-cols-2">
           {results.map((component) => (
             <li key={component.slug}>
               <ComponentCard component={component} />

@@ -1,6 +1,9 @@
 /* Tailwind brings its reset (preflight) and every utility class. */
 @import 'tailwindcss';
 
+/* The tokens the copied Bencho blocks read (--ink, --card, --signal…). */
+@import '../registry/tokens.css';
+
 /*
  * Design tokens live here as Tailwind theme variables, so `bg-canvas` or
  * `text-ink` work as classes. The visual direction comes in the first UI PR;
