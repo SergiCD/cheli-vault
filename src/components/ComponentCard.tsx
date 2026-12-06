@@ -1,6 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import { SlidersHorizontal } from 'lucide-react'
-import { previews } from '@registry/index'
+import { useRef } from 'react'
+import { DemoButton } from '@/components/DemoButton'
+import { demos, previews } from '@registry/index'
 import type { ComponentMeta } from '@registry/types'
 
 interface ComponentCardProps {
@@ -9,12 +11,15 @@ interface ComponentCardProps {
 
 /**
  * One tile of the home wall: the live component on a grey tile, its name in
- * a pill and a settings button, both leading to its page. They show on hover
+ * a pill and a settings button, both leading to its page, and a play button
+ * that acts out what the component does. They show on hover
  * or focus, and always on touch screens. The tile itself is not a link, so
  * the component stays playable.
  */
 export function ComponentCard({ component }: ComponentCardProps) {
   const Preview = previews[component.slug]
+  const demo = demos[component.slug]
+  const previewRef = useRef<HTMLDivElement>(null)
   // Hidden until the tile is hovered or focused, on screens that can hover.
   const reveal =
     'transition-opacity duration-200 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0'
@@ -24,7 +29,13 @@ export function ComponentCard({ component }: ComponentCardProps) {
       aria-label={component.name}
       className="group relative flex min-h-[300px] items-center justify-center overflow-hidden rounded-tile bg-tile px-6 py-16"
     >
-      {Preview ? <Preview /> : <p className="text-sm text-muted">{component.description}</p>}
+      {Preview ? (
+        <div ref={previewRef}>
+          <Preview />
+        </div>
+      ) : (
+        <p className="text-sm text-muted">{component.description}</p>
+      )}
       <h2 className={`absolute bottom-4 left-4 ${reveal}`}>
         <Link
           to="/components/$slug"
@@ -44,6 +55,7 @@ export function ComponentCard({ component }: ComponentCardProps) {
         </Link>
       </h2>
       <div className={`absolute right-4 bottom-4 flex gap-2 ${reveal}`}>
+        {demo && <DemoButton target={previewRef} steps={demo} name={component.name} />}
         <Link
           to="/components/$slug"
           params={{ slug: component.slug }}

@@ -1,10 +1,11 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { CodeView } from '@/components/CodeView'
+import { DemoButton } from '@/components/DemoButton'
 import { PropsTable } from '@/components/PropsTable'
 import { SettingsPanel } from '@/components/SettingsPanel'
 import { defaultValues } from '@registry/defaults'
-import { components, previews, sources } from '@registry/index'
+import { components, demos, previews, sources } from '@registry/index'
 import type { ComponentMeta } from '@registry/types'
 import { usageSnippet } from '@registry/usage'
 
@@ -36,6 +37,8 @@ function ComponentPage() {
 
 function ComponentDetail({ component }: { component: ComponentMeta }) {
   const Preview = previews[component.slug]
+  const demo = demos[component.slug]
+  const previewRef = useRef<HTMLDivElement>(null)
   const [values, setValues] = useState(() => defaultValues(component.props))
   const [view, setView] = useState<'preview' | 'code'>('preview')
   const changed = component.props.some((prop) => values[prop.name] !== prop.default)
@@ -81,7 +84,21 @@ function ComponentDetail({ component }: { component: ComponentMeta }) {
             ))}
           </div>
           {view === 'preview' ? (
-            Preview && <Preview {...values} />
+            <>
+              {Preview && (
+                <div ref={previewRef}>
+                  <Preview {...values} />
+                </div>
+              )}
+              {demo && (
+                <DemoButton
+                  target={previewRef}
+                  steps={demo}
+                  name={component.name}
+                  className="absolute right-3 bottom-3"
+                />
+              )}
+            </>
           ) : (
             <CodeView usage={usageSnippet(componentName, component.props, values)} files={files} />
           )}
