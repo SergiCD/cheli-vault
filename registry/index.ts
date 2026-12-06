@@ -12,9 +12,12 @@ export const components: readonly ComponentMeta[] = Object.values(modules)
 
 // Each folder may also have a `preview.tsx` that renders the component with
 // its default props; the home card draws it live.
-const previewModules = import.meta.glob<{ default: ComponentType }>('./*/preview.tsx', { eager: true })
+const previewModules = import.meta.glob<{ default: ComponentType<PreviewProps> }>('./*/preview.tsx', { eager: true })
+
+/** Prop values by name, as the settings panel tunes them. */
+export type PreviewProps = Record<string, unknown>
 
 /** The live preview of each component, keyed by slug. */
-export const previews: Readonly<Record<string, ComponentType>> = Object.fromEntries(
+export const previews: Readonly<Record<string, ComponentType<PreviewProps>>> = Object.fromEntries(
   Object.entries(previewModules).map(([path, module]) => [path.split('/')[1], module.default]),
 )
