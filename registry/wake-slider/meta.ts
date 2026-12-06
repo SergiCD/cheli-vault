@@ -8,14 +8,14 @@ export const meta: ComponentMeta = {
   license: 'MIT',
   author: { name: 'Lorenzo Cabra (Bencho)', url: 'https://bencho.dev' },
   props: [
-    { name: 'bars', type: 'number', default: 36, min: 12, max: 64, description: 'How many bars make the track.' },
+    { name: 'bars', type: 'number', default: 36, min: 12, max: 64, description: 'Cuántas barras forman la pista.' },
     {
       name: 'wake',
       type: 'number',
       default: 60,
       min: 0,
       max: 100,
-      description: 'How high the bars rise behind a fast drag.',
+      description: 'Cuánto suben las barras tras un arrastre rápido.',
     },
   ],
 }

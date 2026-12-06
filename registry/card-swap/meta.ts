@@ -8,7 +8,14 @@ export const meta: ComponentMeta = {
   license: 'MIT',
   author: { name: 'Lorenzo Cabra (Bencho)', url: 'https://bencho.dev' },
   props: [
-    { name: 'auto', type: 'boolean', default: false, description: 'Swap by itself every few seconds.' },
-    { name: 'every', type: 'number', default: 4, min: 2, max: 8, description: 'Seconds between swaps, with auto on.' },
+    { name: 'auto', type: 'boolean', default: false, description: 'Cambia de tarjeta sola cada pocos segundos.' },
+    {
+      name: 'every',
+      type: 'number',
+      default: 4,
+      min: 2,
+      max: 8,
+      description: 'Segundos entre cambios, con auto activado.',
+    },
   ],
 }

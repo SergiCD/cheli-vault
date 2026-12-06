@@ -8,7 +8,7 @@ export const meta: ComponentMeta = {
   license: 'MIT',
   author: { name: 'Lorenzo Cabra (Bencho)', url: 'https://bencho.dev' },
   props: [
-    { name: 'labels', type: 'boolean', default: true, description: 'Show the Before and After tags.' },
-    { name: 'corner', type: 'number', default: 20, min: 0, max: 28, description: 'Corner radius in pixels.' },
+    { name: 'labels', type: 'boolean', default: true, description: 'Muestra las etiquetas de cada lado.' },
+    { name: 'corner', type: 'number', default: 20, min: 0, max: 28, description: 'Radio de las esquinas, en píxeles.' },
   ],
 }
