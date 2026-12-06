@@ -1,0 +1,12 @@
+# Image credits
+
+Pictures used in the component previews. Each line keeps the original file
+name so its source can be traced; the authors are credited in the site footer.
+
+| File                  | Original file                                                        | Source    |
+| --------------------- | -------------------------------------------------------------------- | --------- |
+| `neon-moth.jpg`       | `carrusel_1.webp`                                                    | To credit |
+| `flower-portrait.jpg` | `girl.jpg`                                                           | To credit |
+| `poppy-blur.jpg`      | `Captura de pantalla 2026-12-05 a las 22.48.23.png`                  | To credit |
+| `lily-halftone.jpg`   | `Captura de pantalla 2026-12-05 a las 22.57.41.png`                  | To credit |
+| `paint-swirl.jpg`     | `SaveClip.App_652151618_18509762713073451_1831261892037784780_n.jpg` | To credit |
