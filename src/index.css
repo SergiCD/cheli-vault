@@ -1,22 +1,26 @@
 /* Tailwind brings its reset (preflight) and every utility class. */
 @import 'tailwindcss';
 
-/* The tokens the copied Bencho blocks read (--ink, --card, --signal…). */
+/* Inter, self-hosted: the face the Bencho-based blocks are drawn with. */
+@import '@fontsource-variable/inter';
+
+/* The tokens the Bencho-based blocks read (--ink, --card, --signal…). */
 @import '../registry/tokens.css';
 
 /*
  * Design tokens live here as Tailwind theme variables, so `bg-canvas` or
- * `text-ink` work as classes. The visual direction comes in the first UI PR;
- * for now only the basics the empty home page needs.
+ * `text-ink` work as classes. The look follows bencho.dev: a white page,
+ * soft grey tiles with big round corners, and a wall that fills the width.
  */
 @theme {
-  --color-canvas: #fafafa;
-  --color-ink: #0a0a0a;
-  --color-muted: #737373;
-  --color-surface: #ffffff;
-  --color-line: #e5e5e5;
+  --font-sans: 'Inter Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --color-canvas: #ffffff;
+  --color-ink: #17181a;
+  --color-muted: #6f6e68;
+  --color-tile: rgb(23 24 26 / 0.06);
+  --radius-tile: 28px;
 }
 
 body {
-  @apply bg-canvas text-ink antialiased;
+  @apply bg-canvas font-sans text-ink antialiased;
 }

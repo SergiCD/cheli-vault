@@ -5,30 +5,22 @@ interface ComponentCardProps {
   component: ComponentMeta
 }
 
-/** One tile of the home grid: the live component on top, its card below. */
+/**
+ * One tile of the home wall: the live component on a grey tile, with its
+ * name in a pill that shows on hover (always on touch screens).
+ */
 export function ComponentCard({ component }: ComponentCardProps) {
   const Preview = previews[component.slug]
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface">
-      {Preview && (
-        <div className="flex h-[440px] items-center justify-center overflow-hidden border-b border-line bg-canvas">
-          <Preview />
-        </div>
-      )}
-      <div className="flex flex-1 flex-col gap-2 p-5">
-        <h2 className="font-medium">{component.name}</h2>
-        <p className="text-sm text-muted">{component.description}</p>
-        {component.tags.length > 0 && (
-          <ul className="mt-auto flex flex-wrap gap-1.5 pt-3" aria-label="Etiquetas">
-            {component.tags.map((tag) => (
-              <li key={tag} className="rounded-full bg-canvas px-2.5 py-0.5 text-xs text-muted">
-                {tag}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+    <article
+      aria-label={component.name}
+      className="group relative flex min-h-[300px] items-center justify-center overflow-hidden rounded-tile bg-tile px-6 py-16"
+    >
+      {Preview ? <Preview /> : <p className="text-sm text-muted">{component.description}</p>}
+      <h2 className="pointer-events-none absolute bottom-4 left-4 rounded-full bg-canvas px-3 py-1.5 text-sm font-medium shadow-sm transition-opacity duration-200 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0">
+        {component.name}
+      </h2>
     </article>
   )
 }
