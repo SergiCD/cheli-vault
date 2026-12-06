@@ -1,0 +1,75 @@
+/* ══ Ring stamp ════════════════════════════════════════════
+   Everything takes the ink colour from `color` on the button,
+   so one prop recolours the whole seal. */
+.rst {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rst svg {
+  display: block;
+  overflow: visible;
+}
+
+.rst:focus-visible {
+  outline: 2px solid var(--focus, #2231dd);
+  outline-offset: 4px;
+}
+
+.rst-edge {
+  fill: #fff;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.rst-inner {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+}
+
+.rst-text {
+  fill: currentColor;
+  font-family: var(--font-ui, sans-serif);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  /* keep the spaces around the dots, or the join of the loop shows */
+  white-space: pre;
+}
+
+/* the centre stays still and leans in a little on hover */
+.rst-core {
+  transform-box: view-box;
+  transform-origin: center;
+  transition: transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rst:hover .rst-core {
+  transform: scale(1.08) rotate(-8deg);
+}
+
+.rst-star {
+  fill: currentColor;
+  opacity: 0.12;
+}
+
+.rst-mono {
+  fill: currentColor;
+  font-family: var(--font-ui, sans-serif);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-anchor: middle;
+}
+
+.rst[aria-pressed='true'] .rst-text {
+  opacity: 0.55;
+}
