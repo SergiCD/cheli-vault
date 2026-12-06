@@ -21,3 +21,26 @@ export type PreviewProps = Record<string, unknown>
 export const previews: Readonly<Record<string, ComponentType<PreviewProps>>> = Object.fromEntries(
   Object.entries(previewModules).map(([path, module]) => [path.split('/')[1], module.default]),
 )
+
+// The source files of every component (not its preview or card), loaded as
+// text only when the code tab asks for them.
+const sourceModules = import.meta.glob<string>(['./*/*.tsx', './*/*.css', '!./*/preview.tsx'], {
+  query: '?raw',
+  import: 'default',
+})
+
+/** One file of a component's source, read on demand. */
+export interface SourceFile {
+  name: string
+  load: () => Promise<string>
+}
+
+/** Each component's source files, keyed by slug, the component before its styles. */
+export const sources: Readonly<Record<string, readonly SourceFile[]>> = Object.entries(sourceModules).reduce<
+  Record<string, SourceFile[]>
+>((bySlug, [path, load]) => {
+  const [, slug, name] = path.split('/')
+  ;(bySlug[slug] ??= []).push({ name, load })
+  bySlug[slug].sort((a, b) => Number(a.name.endsWith('.css')) - Number(b.name.endsWith('.css')))
+  return bySlug
+}, {})

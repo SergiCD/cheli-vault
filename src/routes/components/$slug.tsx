@@ -1,13 +1,15 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
+import { CodeView } from '@/components/CodeView'
 import { PropsTable } from '@/components/PropsTable'
 import { SettingsPanel } from '@/components/SettingsPanel'
 import { defaultValues } from '@registry/defaults'
-import { components, previews } from '@registry/index'
+import { components, previews, sources } from '@registry/index'
 import type { ComponentMeta } from '@registry/types'
+import { usageSnippet } from '@registry/usage'
 
-// The detail page of one component: the block large on its stage, a panel
-// to tune its props live, and its props table below. `$slug` is the folder
+// The detail page of one component: the block large on its stage (or its
+// code), a panel to tune its props live, and its props table below. `$slug` is the folder
 // name in registry/.
 export const Route = createFileRoute('/components/$slug')({
   component: ComponentPage,
@@ -35,7 +37,11 @@ function ComponentPage() {
 function ComponentDetail({ component }: { component: ComponentMeta }) {
   const Preview = previews[component.slug]
   const [values, setValues] = useState(() => defaultValues(component.props))
+  const [view, setView] = useState<'preview' | 'code'>('preview')
   const changed = component.props.some((prop) => values[prop.name] !== prop.default)
+  const files = sources[component.slug] ?? []
+  // The component's name is its main file's: `Counter.tsx` → `Counter`.
+  const componentName = files[0]?.name.replace(/\.tsx$/, '') ?? 'Component'
 
   return (
     <main className="flex flex-col gap-3 p-3 sm:p-5">
@@ -56,7 +62,29 @@ function ComponentDetail({ component }: { component: ComponentMeta }) {
               />
             </svg>
           </Link>
-          {Preview && <Preview {...values} />}
+          <div
+            role="tablist"
+            aria-label="Vista"
+            className="absolute top-3 left-1/2 flex -translate-x-1/2 gap-1 rounded-full bg-canvas p-1 shadow-sm"
+          >
+            {(['preview', 'code'] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                role="tab"
+                aria-selected={view === option}
+                onClick={() => setView(option)}
+                className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:outline-none ${view === option ? 'bg-ink text-canvas' : 'text-muted hover:text-ink'}`}
+              >
+                {option === 'preview' ? 'Vista previa' : 'Código'}
+              </button>
+            ))}
+          </div>
+          {view === 'preview' ? (
+            Preview && <Preview {...values} />
+          ) : (
+            <CodeView usage={usageSnippet(componentName, component.props, values)} files={files} />
+          )}
         </div>
 
         <aside className="flex flex-col gap-4 rounded-[22px] bg-canvas p-5 lg:w-80">
