@@ -9,7 +9,7 @@
 interface BasePropMeta {
   /** The prop name exactly as the component receives it, e.g. `duration`. */
   name: string
-  /** One short sentence shown in the props table. */
+  /** One short sentence shown in the props table. Spanish, like all UI text. */
   description: string
 }
 
