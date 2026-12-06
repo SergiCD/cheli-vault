@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { SlidersHorizontal } from 'lucide-react'
 import { previews } from '@registry/index'
 import type { ComponentMeta } from '@registry/types'
 
@@ -7,13 +8,16 @@ interface ComponentCardProps {
 }
 
 /**
- * One tile of the home wall: the live component on a grey tile, and its name
- * in a pill that links to its page. The pill shows on hover or focus, and
- * always on touch screens. The tile itself is not a link, so the component
- * stays playable.
+ * One tile of the home wall: the live component on a grey tile, its name in
+ * a pill and a settings button, both leading to its page. They show on hover
+ * or focus, and always on touch screens. The tile itself is not a link, so
+ * the component stays playable.
  */
 export function ComponentCard({ component }: ComponentCardProps) {
   const Preview = previews[component.slug]
+  // Hidden until the tile is hovered or focused, on screens that can hover.
+  const reveal =
+    'transition-opacity duration-200 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0'
 
   return (
     <article
@@ -21,7 +25,7 @@ export function ComponentCard({ component }: ComponentCardProps) {
       className="group relative flex min-h-[300px] items-center justify-center overflow-hidden rounded-tile bg-tile px-6 py-16"
     >
       {Preview ? <Preview /> : <p className="text-sm text-muted">{component.description}</p>}
-      <h2 className="absolute bottom-4 left-4 transition-opacity duration-200 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0">
+      <h2 className={`absolute bottom-4 left-4 ${reveal}`}>
         <Link
           to="/components/$slug"
           params={{ slug: component.slug }}
@@ -39,6 +43,17 @@ export function ComponentCard({ component }: ComponentCardProps) {
           </svg>
         </Link>
       </h2>
+      <div className={`absolute right-4 bottom-4 flex gap-2 ${reveal}`}>
+        <Link
+          to="/components/$slug"
+          params={{ slug: component.slug }}
+          aria-label={`Abrir los ajustes de ${component.name}`}
+          title="Ajustes"
+          className="grid size-9 place-items-center rounded-full bg-canvas text-ink shadow-sm transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:outline-none"
+        >
+          <SlidersHorizontal size={16} strokeWidth={2} aria-hidden="true" />
+        </Link>
+      </div>
     </article>
   )
 }
