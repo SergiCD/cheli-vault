@@ -73,3 +73,21 @@ export interface ComponentMeta {
   }
   props: readonly PropMeta[]
 }
+
+/**
+ * A point on a component, for its demo: fractions of its box (`x: 0.5, y: 0.5`
+ * is the middle), or the middle of an element inside it, found by selector.
+ */
+export type DemoPoint = { x: number; y: number } | { target: string }
+
+/**
+ * One step of a component's demo, played by a simulated mouse. `move` glides
+ * the cursor; `click` presses and releases (after moving to `at`); `drag`
+ * presses where the cursor is, glides through `path` and releases; `wait`
+ * pauses. Durations are in milliseconds.
+ */
+export type DemoStep =
+  | { do: 'move'; to: DemoPoint; ms?: number }
+  | { do: 'click'; at?: DemoPoint }
+  | { do: 'drag'; path: readonly DemoPoint[]; ms?: number }
+  | { do: 'wait'; ms: number }

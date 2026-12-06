@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import type { ComponentMeta } from './types'
+import type { ComponentMeta, DemoStep } from './types'
 
 // Vite finds every `registry/<slug>/meta.ts` at build time, so adding a
 // component folder is enough for it to show up on the home page.
@@ -44,3 +44,12 @@ export const sources: Readonly<Record<string, readonly SourceFile[]>> = Object.e
   bySlug[slug].sort((a, b) => Number(a.name.endsWith('.css')) - Number(b.name.endsWith('.css')))
   return bySlug
 }, {})
+
+// Each folder may also have a `demo.ts`: the steps the play button acts out
+// with a simulated mouse.
+const demoModules = import.meta.glob<{ demo: readonly DemoStep[] }>('./*/demo.ts', { eager: true })
+
+/** The demo of each component that has one, keyed by slug. */
+export const demos: Readonly<Record<string, readonly DemoStep[]>> = Object.fromEntries(
+  Object.entries(demoModules).map(([path, module]) => [path.split('/')[1], module.demo]),
+)
