@@ -26,11 +26,14 @@ export async function playDemo(
   const box = root.getBoundingClientRect()
   let at = { x: box.left + box.width * 0.75, y: box.bottom + 24 }
   let pressed: Element | null = null
+  // The element under the cursor, so entering and leaving can be announced.
+  let hovered: Element | null = null
 
   const show = () => onCursor({ ...at, pressed: pressed !== null })
-  const send = (type: string, target: Element | null) => {
+  const send = (type: string, target: Element | null, relatedTarget: Element | null = null) => {
     target?.dispatchEvent(
       new PointerEvent(type, {
+        relatedTarget,
         bubbles: true,
         cancelable: true,
         composed: true,
@@ -57,6 +60,13 @@ export async function playDemo(
       target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: at.x, clientY: at.y }))
     show()
   }
+  // pointerout/pointerover are what React builds onPointerEnter/onPointerLeave from.
+  const hover = (next: Element | null) => {
+    if (next === hovered) return
+    send('pointerout', hovered, next)
+    send('pointerover', next, hovered)
+    hovered = next
+  }
   const glide = async (to: { x: number; y: number }, ms: number) => {
     const from = at
     const start = performance.now()
@@ -66,7 +76,8 @@ export async function playDemo(
       const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2
       at = { x: from.x + (to.x - from.x) * eased, y: from.y + (to.y - from.y) * eased }
       show()
-      send('pointermove', pressed ?? document.elementFromPoint(at.x, at.y))
+      hover(document.elementFromPoint(at.x, at.y))
+      send('pointermove', pressed ?? hovered)
       if (t === 1) return
     }
   }
@@ -95,6 +106,7 @@ export async function playDemo(
     if (!(error instanceof DOMException && error.name === 'AbortError')) throw error
   } finally {
     if (pressed) release(false)
+    hover(null)
     onCursor(null)
   }
 }

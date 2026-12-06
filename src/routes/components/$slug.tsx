@@ -126,7 +126,7 @@ function ComponentDetail({ component }: { component: ComponentMeta }) {
 
           <p className="text-muted">{component.description}</p>
           <p className="mt-auto text-sm text-muted">
-            Basado en{' '}
+            {component.license === 'own' ? 'Creado por ' : 'Basado en '}
             {component.author.url ? (
               <a
                 href={component.author.url}
@@ -139,7 +139,11 @@ function ComponentDetail({ component }: { component: ComponentMeta }) {
             ) : (
               component.author.name
             )}
-            . Licencia {component.license}.
+            {component.license === 'own'
+              ? component.madeFor
+                ? ` para ${component.madeFor}.`
+                : '.'
+              : `. Licencia ${component.license}.`}
           </p>
         </aside>
       </section>
