@@ -1,9 +1,14 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { useState } from 'react'
 import { PropsTable } from '@/components/PropsTable'
+import { SettingsPanel } from '@/components/SettingsPanel'
+import { defaultValues } from '@registry/defaults'
 import { components, previews } from '@registry/index'
+import type { ComponentMeta } from '@registry/types'
 
-// The detail page of one component: the block large on its stage, its card
-// beside it, and its props below. `$slug` is the folder name in registry/.
+// The detail page of one component: the block large on its stage, a panel
+// to tune its props live, and its props table below. `$slug` is the folder
+// name in registry/.
 export const Route = createFileRoute('/components/$slug')({
   component: ComponentPage,
 })
@@ -11,7 +16,6 @@ export const Route = createFileRoute('/components/$slug')({
 function ComponentPage() {
   const { slug } = Route.useParams()
   const component = components.find((candidate) => candidate.slug === slug)
-  const Preview = previews[slug]
 
   if (!component) {
     return (
@@ -23,6 +27,15 @@ function ComponentPage() {
       </main>
     )
   }
+
+  // The key starts the settings afresh when you move to another component.
+  return <ComponentDetail key={component.slug} component={component} />
+}
+
+function ComponentDetail({ component }: { component: ComponentMeta }) {
+  const Preview = previews[component.slug]
+  const [values, setValues] = useState(() => defaultValues(component.props))
+  const changed = component.props.some((prop) => values[prop.name] !== prop.default)
 
   return (
     <main className="flex flex-col gap-3 p-3 sm:p-5">
@@ -43,19 +56,30 @@ function ComponentPage() {
               />
             </svg>
           </Link>
-          {Preview && <Preview />}
+          {Preview && <Preview {...values} />}
         </div>
 
-        <aside className="flex flex-col gap-4 rounded-[22px] bg-canvas p-6 lg:w-80">
-          <h1 className="text-xl font-semibold tracking-tight">{component.name}</h1>
+        <aside className="flex flex-col gap-4 rounded-[22px] bg-canvas p-5 lg:w-80">
+          <div className="flex items-center justify-between gap-3">
+            <h1 className="text-xl font-semibold tracking-tight">{component.name}</h1>
+            {changed && (
+              <button
+                type="button"
+                onClick={() => setValues(defaultValues(component.props))}
+                className="rounded-full px-3 py-1 text-sm text-muted transition-colors hover:bg-tile hover:text-ink focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:outline-none"
+              >
+                Restablecer
+              </button>
+            )}
+          </div>
+
+          <SettingsPanel
+            props={component.props}
+            values={values}
+            onChange={(name, value) => setValues((current) => ({ ...current, [name]: value }))}
+          />
+
           <p className="text-muted">{component.description}</p>
-          <ul className="flex flex-wrap gap-1.5" aria-label="Etiquetas">
-            {component.tags.map((tag) => (
-              <li key={tag} className="rounded-full bg-tile px-2.5 py-0.5 text-xs text-muted">
-                {tag}
-              </li>
-            ))}
-          </ul>
           <p className="mt-auto text-sm text-muted">
             Basado en{' '}
             {component.author.url ? (
