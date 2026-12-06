@@ -64,8 +64,10 @@ export interface ComponentMeta {
   description: string
   /** Extra words the search should match, e.g. `['número', 'animación']`. */
   tags: readonly string[]
-  /** SPDX id of the original license, e.g. `MIT`. */
+  /** SPDX id of the original license, e.g. `MIT`, or `own` for Sergi's own work. */
   license: string
+  /** For own work: the project it was first built for, e.g. `Unta'l`. */
+  madeFor?: string
   /** Who made the original, so we always credit them. */
   author: {
     name: string
