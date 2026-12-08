@@ -11,8 +11,8 @@ interface ComponentCardProps {
 
 /**
  * One tile of the home wall: the live component on a grey tile, its name in
- * a pill and a settings button, both leading to its page, and a play button
- * that acts out what the component does. They show on hover
+ * a pill (always shown) and a settings button, both leading to its page, and
+ * a play button that acts out what the component does. The buttons show on hover
  * or focus, and always on touch screens. The tile itself is not a link, so
  * the component stays playable.
  */
@@ -36,7 +36,7 @@ export function ComponentCard({ component }: ComponentCardProps) {
       ) : (
         <p className="text-sm text-muted">{component.description}</p>
       )}
-      <h2 className={`absolute bottom-4 left-4 ${reveal}`}>
+      <h2 className="absolute bottom-4 left-4">
         <Link
           to="/components/$slug"
           params={{ slug: component.slug }}

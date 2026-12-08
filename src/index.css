@@ -11,6 +11,7 @@
  * Design tokens live here as Tailwind theme variables, so `bg-canvas` or
  * `text-ink` work as classes. The look follows bencho.dev: a white page,
  * soft grey tiles with big round corners, and a wall that fills the width.
+ * Dark mode redefines the same names, so no class changes.
  */
 @theme {
   --font-sans: 'Inter Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -19,6 +20,23 @@
   --color-muted: #6f6e68;
   --color-tile: rgb(23 24 26 / 0.06);
   --radius-tile: 28px;
+}
+
+/* Dark: when the system asks for it, unless the visitor picked light, or
+   when the visitor picked dark. The theme button sets data-theme on <html>. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-canvas: #0c0c0c;
+    --color-ink: #f2f2f2;
+    --color-muted: #9a9a9a;
+    --color-tile: rgb(255 255 255 / 0.07);
+  }
+}
+:root[data-theme='dark'] {
+  --color-canvas: #0c0c0c;
+  --color-ink: #f2f2f2;
+  --color-muted: #9a9a9a;
+  --color-tile: rgb(255 255 255 / 0.07);
 }
 
 body {
