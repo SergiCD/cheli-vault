@@ -1,5 +1,5 @@
 /*
- * Design tokens the Bencho blocks read (light theme only).
+ * Design tokens the Bencho blocks read (light by default; dark with the system or data-theme="dark").
  * Based on Bencho by Lorenzo Cabra, MIT licence: https://github.com/cabralorenzo/bencho
  */
 :root {
@@ -39,4 +39,74 @@
   --ok: #15803d;
   --ember: #b8431c;
   color-scheme: light;
+}
+
+/* Dark: chosen with data-theme="dark" on <html>, or by the system unless data-theme="light". */
+
+[data-theme='dark'] {
+  --bg: #000000;
+  --board: #1a1a1a;
+  --card: #0a0a0a;
+  --surface: #0f0f0f;
+  --surface-2: #181818;
+  --surface-3: #202020;
+  --ink: #ffffff;
+  --ink-rgb: 255, 255, 255;
+  --ink-2: #b4b4b4;
+  --ink-3: #9a9a9a;
+  --ink-4: #828282;
+  --ink-5: #6b6b6b;
+  --on-ink: #000000;
+  --on-ink-rgb: 0, 0, 0;
+  --slab: #1a1a1a;
+  --on-slab: #ffffff;
+  --slab-dark: #262626;
+  --fill-slab: #262626;
+  --fill-on: #ffffff;
+  --fill-on-rgb: 255, 255, 255;
+  --pane-edge: rgba(255, 255, 255, 0.08);
+  --pane-thumb: rgba(255, 255, 255, 0.07);
+  --inlay: rgba(255, 255, 255, 0.1);
+  --inlay-hi: rgba(255, 255, 255, 0.09);
+  --elev-rgb: 32, 32, 32;
+  --shadow-rgb: 0, 0, 0;
+  --wash: 0.09;
+  --pick: #3aa9ff;
+  --ok: #34d17a;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #000000;
+    --board: #1a1a1a;
+    --card: #0a0a0a;
+    --surface: #0f0f0f;
+    --surface-2: #181818;
+    --surface-3: #202020;
+    --ink: #ffffff;
+    --ink-rgb: 255, 255, 255;
+    --ink-2: #b4b4b4;
+    --ink-3: #9a9a9a;
+    --ink-4: #828282;
+    --ink-5: #6b6b6b;
+    --on-ink: #000000;
+    --on-ink-rgb: 0, 0, 0;
+    --slab: #1a1a1a;
+    --on-slab: #ffffff;
+    --slab-dark: #262626;
+    --fill-slab: #262626;
+    --fill-on: #ffffff;
+    --fill-on-rgb: 255, 255, 255;
+    --pane-edge: rgba(255, 255, 255, 0.08);
+    --pane-thumb: rgba(255, 255, 255, 0.07);
+    --inlay: rgba(255, 255, 255, 0.1);
+    --inlay-hi: rgba(255, 255, 255, 0.09);
+    --elev-rgb: 32, 32, 32;
+    --shadow-rgb: 0, 0, 0;
+    --wash: 0.09;
+    --pick: #3aa9ff;
+    --ok: #34d17a;
+    color-scheme: dark;
+  }
 }
