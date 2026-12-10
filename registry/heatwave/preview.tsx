@@ -7,7 +7,6 @@ export default function Preview(props: ComponentProps<typeof Heatwave>) {
   return (
     <div className="heatwave-frame">
       <Heatwave {...props} />
-      <span className="heatwave-hint">Pulsa para soltar una onda</span>
     </div>
   )
 }

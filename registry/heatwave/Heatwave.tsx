@@ -1,28 +1,67 @@
 import { useEffect, useRef } from 'react'
 
 /*
- * Heatwave: a generative background of heat arcs that rise from one point and
- * spread as they climb, shimmering like air over hot asphalt. The pointer
- * warms the arcs around it and a click sends a pressure wave through them.
- * Our own take on the idea of React Bits' Heatwave, written from scratch on a
- * 2D canvas.
+ * Heatwave: a generative background of heat bands rising from one point, the
+ * way a thermal camera sees warm air. Each band is a soft ridge in a heat
+ * field; the field runs through a colour map (cold indigo up to hot yellow)
+ * and is drawn small, then scaled up, so the bands melt into each other. The
+ * pointer warms the field around it and a click sends a ring of heat out.
+ * Our own take on the idea of React Bits' Heatwave, written from scratch.
  */
 
+export type HeatwavePalette = 'Aurora' | 'Brasa' | 'Océano'
+
 interface HeatwaveProps {
-  /** Colour of the heat at its hottest. */
-  color?: string
-  /** How bright and thick the arcs are, 0..100. */
+  /** Colour map, from cold to hot. */
+  palette?: HeatwavePalette
+  /** How hot the bands run, 0..100. */
   intensity?: number
-  /** How fast the arcs rise, 0.2..3. */
+  /** How fast the bands rise, 0.2..3. */
   speed?: number
-  /** How many arcs are in the air at once. */
+  /** How many bands are in the air at once. */
   arcs?: number
-  /** Where the arcs are born, as fractions of the width and height. */
+  /** Where the bands are born, as fractions of the width and height. */
   origin?: { x: number; y: number }
-  /** Warm up under the pointer and send a wave on click. */
+  /** Warm up under the pointer and send a ring of heat on click. */
   interactive?: boolean
   className?: string
 }
+
+/** Colour stops from cold (0) to hot (1). */
+const PALETTES: Record<HeatwavePalette, [number, string][]> = {
+  Aurora: [
+    [0, '#110f18'],
+    [0.18, '#2a1f78'],
+    [0.32, '#4a3bc4'],
+    [0.46, '#8cb4f2'],
+    [0.58, '#6d9630'],
+    [0.72, '#d6f1e4'],
+    [0.86, '#f0cf7c'],
+    [1, '#fbe3a0'],
+  ],
+  Brasa: [
+    [0, '#120c0b'],
+    [0.2, '#4a1020'],
+    [0.38, '#a3203a'],
+    [0.54, '#ee5a2a'],
+    [0.7, '#ffa94a'],
+    [0.86, '#ffe3a1'],
+    [1, '#fff6dc'],
+  ],
+  Océano: [
+    [0, '#070d14'],
+    [0.2, '#0b2c4a'],
+    [0.38, '#11668c'],
+    [0.54, '#2fb5c4'],
+    [0.7, '#9fe8d8'],
+    [0.86, '#effbe9'],
+    [1, '#ffffff'],
+  ],
+}
+
+/** The field is drawn this many times smaller than the screen. */
+const DOWNSCALE = 3
+const WAVE_LIFE = 1.6
 
 interface Wave {
   x: number
@@ -30,49 +69,76 @@ interface Wave {
   born: number
 }
 
-const SEGMENTS = 72
-const WAVE_LIFE = 1.4
-const BACKGROUND = '12, 9, 8'
+/** 256 RGB triples, the colour map sampled evenly. */
+function buildLut(stops: [number, string][]): Uint8ClampedArray {
+  const lut = new Uint8ClampedArray(256 * 3)
+  const rgb = stops.map(([at, hex]) => [
+    at,
+    parseInt(hex.slice(1, 3), 16),
+    parseInt(hex.slice(3, 5), 16),
+    parseInt(hex.slice(5, 7), 16),
+  ])
+  for (let i = 0; i < 256; i++) {
+    const t = i / 255
+    let k = 0
+    while (k < rgb.length - 2 && t > rgb[k + 1][0]) k++
+    const [a0, r0, g0, b0] = rgb[k]
+    const [a1, r1, g1, b1] = rgb[k + 1]
+    const f = Math.min(1, Math.max(0, (t - a0) / (a1 - a0)))
+    // smooth the step between stops so no hard rings appear
+    const s = f * f * (3 - 2 * f)
+    lut[i * 3] = r0 + (r1 - r0) * s
+    lut[i * 3 + 1] = g0 + (g1 - g0) * s
+    lut[i * 3 + 2] = b0 + (b1 - b0) * s
+  }
+  return lut
+}
 
-/** '#ff6a2b' → [255, 106, 43]; anything else falls back to orange. */
-function toRgb(hex: string): [number, number, number] {
-  const match = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(hex.trim())
-  if (!match) return [255, 106, 43]
-  return [parseInt(match[1], 16), parseInt(match[2], 16), parseInt(match[3], 16)]
+const smoothstep = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
+  return t * t * (3 - 2 * t)
 }
 
 export function Heatwave({
-  color = '#ff6a2b',
-  intensity = 60,
+  palette = 'Aurora',
+  intensity = 70,
   speed = 1,
-  arcs = 14,
-  origin = { x: 0.5, y: 1.04 },
+  arcs = 6,
+  origin = { x: 0.5, y: 0.9 },
   interactive = true,
   className,
 }: HeatwaveProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   // the loop reads the latest props without restarting
-  const settings = useRef({ color, intensity, speed, arcs, origin, interactive })
+  const settings = useRef({ palette, intensity, speed, arcs, origin, interactive })
   const pointer = useRef({ x: 0, y: 0, tx: 0, ty: 0, heat: 0, inside: false })
   const waves = useRef<Wave[]>([])
   const schedule = useRef<() => void>(() => {})
+  const restart = useRef<() => void>(() => {})
 
   useEffect(() => {
-    settings.current = { color, intensity, speed, arcs, origin, interactive }
+    settings.current = { palette, intensity, speed, arcs, origin, interactive }
     schedule.current()
-  }, [color, intensity, speed, arcs, origin, interactive])
+  }, [palette, intensity, speed, arcs, origin, interactive])
 
   useEffect(() => {
     const el = canvas.current
     const ctx = el?.getContext('2d')
-    if (!el || !ctx) return
+    // the small buffer the field is computed in
+    const field = document.createElement('canvas')
+    const fctx = field.getContext('2d')
+    if (!el || !ctx || !fctx) return
 
     const still = window.matchMedia('(prefers-reduced-motion: reduce)')
     let width = 0
     let height = 0
+    let image: ImageData | null = null
+    let lutName = settings.current.palette
+    let lut = buildLut(PALETTES[lutName])
     let raf = 0
     let visible = true
-    let clock = 0
+    // start part-way through so the frame is full on first paint
+    let clock = 4
     let last = performance.now()
 
     const resize = () => {
@@ -81,142 +147,109 @@ export function Heatwave({
       height = el.clientHeight
       el.width = Math.round(width * dpr)
       el.height = Math.round(height * dpr)
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      ctx.fillStyle = `rgb(${BACKGROUND})`
-      ctx.fillRect(0, 0, width, height)
+      field.width = Math.max(1, Math.ceil(width / DOWNSCALE))
+      field.height = Math.max(1, Math.ceil(height / DOWNSCALE))
+      image = fctx.createImageData(field.width, field.height)
     }
 
     const draw = (now: number) => {
       const s = settings.current
       const p = pointer.current
+      if (!image) return
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
       if (!still.matches) clock += dt * s.speed
+      if (s.palette !== lutName) {
+        lutName = s.palette
+        lut = buildLut(PALETTES[lutName])
+      }
 
       // ease the hot spot toward the pointer, and its warmth in and out
-      p.x += (p.tx - p.x) * 0.14
-      p.y += (p.ty - p.y) * 0.14
-      p.heat += ((p.inside && s.interactive ? 1 : 0) - p.heat) * 0.08
+      p.x += (p.tx - p.x) * 0.12
+      p.y += (p.ty - p.y) * 0.12
+      p.heat += ((p.inside && s.interactive ? 1 : 0) - p.heat) * 0.06
 
-      // a translucent wash instead of a clear leaves a short shimmering trail
-      ctx.globalCompositeOperation = 'source-over'
-      ctx.fillStyle = `rgba(${BACKGROUND}, ${still.matches ? 1 : 0.3})`
-      ctx.fillRect(0, 0, width, height)
-
-      const [r, g, b] = toRgb(s.color)
-      const power = s.intensity / 100
-      const ox = s.origin.x * width
-      const oy = s.origin.y * height
-      const reach = Math.hypot(Math.max(ox, width - ox), oy) * 1.08
+      const fw = field.width
+      const fh = field.height
+      const data = image.data
+      const power = 0.45 + (s.intensity / 100) * 0.55
       const seconds = now / 1000
-
-      // the source: a soft ember where the arcs are born
-      const ember = ctx.createRadialGradient(ox, oy, 0, ox, oy, reach * 0.45)
-      ember.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${0.22 * power})`)
-      ember.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`)
-      ctx.fillStyle = ember
-      ctx.fillRect(0, 0, width, height)
-
-      ctx.globalCompositeOperation = 'lighter'
-      ctx.lineCap = 'round'
-      ctx.lineJoin = 'round'
       waves.current = waves.current.filter((w) => seconds - w.born < WAVE_LIFE)
 
-      // warmth is painted as gradients centred on the pointer and on each
-      // wave front, so every arc stays one smooth stroke
-      let warmth: CanvasGradient | null = null
-      if (p.heat > 0.01) {
-        warmth = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 170)
-        warmth.addColorStop(0, `rgba(255, 244, 230, ${0.85 * p.heat})`)
-        warmth.addColorStop(0.4, `rgba(${r}, ${g}, ${b}, ${0.7 * p.heat})`)
-        warmth.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`)
-      }
-      const fronts = waves.current.map((w) => {
-        const t = (seconds - w.born) / WAVE_LIFE
-        const front = Math.max(1, t * reach * 0.9)
-        const ring = ctx.createRadialGradient(w.x, w.y, Math.max(0, front - 40), w.x, w.y, front + 40)
-        const a = (1 - t) ** 1.5
-        ring.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0)`)
-        ring.addColorStop(0.5, `rgba(255, 240, 225, ${0.9 * a})`)
-        ring.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`)
-        return { w, t, front, ring }
-      })
-
-      const count = Math.round(s.arcs)
+      // the bands: radius, thickness and heat of each, worked out once a frame
+      const count = Math.max(1, Math.round(s.arcs))
+      const bands: { r: number; w: number; h: number }[] = []
       for (let i = 0; i < count; i++) {
-        // each arc's age: 0 at the source, 1 when it fades out at the edge
-        const age = (clock * 0.12 + i / count) % 1
-        const radius = 8 + Math.pow(age, 0.8) * reach
-        // fade in quickly, cool slowly
-        const life = Math.min(1, age * 8) * Math.pow(1 - age, 1.6)
-        if (life < 0.01) continue
-        const seed = i * 12.9898
+        const age = (clock * 0.07 + i / count) % 1
+        bands.push({
+          r: 0.04 + age * 1.3,
+          // thin near the source, broad as they rise
+          w: 0.02 + age * 0.058,
+          // they warm as they rise, then fade at the edge
+          h: smoothstep(0, 0.12, age) * (0.5 + age * 0.48) * (1 - smoothstep(0.8, 1, age)),
+        })
+      }
 
-        const path = new Path2D()
-        for (let k = 0; k <= SEGMENTS; k++) {
-          const angle = Math.PI * (1.04 + (k / SEGMENTS) * 0.92)
-          // the shimmer: layered slow waves along each arc
-          const wobble =
-            Math.sin(angle * 6 + clock * 2.1 + seed) * 0.5 +
-            Math.sin(angle * 11 - clock * 3.3 + seed * 1.7) * 0.3 +
-            Math.sin(angle * 3 + clock * 1.3 + seed * 0.4) * 0.2
-          let rad = radius * (1 + wobble * 0.035 * (0.4 + age))
-          const bx = ox + Math.cos(angle) * rad
-          const by = oy + Math.sin(angle) * rad
+      // field units: the ellipse is wider than it is tall
+      const ox = s.origin.x * fw
+      const oy = s.origin.y * fh
+      const sx = fw * 0.8
+      const sy = fh * 0.74
+      const px = (p.x / width) * fw
+      const py = (p.y / height) * fh
+      const pr = fh * 0.24
+      const live = waves.current.map((w) => ({
+        x: (w.x / width) * fw,
+        y: (w.y / height) * fh,
+        t: (seconds - w.born) / WAVE_LIFE,
+      }))
 
-          // the pointer lifts the arcs a little; a wave front pushes them out
+      let i = 0
+      for (let y = 0; y < fh; y++) {
+        for (let x = 0; x < fw; x++, i += 4) {
+          const ex = (x - ox) / sx
+          const ey = (oy - y) / sy
+          const d0 = Math.hypot(ex, ey) + 1e-6
+          // 1 straight up, 0 at the horizon: the bands fade toward their tips
+          const tip = smoothstep(0.08, 0.9, ey / d0)
+          const along = tip * tip
+          // a slow shimmer that bends every band a little
+          const d = d0 + Math.sin(ex * 7 + clock * 1.6) * 0.008 + Math.sin(ex * 13 - clock * 2.3) * 0.004
+
+          let v = 0
+          if (along > 0) {
+            for (const b of bands) {
+              const k = (d - b.r) / (b.w * (0.6 + 0.4 * tip))
+              if (k > -3 && k < 3) v += b.h * Math.exp(-k * k)
+            }
+            v *= along
+            // a faint glow fills the air the bands have passed through
+            v += 0.16 * tip * smoothstep(0.05, 1, d0)
+          }
+
           if (p.heat > 0.01) {
-            const d = Math.hypot(bx - p.x, by - p.y)
-            rad += p.heat * 10 * Math.exp(-(d * d) / 6000)
+            const dx = x - px
+            const dy = y - py
+            v += p.heat * 0.28 * Math.exp(-(dx * dx + dy * dy) / (pr * pr)) * (0.3 + v)
           }
-          for (const f of fronts) {
-            const d = Math.hypot(bx - f.w.x, by - f.w.y)
-            rad += Math.exp(-((d - f.front) ** 2) / 900) * (1 - f.t) * 16
+          for (const w of live) {
+            const k = (Math.hypot(x - w.x, y - w.y) - w.t * fh * 1.3) / (fh * 0.08)
+            if (k > -3 && k < 3) v += Math.exp(-k * k) * 0.38 * (1 - w.t) ** 1.5
           }
-          const x = ox + Math.cos(angle) * rad
-          const y = oy + Math.sin(angle) * rad
-          if (k === 0) path.moveTo(x, y)
-          else path.lineTo(x, y)
-        }
 
-        // young arcs run hotter, closer to white
-        const hot = (1 - age) * 0.35
-        const cr = Math.round(r + (255 - r) * hot)
-        const cg = Math.round(g + (255 - g) * hot)
-        const cb = Math.round(b + (255 - b) * hot)
-        const alpha = life * (0.25 + 0.6 * power)
-
-        ctx.globalAlpha = 1
-        // a wide faint stroke for the glow, a thin one for the core
-        ctx.strokeStyle = `rgba(${cr}, ${cg}, ${cb}, ${alpha * 0.16})`
-        ctx.lineWidth = 6 + 8 * power
-        ctx.stroke(path)
-        ctx.strokeStyle = `rgba(${cr}, ${cg}, ${cb}, ${alpha})`
-        ctx.lineWidth = 0.9 + 1.3 * power
-        ctx.stroke(path)
-
-        ctx.globalAlpha = life
-        if (warmth) {
-          ctx.strokeStyle = warmth
-          ctx.lineWidth = 3 + 5 * power
-          ctx.stroke(path)
-        }
-        for (const f of fronts) {
-          ctx.strokeStyle = f.ring
-          ctx.lineWidth = 2 + 2 * power
-          ctx.stroke(path)
+          const n = Math.min(255, Math.max(0, Math.round(v * power * 255)))
+          data[i] = lut[n * 3]
+          data[i + 1] = lut[n * 3 + 1]
+          data[i + 2] = lut[n * 3 + 2]
+          data[i + 3] = 255
         }
       }
-      ctx.globalAlpha = 1
-      // the wave's own faint ring
-      for (const w of waves.current) {
-        const t = (seconds - w.born) / WAVE_LIFE
-        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${0.35 * (1 - t) ** 2})`
-        ctx.lineWidth = 1.5
-        ctx.beginPath()
-        ctx.arc(w.x, w.y, t * reach * 0.9, 0, Math.PI * 2)
-        ctx.stroke()
-      }
+
+      fctx.putImageData(image, 0, 0)
+      // scaling the small field up is what melts the bands together
+      ctx.imageSmoothingEnabled = true
+      ctx.imageSmoothingQuality = 'high'
+      ctx.drawImage(field, 0, 0, el.width, el.height)
     }
 
     const tick = (now: number) => {
@@ -233,6 +266,10 @@ export function Heatwave({
       }
     }
     schedule.current = wake
+    restart.current = () => {
+      clock = 0
+      wake()
+    }
 
     resize()
     const sizer = new ResizeObserver(() => {
@@ -255,15 +292,16 @@ export function Heatwave({
       watcher.disconnect()
       still.removeEventListener('change', wake)
       schedule.current = () => {}
+      restart.current = () => {}
     }
   }, [])
 
-  const locate = (event: React.PointerEvent<HTMLCanvasElement>) => {
+  const locate = (event: React.PointerEvent<HTMLElement>) => {
     const box = event.currentTarget.getBoundingClientRect()
     return { x: event.clientX - box.left, y: event.clientY - box.top }
   }
 
-  const move = (event: React.PointerEvent<HTMLCanvasElement>) => {
+  const move = (event: React.PointerEvent<HTMLDivElement>) => {
     const p = pointer.current
     const { x, y } = locate(event)
     if (!p.inside) {
@@ -282,8 +320,8 @@ export function Heatwave({
     schedule.current()
   }
 
-  const press = (event: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!settings.current.interactive) return
+  const press = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!settings.current.interactive || (event.target as Element).closest('button')) return
     move(event)
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const { x, y } = locate(event)
@@ -292,16 +330,22 @@ export function Heatwave({
   }
 
   return (
-    <canvas
-      ref={canvas}
+    <div
       className={['heatwave', className].filter(Boolean).join(' ')}
       onPointerMove={move}
       onPointerEnter={move}
       onPointerLeave={leave}
       onPointerCancel={leave}
       onPointerDown={press}
-      role="img"
-      aria-label="Arcos de calor que suben desde la parte inferior"
-    />
+    >
+      <canvas ref={canvas} role="img" aria-label="Bandas de calor que suben desde la parte inferior" />
+      <span className="heatwave-grain" aria-hidden="true" />
+      <button type="button" className="heatwave-restart" aria-label="Reiniciar" onClick={() => restart.current()}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 11a8 8 0 0 0-14.9-3.9M4 5v4h4" />
+          <path d="M4 13a8 8 0 0 0 14.9 3.9M20 19v-4h-4" />
+        </svg>
+      </button>
+    </div>
   )
 }
