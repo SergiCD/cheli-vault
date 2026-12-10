@@ -3,8 +3,9 @@ import { type CSSProperties, useEffect, useRef, useState } from 'react'
 /*
  * One-time code: a row of boxes for a code sent by SMS or email. Digits pop
  * into place and a caret blinks in the next box. When the row is full a light
- * sweeps across while it checks; a right code melts the boxes into one green
- * pill with a tick, a wrong one shakes and wipes itself from the end.
+ * sweeps across while it checks; a right code folds the boxes into the middle
+ * and they melt into a small "Verificado" pill, which then lets go again; a
+ * wrong one shakes and wipes itself from the end.
  * One real input sits under the boxes, so paste, SMS autofill and the phone's
  * number pad all work. Our own take on Bencho's One-time code block.
  */
@@ -25,6 +26,8 @@ interface OneTimeCodeProps {
 
 const CHECK_MS = 700
 const WIPE_MS = 70
+/** How long the "Verificado" pill stays before the boxes come back. */
+const VERIFIED_MS = 2200
 
 export function OneTimeCode({ length = 4, code = '2468', corner = 14, onAccept, className }: OneTimeCodeProps) {
   const input = useRef<HTMLInputElement>(null)
@@ -53,6 +56,10 @@ export function OneTimeCode({ length = 4, code = '2468', corner = 14, onAccept, 
       if (full === code.slice(0, length)) {
         setPhase('right')
         onAccept?.(full)
+        later(VERIFIED_MS, () => {
+          setValue('')
+          setPhase('typing')
+        })
         return
       }
       setPhase('wrong')
@@ -101,7 +108,7 @@ export function OneTimeCode({ length = 4, code = '2468', corner = 14, onAccept, 
             className="otp-box"
             data-filled={digit !== '' || undefined}
             data-active={i === active || undefined}
-            style={{ '--i': i } as CSSProperties}
+            style={{ '--i': i, '--from-mid': i - (length - 1) / 2 } as CSSProperties}
           >
             {digit !== '' && (
               // keyed by value so a new digit plays its entrance again
@@ -112,15 +119,16 @@ export function OneTimeCode({ length = 4, code = '2468', corner = 14, onAccept, 
             {i === active && digit === '' && <span className="otp-caret" />}
           </span>
         ))}
-        <span className="otp-tick">
-          <svg viewBox="0 0 24 24">
-            <path d="M5 12.5l4.5 4.5L19 7.5" />
-          </svg>
-        </span>
       </div>
+      <span className="otp-pill" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
+        </svg>
+        Verificado
+      </span>
       <p className="otp-status" role="status">
         {phase === 'checking' && 'Comprobando…'}
-        {phase === 'right' && 'Código correcto'}
+        {phase === 'right' && 'Código verificado'}
         {phase === 'wrong' && 'Ese código no es'}
       </p>
     </div>
