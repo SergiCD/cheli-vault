@@ -1,0 +1,236 @@
+/* ══ One-time code ═════════════════════════════════════════
+   Colours come from registry/tokens.css, so it follows the
+   light and dark themes. data-phase on the root drives the
+   checking sweep, the green merge and the shake. */
+.otp {
+  --box-w: 54px;
+  --gap: 10px;
+  --corner: 14px;
+  --green: #16a34a;
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-ui, sans-serif);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* the real input covers the row, invisible: it takes taps, paste and autofill */
+.otp-input {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 64px;
+  width: 100%;
+  opacity: 0;
+  border: 0;
+  padding: 0;
+  font-size: 16px;
+  caret-color: transparent;
+  cursor: text;
+}
+
+.otp-row {
+  position: relative;
+  display: flex;
+  gap: var(--gap);
+  pointer-events: none;
+  transition: gap 500ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.otp-box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--box-w);
+  height: 64px;
+  overflow: hidden;
+  border-radius: var(--corner);
+  background: var(--surface-2, #f1f1f0);
+  box-shadow: inset 0 0 0 1px var(--pane-edge, rgb(0 0 0 / 0.08));
+  color: var(--ink, #17181a);
+  font-size: 28px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background 300ms,
+    box-shadow 250ms,
+    border-radius 500ms cubic-bezier(0.65, 0, 0.35, 1),
+    color 300ms;
+}
+
+.otp-box[data-active] {
+  background: var(--bg, #fff);
+  box-shadow:
+    inset 0 0 0 1.5px var(--ink, #17181a),
+    0 6px 18px -8px rgb(var(--shadow-rgb, 23, 24, 26) / 0.35);
+}
+
+.otp-digit {
+  display: block;
+  animation: otp-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes otp-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.6);
+  }
+}
+
+.otp-caret {
+  width: 2px;
+  height: 28px;
+  border-radius: 1px;
+  background: var(--ink, #17181a);
+  animation: otp-blink 1s steps(1) infinite;
+}
+
+@keyframes otp-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* checking: a light runs across the boxes, one after another */
+.otp[data-phase='checking'] .otp-box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgb(var(--elev-rgb, 255, 255, 255) / 0.75), transparent 80%);
+  transform: translateX(-110%);
+  animation: otp-sweep 700ms cubic-bezier(0.45, 0, 0.55, 1) forwards;
+  animation-delay: calc(var(--i) * 60ms);
+}
+
+@keyframes otp-sweep {
+  to {
+    transform: translateX(110%);
+  }
+}
+
+/* right: the boxes close up into one green pill and a tick draws on top
+   (the tick is the row's last child, so the last box is the one before it) */
+.otp[data-phase='right'] {
+  cursor: pointer;
+}
+
+.otp[data-phase='right'] .otp-row {
+  gap: 0;
+}
+
+.otp[data-phase='right'] .otp-box {
+  border-radius: 0;
+  background: var(--green);
+  box-shadow: none;
+  color: transparent;
+  transition-delay: calc(var(--i) * 40ms);
+}
+
+.otp[data-phase='right'] .otp-box:first-child {
+  border-radius: 999px 0 0 999px;
+}
+
+.otp[data-phase='right'] .otp-box:nth-last-child(2) {
+  border-radius: 0 999px 999px 0;
+}
+
+.otp-tick {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.otp-tick svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+}
+
+.otp[data-phase='right'] .otp-tick svg {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 450ms cubic-bezier(0.65, 0, 0.35, 1) 450ms;
+}
+
+/* wrong: a short shake and a red edge, then the digits wipe */
+.otp[data-phase='wrong'] .otp-row {
+  animation: otp-shake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.otp[data-phase='wrong'] .otp-box {
+  box-shadow: inset 0 0 0 1.5px #dc2626;
+  color: #dc2626;
+}
+
+@keyframes otp-shake {
+  20% {
+    transform: translateX(-8px);
+  }
+  40% {
+    transform: translateX(7px);
+  }
+  60% {
+    transform: translateX(-5px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+.otp-status {
+  height: 18px;
+  margin: 0;
+  color: var(--ink-4, #6f6e68);
+  font-size: 13px;
+}
+
+.otp[data-phase='right'] .otp-status {
+  color: var(--green);
+}
+
+.otp[data-phase='wrong'] .otp-status {
+  color: #dc2626;
+}
+
+@media (max-width: 420px) {
+  .otp {
+    --box-w: 44px;
+    --gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otp *,
+  .otp *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* the catalogue's preview */
+.otp-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.otp-hint {
+  margin: 4px 0 0;
+  color: var(--ink-5, #85847e);
+  font-family: var(--font-ui, sans-serif);
+  font-size: 12px;
+}
+
+.otp-hint b {
+  color: var(--ink-3, #5c5b56);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
