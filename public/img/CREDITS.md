@@ -13,3 +13,8 @@ name so its source can be traced; the authors are credited in the site footer.
 | `cat-window.jpg`       | `cat.jpg`                                                            | To credit |
 | `fox-glow.jpg`         | `wolf.jpg`                                                           | To credit |
 | `ghost-krill-card.jpg` | Pasted in the chat (Mr. Ghost Krill, Fantasy Craft)                  | To credit |
+| `torii-fuji.jpg`       | Pasted in the chat (red torii with Mount Fuji, signed "Marco…")      | To credit |
+| `ginkgo-shrine.jpg`    | Pasted in the chat (stone torii under a ginkgo)                      | To credit |
+| `double-arch.jpg`      | Pasted in the chat (Double Arch, Arches National Park)               | To credit |
+| `garden-pagoda.jpg`    | Pasted in the chat (red pagoda in a green garden)                    | To credit |
+| `moss-guardian.jpg`    | Pasted in the chat (moss-covered guardian statue)                    | To credit |
