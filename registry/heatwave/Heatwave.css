@@ -1,0 +1,34 @@
+/* ══ Heatwave ══════════════════════════════════════════════
+   The canvas fills whatever box it is given; the arcs are drawn
+   at the screen's resolution in Heatwave.tsx. */
+.heatwave {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: rgb(12 9 8);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+/* the frame used on the catalogue's preview */
+.heatwave-frame {
+  position: relative;
+  width: min(460px, calc(100vw - 96px));
+  height: 320px;
+  overflow: hidden;
+  border-radius: 20px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06) inset;
+}
+
+.heatwave-hint {
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  translate: -50% 0;
+  color: rgb(255 236 220 / 0.55);
+  font-family: var(--font-ui, sans-serif);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+}

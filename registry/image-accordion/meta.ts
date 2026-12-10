@@ -4,7 +4,7 @@ export const meta: ComponentMeta = {
   slug: 'image-accordion',
   name: 'Image accordion',
   description:
-    'Una fila de franjas con fotos: la que tocas se abre a lo ancho y las demás se estrechan para dejarle sitio.',
+    'Una fila de franjas con fotos: la que señalas se abre a lo ancho y las demás le dejan sitio. En móvil, un toque la deja abierta.',
   tags: ['acordeón', 'galería', 'fotos', 'hover', 'franjas'],
   license: 'own',
   author: { name: 'SergiCD', url: 'https://github.com/SergiCD' },
@@ -16,6 +16,14 @@ export const meta: ComponentMeta = {
       min: 2,
       max: 8,
       description: 'Cuántas veces más ancha es la franja abierta que una cerrada.',
+    },
+    {
+      name: 'gap',
+      type: 'number',
+      default: 8,
+      min: 0,
+      max: 20,
+      description: 'Separación entre franjas, en píxeles.',
     },
     {
       name: 'corner',
