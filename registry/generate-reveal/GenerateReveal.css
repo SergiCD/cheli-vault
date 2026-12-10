@@ -1,6 +1,6 @@
 /* ══ Generate reveal ═══════════════════════════════════════
    --t (0..1) is how far the print has developed: the grain and
-   the scan line read it, so one number drives every layer. */
+   the loading line read it, so one number drives every layer. */
 .gen {
   --t: 0;
   position: relative;
@@ -40,35 +40,59 @@
   transition: opacity 600ms;
 }
 
-/* the scanner's light line, running down as the print sharpens */
-.gen-scan {
+/* the loading line: a hairline along the bottom edge */
+.gen-line {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(var(--t) * 100%);
+  bottom: 0;
   height: 2px;
-  background: rgb(255 255 255 / 0.85);
-  box-shadow: 0 0 18px 6px rgb(170 210 255 / 0.45);
+  background: rgb(255 255 255 / 0.9);
+  transform: scaleX(var(--t));
+  transform-origin: left;
   opacity: 0;
   pointer-events: none;
+  transition: opacity 400ms;
 }
 
-.gen[data-phase='running'] .gen-scan {
+.gen[data-phase='running'] .gen-line {
   opacity: 1;
 }
 
+/* the percentage, large and light in the middle of the picture */
 .gen-count {
   position: absolute;
-  left: 12px;
-  bottom: 12px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgb(23 24 26 / 0.7);
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
   color: #fff;
   font-family: var(--font-ui, sans-serif);
-  font-size: 12px;
+  font-size: 56px;
+  font-weight: 300;
   font-variant-numeric: tabular-nums;
-  backdrop-filter: blur(6px);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-shadow: 0 2px 24px rgb(0 0 0 / 0.35);
+  /* it fades as the picture sharpens */
+  opacity: calc(1 - var(--t) * var(--t) * 0.6);
+  pointer-events: none;
+  animation: gen-count-in 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gen-count small {
+  margin-left: 2px;
+  font-size: 0.4em;
+  font-weight: 400;
+  letter-spacing: 0;
+  vertical-align: 0.95em;
+  opacity: 0.75;
+}
+
+@keyframes gen-count-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
 }
 
 .gen-button {
