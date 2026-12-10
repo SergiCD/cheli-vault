@@ -11,7 +11,7 @@
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 0;
   font-family: var(--font-ui, sans-serif);
   -webkit-tap-highlight-color: transparent;
 }
@@ -35,7 +35,6 @@
   display: flex;
   gap: var(--gap);
   pointer-events: none;
-  transition: gap 500ms cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 .otp-box {
@@ -55,8 +54,10 @@
   transition:
     background 300ms,
     box-shadow 250ms,
-    border-radius 500ms cubic-bezier(0.65, 0, 0.35, 1),
-    color 300ms;
+    color 300ms,
+    opacity 350ms,
+    filter 350ms,
+    transform 450ms cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 .otp-box[data-active] {
@@ -109,45 +110,59 @@
   }
 }
 
-/* right: the boxes close up into one green pill and a tick draws on top
-   (the tick is the row's last child, so the last box is the one before it) */
+/* right: the boxes fold into the middle and blur away while a small
+   "Verificado" pill grows out of the same spot */
 .otp[data-phase='right'] {
   cursor: pointer;
 }
 
-.otp[data-phase='right'] .otp-row {
-  gap: 0;
-}
-
 .otp[data-phase='right'] .otp-box {
-  border-radius: 0;
-  background: var(--green);
-  box-shadow: none;
-  color: transparent;
-  transition-delay: calc(var(--i) * 40ms);
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateX(calc(var(--from-mid) * (var(--box-w) + var(--gap)) * -1)) scale(0.6);
 }
 
-.otp[data-phase='right'] .otp-box:first-child {
-  border-radius: 999px 0 0 999px;
-}
-
-.otp[data-phase='right'] .otp-box:nth-last-child(2) {
-  border-radius: 0 999px 999px 0;
-}
-
-.otp-tick {
+.otp-pill {
   position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
+  top: 32px;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 20px 0 16px;
+  border-radius: 999px;
+  background: var(--surface-2, #f1f1f0);
+  box-shadow: inset 0 0 0 1px var(--pane-edge, rgb(0 0 0 / 0.08));
+  color: var(--ink-2, #3c3b37);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
   pointer-events: none;
+  opacity: 0;
+  filter: blur(6px);
+  transform: translate(-50%, -50%) scale(0.7);
+  transition:
+    opacity 250ms,
+    filter 300ms,
+    transform 300ms cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-.otp-tick svg {
-  width: 30px;
-  height: 30px;
+.otp[data-phase='right'] .otp-pill {
+  opacity: 1;
+  filter: none;
+  transform: translate(-50%, -50%);
+  transition:
+    opacity 300ms 200ms,
+    filter 400ms 200ms,
+    transform 550ms cubic-bezier(0.34, 1.56, 0.64, 1) 200ms;
+}
+
+.otp-pill svg {
+  width: 18px;
+  height: 18px;
   fill: none;
-  stroke: #fff;
+  stroke: var(--green);
   stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -155,9 +170,9 @@
   stroke-dashoffset: 24;
 }
 
-.otp[data-phase='right'] .otp-tick svg {
+.otp[data-phase='right'] .otp-pill svg {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 450ms cubic-bezier(0.65, 0, 0.35, 1) 450ms;
+  transition: stroke-dashoffset 400ms cubic-bezier(0.65, 0, 0.35, 1) 450ms;
 }
 
 /* wrong: a short shake and a red edge, then the digits wipe */
@@ -185,19 +200,14 @@
   }
 }
 
+/* the verdict is spoken, not shown: the boxes and the pill show it */
 .otp-status {
-  height: 18px;
-  margin: 0;
-  color: var(--ink-4, #6f6e68);
-  font-size: 13px;
-}
-
-.otp[data-phase='right'] .otp-status {
-  color: var(--green);
-}
-
-.otp[data-phase='wrong'] .otp-status {
-  color: #dc2626;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @media (max-width: 420px) {
@@ -223,7 +233,7 @@
 }
 
 .otp-hint {
-  margin: 4px 0 0;
+  margin: 18px 0 0;
   color: var(--ink-5, #85847e);
   font-family: var(--font-ui, sans-serif);
   font-size: 12px;
