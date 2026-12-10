@@ -100,6 +100,12 @@ export async function playDemo(
         for (const point of step.path) await glide(locate(root, point), leg)
         release(false)
       }
+      if (step.do === 'type') {
+        for (const char of step.text) {
+          typeInto(document.activeElement, char)
+          await sleep(step.ms ?? 180, signal)
+        }
+      }
     }
     await sleep(500, signal)
   } catch (error) {
@@ -109,6 +115,14 @@ export async function playDemo(
     hover(null)
     onCursor(null)
   }
+}
+
+/** Add one character to a focused input the way typing would, so React sees it. */
+function typeInto(element: Element | null, char: string) {
+  if (!(element instanceof HTMLInputElement)) return
+  const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set
+  setValue?.call(element, element.value + char)
+  element.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
 /** A demo point in viewport pixels, measured now (the page may have moved). */
