@@ -1,0 +1,118 @@
+/* ══ Scramble text ═════════════════════════════════════════
+   --scramble-a is the first flicker colour, --scramble-b the
+   one just before a letter lands. */
+.scramble {
+  --scramble-a: #a3d900;
+  --scramble-b: #4f6b00;
+  display: inline-grid;
+  white-space: pre;
+}
+
+.scramble-size,
+.scramble-live {
+  grid-area: 1 / 1;
+}
+
+.scramble-size {
+  visibility: hidden;
+}
+
+.scramble-wait {
+  opacity: 0;
+}
+
+.scramble-glyph[data-tone='a'] {
+  color: var(--scramble-a);
+}
+
+.scramble-glyph[data-tone='b'] {
+  color: var(--scramble-b);
+}
+
+.scramble-done {
+  animation: scramble-land 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes scramble-land {
+  from {
+    opacity: 0.4;
+  }
+}
+
+/* ── the preview: the vault row, a padlock that opens on hover ── */
+.vault-tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 28px 18px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: #121310;
+  color: #f4f6ee;
+  font-family: var(--font-ui, sans-serif);
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
+  isolation: isolate;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* the lime band that sweeps in behind the name */
+.vault-tag::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #c0fe04;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 450ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.vault-tag:is(:hover, :focus-visible) {
+  color: #0e0f0b;
+}
+
+.vault-tag:is(:hover, :focus-visible)::before {
+  transform: scaleX(1);
+}
+
+.vault-tag:is(:hover, :focus-visible) .scramble {
+  --scramble-a: #4f6b00;
+  --scramble-b: #1d2600;
+}
+
+.vault-tag:focus-visible {
+  outline: 2px solid #c0fe04;
+  outline-offset: 3px;
+}
+
+.vault-lock {
+  flex: none;
+  width: 0.72em;
+  height: 0.9em;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.vault-shackle {
+  transition: transform 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.vault-tag:is(:hover, :focus-visible) .vault-shackle {
+  transform: translateY(-6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vault-tag::before,
+  .vault-shackle {
+    transition: none;
+  }
+}
