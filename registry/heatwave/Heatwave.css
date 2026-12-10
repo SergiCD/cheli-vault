@@ -1,34 +1,89 @@
 /* ══ Heatwave ══════════════════════════════════════════════
-   The canvas fills whatever box it is given; the arcs are drawn
-   at the screen's resolution in Heatwave.tsx. */
+   The heat field is drawn small on the canvas and scaled up by
+   the browser (see Heatwave.tsx); a film grain sits on top. */
 .heatwave {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #110f18;
+  cursor: crosshair;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.heatwave canvas {
   display: block;
   width: 100%;
   height: 100%;
-  background: rgb(12 9 8);
-  cursor: crosshair;
-  touch-action: pan-y;
+  /* a touch of blur so the bands melt like heat, not lines */
+  filter: blur(3px);
+  transform: scale(1.03);
+}
+
+/* film grain, like the photo of a thermal screen */
+.heatwave-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")
+    0 0 / 160px 160px;
+  mix-blend-mode: overlay;
+  opacity: 0.55;
+}
+
+.heatwave-restart {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.12);
+  color: rgb(255 255 255 / 0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition:
+    background 200ms,
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.heatwave-restart:hover {
+  background: rgb(255 255 255 / 0.2);
+}
+
+.heatwave-restart:active svg {
+  transform: rotate(-120deg);
+  transition-duration: 0ms;
+}
+
+.heatwave-restart:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.heatwave-restart svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* the frame used on the catalogue's preview */
 .heatwave-frame {
-  position: relative;
-  width: min(460px, calc(100vw - 96px));
-  height: 320px;
+  width: min(480px, calc(100vw - 96px));
+  height: 300px;
   overflow: hidden;
-  border-radius: 20px;
+  border-radius: 18px;
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06) inset;
-}
-
-.heatwave-hint {
-  position: absolute;
-  left: 50%;
-  top: 18px;
-  translate: -50% 0;
-  color: rgb(255 236 220 / 0.55);
-  font-family: var(--font-ui, sans-serif);
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  pointer-events: none;
 }
