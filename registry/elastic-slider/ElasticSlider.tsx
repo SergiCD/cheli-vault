@@ -1,22 +1,22 @@
 import { type CSSProperties, useEffect, useRef, useState } from 'react'
 
 /*
- * Elastic slider: a volume-style slider with − and + at its ends. Drag past
- * either end and the bar stretches after the pointer, harder the further you
- * pull, like a rubber band; let go and it springs back with a little wobble.
- * The bar thickens while held, and the end buttons, arrow keys, Home and End
- * all move it too (pushing against an end gives it a small bump).
+ * Elastic slider: a fat pill with its label inside and the value at the end.
+ * Drag past either end and the whole pill stretches after the pointer and
+ * squashes like a rubber band, harder the further you pull; let go and it
+ * springs back with a wobble. Arrow keys, Home and End move it too, and
+ * pushing against an end gives it a bump.
  */
 
 interface ElasticSliderProps {
+  /** The name inside the pill. */
+  label?: string
   /** Starting value, 0..100. */
   defaultValue?: number
-  /** How far the bar can stretch past an end, in pixels. */
+  /** How far the pill can stretch past an end, in pixels. */
   stretch?: number
-  /** How much each −/+ press or arrow key moves it. */
+  /** How much each arrow key moves it. */
   step?: number
-  /** Show the value above the bar. */
-  showValue?: boolean
   /** Called whenever the value changes. */
   onChange?: (value: number) => void
   className?: string
@@ -25,17 +25,16 @@ interface ElasticSliderProps {
 const clamp = (n: number) => Math.min(100, Math.max(0, n))
 
 export function ElasticSlider({
-  defaultValue = 40,
-  stretch = 28,
-  step = 10,
-  showValue = true,
+  label = 'Volumen',
+  defaultValue = 48,
+  stretch = 70,
+  step = 5,
   onChange,
   className,
 }: ElasticSliderProps) {
   const [value, setValue] = useState(clamp(defaultValue))
   const [held, setHeld] = useState(false)
   const root = useRef<HTMLDivElement>(null)
-  const track = useRef<HTMLDivElement>(null)
   // the stretch, in px: negative past the start, positive past the end
   const spring = useRef({ x: 0, v: 0, raf: 0 })
   const limit = useRef(stretch)
@@ -46,7 +45,7 @@ export function ElasticSlider({
 
   useEffect(() => () => cancelAnimationFrame(spring.current.raf), [])
 
-  // the bar reads how far it is pulled past each end, in px
+  // the pill reads how far it is pulled past each end, in px
   const paint = (x: number) => {
     root.current?.style.setProperty('--left', Math.max(0, -x).toFixed(2))
     root.current?.style.setProperty('--right', Math.max(0, x).toFixed(2))
@@ -56,7 +55,7 @@ export function ElasticSlider({
     cancelAnimationFrame(spring.current.raf)
     // a rubber band: easy at first, harder the further it goes
     const max = limit.current
-    const x = Math.sign(overshoot) * max * (1 - Math.exp(-Math.abs(overshoot) / (max * 2.2)))
+    const x = Math.sign(overshoot) * max * (1 - Math.exp(-Math.abs(overshoot) / (max * 1.6)))
     spring.current.x = x
     spring.current.v = 0
     paint(x)
@@ -68,11 +67,11 @@ export function ElasticSlider({
     s.v += kick
     cancelAnimationFrame(s.raf)
     let last = performance.now()
-    const step = (now: number) => {
+    const tick = (now: number) => {
       const dt = Math.min(0.032, (now - last) / 1000)
       last = now
-      // stiff, lightly damped: it overshoots once or twice, then rests
-      s.v += (-420 * s.x - 18 * s.v) * dt
+      // stiff and loosely damped: it snaps past rest a few times, then settles
+      s.v += (-380 * s.x - 11 * s.v) * dt
       s.x += s.v * dt
       if (Math.abs(s.x) < 0.05 && Math.abs(s.v) < 0.5) {
         s.x = 0
@@ -80,9 +79,9 @@ export function ElasticSlider({
         return
       }
       paint(s.x)
-      s.raf = requestAnimationFrame(step)
+      s.raf = requestAnimationFrame(tick)
     }
-    s.raf = requestAnimationFrame(step)
+    s.raf = requestAnimationFrame(tick)
   }
 
   const set = (next: number) => {
@@ -91,18 +90,18 @@ export function ElasticSlider({
     onChange?.(n)
   }
 
-  /** Move by a step; pushing against an end bumps the bar instead. */
+  /** Move by a step; pushing against an end bumps the pill instead. */
   const nudge = (by: number) => {
     if ((by < 0 && value === 0) || (by > 0 && value === 100)) {
-      release(Math.sign(by) * 160)
+      release(Math.sign(by) * 420)
       return
     }
     set(value + by)
   }
 
   const follow = (event: React.PointerEvent<HTMLDivElement>) => {
-    const box = track.current?.getBoundingClientRect()
-    if (!box) return
+    // measure the resting track, not the stretched pill
+    const box = event.currentTarget.getBoundingClientRect()
     const x = event.clientX - box.left
     set((x / box.width) * 100)
     if (x < 0) pull(x)
@@ -147,48 +146,38 @@ export function ElasticSlider({
     move()
   }
 
+  const text = (
+    <>
+      <span className="elastic-label">{label}</span>
+      <span className="elastic-value">{value}%</span>
+    </>
+  )
+
   return (
     <div
       ref={root}
       className={['elastic', className].filter(Boolean).join(' ')}
       data-held={held || undefined}
       style={{ '--value': value / 100 } as CSSProperties}
+      role="slider"
+      tabIndex={0}
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={value}
+      aria-valuetext={`${value}%`}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      onKeyDown={onKeyDown}
     >
-      {showValue && (
-        <output className="elastic-value" aria-hidden="true">
-          {value}
-        </output>
-      )}
-      <div className="elastic-row">
-        <button type="button" className="elastic-end elastic-low" aria-label="Bajar" onClick={() => nudge(-step)}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 12h12" />
-          </svg>
-        </button>
-        <div
-          ref={track}
-          className="elastic-track"
-          role="slider"
-          tabIndex={0}
-          aria-label="Volumen"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={value}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-          onKeyDown={onKeyDown}
-        >
-          <div className="elastic-bar">
-            <div className="elastic-fill" />
-          </div>
+      <div className="elastic-pill" aria-hidden="true">
+        <div className="elastic-text">{text}</div>
+        {/* the fill carries a light copy of the text, cut to its width */}
+        <div className="elastic-fill">
+          <div className="elastic-text elastic-text-on">{text}</div>
         </div>
-        <button type="button" className="elastic-end elastic-high" aria-label="Subir" onClick={() => nudge(step)}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 12h12M12 6v12" />
-          </svg>
-        </button>
       </div>
     </div>
   )
