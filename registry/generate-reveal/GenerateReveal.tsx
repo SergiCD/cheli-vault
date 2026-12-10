@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 /*
  * Generate reveal: press the button and a picture develops like a print in a
  * darkroom. It starts as a coarse mosaic that refines block by block, under
- * film grain that fades, while a scan line runs down and a counter climbs.
+ * film grain that fades, while a hairline fills along the bottom and the percentage climbs.
  * Our own take on an AI image "generating" loader, inspired by the idea of
  * Bencho's Generate block; written from scratch, with a different look.
  */
@@ -90,10 +90,12 @@ export function GenerateReveal({ pace = 5, grain = true }: GenerateRevealProps) 
     <div ref={root} className="gen" data-phase={phase} data-grain={grain || undefined} style={{ width: W, height: H }}>
       <canvas ref={canvas} className="gen-canvas" style={{ width: W, height: H }} aria-hidden="true" />
       <span className="gen-grain" aria-hidden="true" />
-      <span className="gen-scan" aria-hidden="true" />
-      {phase !== 'idle' && (
-        <span className="gen-count" aria-live="polite">
-          {phase === 'done' ? 'Revelada' : `${percent}%`}
+      {/* a hairline along the bottom, filling as it loads */}
+      <span className="gen-line" aria-hidden="true" />
+      {phase === 'running' && (
+        <span className="gen-count" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+          {percent}
+          <small>%</small>
         </span>
       )}
       {phase !== 'running' && (

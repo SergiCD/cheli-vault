@@ -4,7 +4,7 @@ export const meta: ComponentMeta = {
   slug: 'generate-reveal',
   name: 'Generate reveal',
   description:
-    'Pulsa Revelar y la foto aparece como en un cuarto oscuro: un mosaico que se afina, grano que se va y una línea de escáner.',
+    'Pulsa Revelar y la foto aparece como en un cuarto oscuro: un mosaico que se afina y grano que se va, con el porcentaje en el centro.',
   tags: ['cargando', 'generar', 'imagen', 'IA', 'revelado', 'loader'],
   license: 'own',
   author: { name: 'SergiCD', url: 'https://github.com/SergiCD' },
