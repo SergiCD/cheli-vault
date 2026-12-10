@@ -19,3 +19,4 @@ name so its source can be traced; the authors are credited in the site footer.
 | `garden-pagoda.jpg`    | Pasted in the chat (red pagoda in a green garden)                    | To credit |
 | `moss-guardian.jpg`    | Pasted in the chat (moss-covered guardian statue)                    | To credit |
 | `meadow-dog.jpg`       | Pasted in the chat (white dog in an alpine meadow)                   | To credit |
+| `moth-negative.jpg`    | Pasted in the chat (two moths, blue negative)                        | To credit |
