@@ -1,34 +1,53 @@
-import { type CSSProperties, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useRef, useState } from 'react'
 
 /*
- * Stories: a phone-sized story viewer. Each picture plays for a few seconds
- * while its bar fills, then fades into the next. Tap the right side to skip,
- * the left side to go back, and hold anywhere to pause (the bars and captions
- * step aside while you look). Arrow keys and Space work too.
+ * Stories: a phone-sized story viewer. Each story, a picture or a muted clip,
+ * plays while its bar fills, then fades into the next. Tap the right side to
+ * skip, the left side to go back, and hold anywhere to pause (the bars and
+ * captions step aside while you look). Arrow keys and Space work too.
  */
 
 export interface Story {
+  /** The picture, or the clip's poster when there is a video. */
   src: string
+  /** A clip to play instead of the picture; it always plays muted. */
+  video?: string
   alt: string
   caption?: string
 }
 
 const STORIES: Story[] = [
-  { src: '/img/stories-1.jpg', alt: 'Tinta rosa y burdeos abriéndose en el agua', caption: 'Tinta en el agua' },
-  { src: '/img/stories-2.jpg', alt: 'Agua verde con reflejos de luz', caption: 'Verde líquido' },
+  {
+    src: '/img/stories-1.jpg',
+    video: '/img/stories-1.mp4',
+    alt: 'Tinta rosa y burdeos abriéndose en el agua',
+    caption: 'Tinta en el agua',
+  },
+  {
+    src: '/img/stories-2.jpg',
+    video: '/img/stories-2.mp4',
+    alt: 'Agua verde con reflejos de luz',
+    caption: 'Verde líquido',
+  },
   {
     src: '/img/stories-3.jpg',
+    video: '/img/stories-3.mp4',
     alt: 'El monte Fuji asomando entre nubes, desde el avión',
     caption: 'El Fuji desde el aire',
   },
-  { src: '/img/stories-4.jpg', alt: 'Un arco de piedra en un desierto rojo', caption: 'Arco en el desierto' },
+  {
+    src: '/img/stories-4.jpg',
+    video: '/img/stories-4.mp4',
+    alt: 'Un arco de piedra en un desierto rojo',
+    caption: 'Arco en el desierto',
+  },
 ]
 
 interface StoriesProps {
   stories?: Story[]
   /** Who posted them. */
   author?: string
-  /** Seconds each story stays. */
+  /** Seconds each picture stays; a clip stays as long as it lasts. */
   duration?: number
   /** Length of the fade between stories, in milliseconds. */
   fade?: number
@@ -53,7 +72,33 @@ export function Stories({
   const [round, setRound] = useState(0)
   const [paused, setPaused] = useState(false)
   const press = useRef({ timer: 0, held: false })
+  const clips = useRef<(HTMLVideoElement | null)[]>([])
+  // each clip's own length, once its metadata is in
+  const [lengths, setLengths] = useState<Record<number, number>>({})
   const count = stories.length
+
+  // The clip on screen plays from the start, muted; the others wait.
+  // Holding pauses it along with its bar. With reduced motion it stays on
+  // its first frame.
+  useEffect(() => {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    clips.current.forEach((clip, i) => {
+      if (!clip) return
+      // the one fading out keeps its last frame; it rewinds when it comes back
+      if (i !== index || still || paused) {
+        clip.pause()
+      } else {
+        clip.play().catch(() => {
+          /* autoplay refused: the poster stays, the bar still runs */
+        })
+      }
+    })
+  }, [index, round, paused])
+
+  useEffect(() => {
+    const clip = clips.current[index]
+    if (clip) clip.currentTime = 0
+  }, [index, round])
 
   const go = (next: number) => {
     setIndex(((next % count) + count) % count)
@@ -98,12 +143,13 @@ export function Stories({
   }
 
   const story = stories[index]
+  const length = story.video && lengths[index] ? lengths[index] : duration
 
   return (
     <div
       className={['stories', className].filter(Boolean).join(' ')}
       data-paused={paused || undefined}
-      style={{ '--duration': `${duration}s`, '--fade': `${fade}ms` } as CSSProperties}
+      style={{ '--duration': `${length}s`, '--fade': `${fade}ms` } as CSSProperties}
       role="region"
       aria-roledescription="historias"
       aria-label={`Historias de ${author}`}
@@ -115,17 +161,39 @@ export function Stories({
       onKeyDown={onKeyDown}
       onContextMenu={(event) => event.preventDefault()}
     >
-      {stories.map((s, i) => (
-        <img
-          key={s.src}
-          className="stories-photo"
-          src={s.src}
-          alt={i === index ? s.alt : ''}
-          aria-hidden={i !== index || undefined}
-          data-on={i === index || undefined}
-          draggable={false}
-        />
-      ))}
+      {stories.map((s, i) =>
+        s.video ? (
+          <video
+            key={s.src}
+            ref={(el) => {
+              clips.current[i] = el
+            }}
+            className="stories-photo"
+            src={s.video}
+            poster={s.src}
+            muted
+            playsInline
+            preload={Math.abs(i - index) <= 1 ? 'auto' : 'metadata'}
+            aria-label={i === index ? s.alt : undefined}
+            aria-hidden={i !== index || undefined}
+            data-on={i === index || undefined}
+            onLoadedMetadata={(event) => {
+              const seconds = event.currentTarget.duration
+              if (Number.isFinite(seconds)) setLengths((all) => ({ ...all, [i]: seconds }))
+            }}
+          />
+        ) : (
+          <img
+            key={s.src}
+            className="stories-photo"
+            src={s.src}
+            alt={i === index ? s.alt : ''}
+            aria-hidden={i !== index || undefined}
+            data-on={i === index || undefined}
+            draggable={false}
+          />
+        ),
+      )}
       <div className="stories-shade" aria-hidden="true" />
 
       <div className="stories-chrome">
