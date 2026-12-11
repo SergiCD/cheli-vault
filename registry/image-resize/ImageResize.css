@@ -1,0 +1,124 @@
+/* ══ Image resize ══════════════════════════════════════════
+   The frame's size is driven by a spring in script; the pill's
+   thumb slides with an overshooting ease to match it. */
+.irz {
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* the stage keeps the page still while the frame changes shape */
+.irz-stage {
+  display: grid;
+  place-items: center;
+  width: var(--stage);
+  height: var(--stage);
+  max-width: calc(100vw - 48px);
+}
+
+.irz-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--corner);
+  background: var(--surface-2, #ececea);
+  box-shadow:
+    0 1px 2px rgb(var(--shadow-rgb, 23 24 26) / 0.08),
+    0 18px 40px -18px rgb(var(--shadow-rgb, 23 24 26) / 0.35);
+  will-change: width, height;
+}
+
+.irz-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-user-drag: none;
+}
+
+/* ── the pill ─────────────────────────────────────────── */
+.irz-pill {
+  --cell: 64px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, var(--cell));
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--surface-2, #ececea);
+}
+
+.irz-thumb {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: var(--cell);
+  height: calc(100% - 12px);
+  border-radius: 999px;
+  /* the page colour, so it reads as a hole in the pill: black on dark, white on light */
+  background: var(--bg, #fff);
+  box-shadow: 0 1px 3px rgb(var(--shadow-rgb, 23 24 26) / 0.12);
+  transform: translateX(calc(var(--at) * var(--cell)));
+  transition: transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.irz-option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-3, #8b8c8e);
+  cursor: pointer;
+  transition: color 240ms;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.irz-option[aria-checked='true'] {
+  color: var(--ink, #17181a);
+}
+
+.irz-option:focus-visible {
+  outline: 2px solid var(--focus, #2231dd);
+  outline-offset: 2px;
+}
+
+.irz-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-radius: 5px;
+  transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.irz-landscape .irz-icon {
+  width: 24px;
+  height: 17px;
+}
+
+.irz-portrait .irz-icon {
+  width: 16px;
+  height: 23px;
+}
+
+@media (hover: hover) {
+  .irz-option:not([aria-checked='true']):hover {
+    color: var(--ink, #17181a);
+  }
+}
+
+.irz-option:active .irz-icon {
+  transform: scale(0.86);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .irz-thumb,
+  .irz-icon {
+    transition: none;
+  }
+}
