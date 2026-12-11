@@ -8,9 +8,10 @@ import { useEffect, useRef, useState } from 'react'
    glides to the edge you threw it at.
 
    ── TWO PICTURES, ONE FRAME ─────────────────────────────
-   The x-ray and the colour photograph are the same scene at the
-   same size, so the two halves line up exactly and the line
-   reads as seeing through the picture.
+   The pencil sketch and the finished painting are the same
+   picture at the same size (the sketch is drawn from it), so the
+   two halves line up exactly and the line reads as the paint
+   going on.
 
    ── THE LINE IS JELLY ───────────────────────────────────
    The knob is exactly where the finger is; the two ends of the
@@ -26,11 +27,11 @@ import { useEffect, useRef, useState } from 'react'
    goes, so the wipe reads as two sheets with depth between them
    rather than a mask sliding over a flat picture. */
 
-const W = 270
+const W = 288
 const H = 360
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
-/* two photographs of one scene, the same size and framing: the
-   x-ray is the before, the colour the after */
+/* one picture in two states, the same size and framing: the
+   sketch is the before, the painting the after (4:5, like the frame) */
 // Cheli Vault's own pictures, in public/img (sources in public/img/CREDITS.md)
 const BEFORE = '/img/image-compare-before.jpg'
 const AFTER = '/img/image-compare-after.jpg'
@@ -46,7 +47,7 @@ export function Compare({
   after,
   w = W,
   h = H,
-  tags = ['Before', 'After'],
+  tags = ['Antes', 'Después'],
 }: {
   labels?: boolean
   corner?: number
