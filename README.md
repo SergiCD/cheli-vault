@@ -14,4 +14,4 @@ npm run dev
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how work flows and how the project
-is laid out.
+is laid out, and [STYLE.md](STYLE.md) for how components should look and move.
