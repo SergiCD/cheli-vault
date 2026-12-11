@@ -37,11 +37,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  font-family: var(--font-ui, sans-serif);
-  font-weight: 800;
-  line-height: 0.95;
-  text-align: center;
-  filter: drop-shadow(0 0 0 #fff) drop-shadow(0 2px 3px rgb(23 24 26 / 0.18));
+  filter: drop-shadow(0 2px 3px rgb(23 24 26 / 0.18));
+  transform-origin: 30% 30%;
   transition:
     transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
     filter 260ms;
@@ -53,122 +50,28 @@
 
 .stk:focus-visible .stk-face {
   outline: 2px solid var(--focus, #2231dd);
-  outline-offset: 6px;
-  border-radius: 999px;
+  outline-offset: 4px;
+  border-radius: 12px;
 }
 
-/* ── the five stickers ─────────────────────────────────── */
-.stk-hello,
-.stk-label,
-.stk-badge {
-  border: 5px solid #fff;
-}
-
-.stk-hello {
-  padding: 12px 20px;
-  border-radius: 999px;
-  background: #ff5a3c;
-  color: #fff;
-  font-size: 26px;
-}
-
-.stk-label {
-  padding: 10px 16px;
-  border-radius: 6px;
-  background: #fff6d6;
-  color: #17181a;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-.stk-badge {
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  background: #17181a;
-  color: #fff;
-  font-size: 17px;
-  letter-spacing: 0.06em;
-}
-
-.stk-star svg,
-.stk-heart svg {
+/* the artwork carries its own white edge; the shadow follows its shape */
+.stk-face img {
   display: block;
-  width: 84px;
-  height: 84px;
-  overflow: visible;
-  stroke: #fff;
-  stroke-width: 9;
-  stroke-linejoin: round;
-  paint-order: stroke;
-}
-
-.stk-star svg {
-  fill: #ffc53d;
-}
-
-.stk-heart svg {
-  width: 76px;
-  height: 76px;
-  fill: #ff7eb6;
+  height: auto;
+  pointer-events: none;
+  -webkit-user-drag: none;
 }
 
 /* ── hover, only where there is a real pointer ─────────── */
 @media (hover: hover) {
   .stk:hover:not([data-state]) .stk-face {
-    transform: translateY(-3px) rotate(-3deg) scale(1.06);
+    transform: translateY(-3px) scale(1.04);
     filter: drop-shadow(0 8px 10px rgb(23 24 26 / 0.2)) drop-shadow(0 2px 3px rgb(23 24 26 / 0.12));
   }
 
-  /* the shapes without corners wiggle instead of peeling */
-  .stk:hover:not([data-state]) .stk-star,
-  .stk:hover:not([data-state]) .stk-heart {
-    animation: stk-wiggle 420ms ease-in-out;
-  }
-}
-
-/* peel: a corner of the paper curls up on hover */
-.stk-hello::after,
-.stk-label::after,
-.stk-badge::after {
-  content: '';
-  position: absolute;
-  right: -5px;
-  bottom: -5px;
-  width: 0;
-  height: 0;
-  border-radius: 0 0 inherit 0;
-  background: linear-gradient(135deg, transparent 50%, #e9e7e1 50%, #fff 75%);
-  box-shadow: -2px -2px 4px rgb(23 24 26 / 0.15);
-  transition:
-    width 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    height 260ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.stk-badge::after {
-  right: 6px;
-  bottom: 6px;
-  border-radius: 0 0 50% 0;
-}
-
-@media (hover: hover) {
-  .stk-board[data-peel] .stk:hover:not([data-state]) .stk-face::after {
-    width: 22px;
-    height: 22px;
-  }
-}
-
-@keyframes stk-wiggle {
-  0%,
-  100% {
-    transform: translateY(-3px) scale(1.06) rotate(-3deg);
-  }
-  35% {
-    transform: translateY(-3px) scale(1.06) rotate(6deg);
-  }
-  70% {
-    transform: translateY(-3px) scale(1.06) rotate(-6deg);
+  /* peel: it tips up at the bottom-right corner, as if a nail got under it */
+  .stk-board[data-peel] .stk:hover:not([data-state]) .stk-face {
+    transform: perspective(500px) translateY(-3px) rotate3d(1, -1, 0, 16deg) scale(1.04);
   }
 }
 

@@ -13,7 +13,7 @@ export const meta: ComponentMeta = {
     {
       name: 'text',
       type: 'string',
-      default: 'CHELI VAULT · HECHO CON CARIÑO · ',
+      default: 'SERGI CANTERO DIAZ · FRONTEND DEVELOPER · ',
       description: 'Las palabras del anillo; termina con « · » para que no se note la unión.',
     },
     {
@@ -33,5 +33,11 @@ export const meta: ComponentMeta = {
       description: 'Cuántas veces más rápido gira con el cursor encima.',
     },
     { name: 'color', type: 'color', default: '#17181a', description: 'Color de la tinta.' },
+    {
+      name: 'image',
+      type: 'string',
+      default: '/img/ring-stamp.png',
+      description: 'Imagen del centro del sello; si la dejas vacía, sale la estrella con el monograma.',
+    },
   ],
 }
