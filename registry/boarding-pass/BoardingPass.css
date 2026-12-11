@@ -1,0 +1,189 @@
+/* ══ Boarding pass ═════════════════════════════════════════
+   Paper is paper: the ticket stays white with dark ink in both
+   themes. Each half is an SVG shape (rounded, with the jagged
+   torn edge on its inner side) with the text laid on top. */
+.bp {
+  --paper: #ffffff;
+  --print: #17181a;
+  --print-soft: #7a7974;
+  position: relative;
+  display: flex;
+  padding-bottom: 56px;
+  font-family: var(--font-ui, sans-serif);
+  color: var(--print);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.bp-main,
+.bp-stub {
+  position: relative;
+  flex: none;
+}
+
+.bp-paper {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  fill: var(--paper);
+}
+
+.bp-ticket {
+  position: relative;
+  display: flex;
+  filter: drop-shadow(0 1px 1px rgb(23 24 26 / 0.06)) drop-shadow(0 16px 30px rgb(23 24 26 / 0.16));
+}
+
+/* the perforation: a column of holes just inside the seam */
+.bp-perf {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  right: 2px;
+  width: 4px;
+  background: radial-gradient(circle, rgb(23 24 26 / 0.16) 1.6px, transparent 2px) 0 0 / 4px 9px repeat-y;
+  opacity: calc(1 - var(--open, 0) * 0.4);
+}
+
+.bp-body,
+.bp-stub-body {
+  position: relative;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.bp-body {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 24px 22px;
+}
+
+.bp-stub-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 26px 16px 24px;
+}
+
+/* zero specificity, so each part's own margins win */
+:where(.bp) :where(p, dl, dd) {
+  margin: 0;
+}
+
+.bp-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--print-soft);
+}
+
+.bp-route {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+  font-size: 40px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.bp-arrow {
+  font-size: 24px;
+  font-weight: 300;
+  color: var(--print-soft);
+}
+
+.bp-facts {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  justify-content: start;
+  gap: 22px;
+  margin-top: auto;
+}
+
+.bp-facts dt {
+  font-size: 12px;
+  color: var(--print-soft);
+}
+
+.bp-facts dd {
+  margin-top: 4px;
+  font-size: 17px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.bp-seat {
+  margin-top: 8px;
+  font-size: 40px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.bp-code {
+  margin-top: auto;
+  fill: var(--print);
+}
+
+/* ── the stub: hinged at its bottom-left corner on the seam ── */
+.bp-stub {
+  position: absolute;
+  top: 0;
+  transform-origin: 0 100%;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+  will-change: transform;
+}
+
+.bp-stub[data-held] {
+  cursor: grabbing;
+}
+
+.bp-stub:focus-visible {
+  outline: 2px solid var(--focus, #2231dd);
+  outline-offset: 4px;
+  border-radius: 22px;
+}
+
+/* the mend button waits out of the way until there is something to mend */
+.bp-mend {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-2, #f1f1f0);
+  color: var(--ink, #17181a);
+  font: 500 13px var(--font-ui, sans-serif);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition:
+    opacity 260ms,
+    transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bp[data-torn] .bp-mend {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-delay: 300ms;
+}
+
+.bp-mend:focus-visible {
+  outline: 2px solid var(--focus, #2231dd);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bp-mend {
+    transition: opacity 200ms;
+  }
+}
