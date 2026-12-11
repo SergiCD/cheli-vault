@@ -17,11 +17,10 @@ export interface ImageAccordionItem {
 }
 
 const ITEMS: ImageAccordionItem[] = [
-  { src: '/img/torii-fuji.jpg', alt: 'Un torii rojo con el monte Fuji detrás', title: 'Torii y Fuji' },
-  { src: '/img/ginkgo-shrine.jpg', alt: 'Un santuario bajo un ginkgo amarillo', title: 'Ginkgo' },
-  { src: '/img/double-arch.jpg', alt: 'Dos arcos de piedra en fila', title: 'Doble arco' },
-  { src: '/img/garden-pagoda.jpg', alt: 'Una pagoda en un jardín', title: 'Pagoda' },
-  { src: '/img/moss-guardian.jpg', alt: 'Una estatua de piedra cubierta de musgo', title: 'Guardián' },
+  { src: '/img/image-accordion-1.jpg', alt: 'Una persona nadando entre algas, vista desde arriba', title: 'Algas' },
+  { src: '/img/image-accordion-2.jpg', alt: 'Un kayak sobre agua turquesa y rocas', title: 'Turquesa' },
+  { src: '/img/image-accordion-3.jpg', alt: 'Hojas redondas contra un cielo azul con nubes', title: 'Hojas' },
+  { src: '/img/image-accordion-4.jpg', alt: 'Una montaña nevada al atardecer', title: 'Cumbre' },
 ]
 
 interface ImageAccordionProps {

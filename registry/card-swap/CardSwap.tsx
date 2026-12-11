@@ -29,11 +29,11 @@ const STEP_Z = 70
 type Card = { id: string; title: string; src: string }
 /* Cheli Vault's own pictures, in public/img (sources in public/img/CREDITS.md) */
 const CARDS: Card[] = [
-  { id: 'moth', title: 'Polilla', src: '/img/neon-moth.jpg' },
-  { id: 'portrait', title: 'Retrato', src: '/img/flower-portrait.jpg' },
-  { id: 'poppy', title: 'Amapola', src: '/img/poppy-blur.jpg' },
-  { id: 'lily', title: 'Lirio', src: '/img/lily-halftone.jpg' },
-  { id: 'paint', title: 'Pintura', src: '/img/paint-swirl.jpg' },
+  { id: 'orchid', title: 'Orquídea', src: '/img/card-swap-1.jpg' },
+  { id: 'eyes', title: 'Ojos', src: '/img/card-swap-2.jpg' },
+  { id: 'portrait', title: 'Retrato', src: '/img/card-swap-3.jpg' },
+  { id: 'poppy', title: 'Amapola', src: '/img/card-swap-4.jpg' },
+  { id: 'lily', title: 'Lirio', src: '/img/card-swap-5.jpg' },
 ]
 
 const slot = (k: number) => `translate3d(${k * STEP_X}px, ${-k * STEP_Y}px, ${-k * STEP_Z}px) skewY(6deg)`

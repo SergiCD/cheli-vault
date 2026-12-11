@@ -48,7 +48,7 @@ function PictureCard({ image }: { image: string }) {
 
 export function HoloCard({
   children,
-  image = '/img/neon-moth.jpg',
+  image = '/img/holo-card.jpg',
   intensity = 70,
   tilt = 14,
   glare = true,

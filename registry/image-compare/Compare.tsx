@@ -32,8 +32,8 @@ const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 /* two photographs of one scene, the same size and framing: the
    x-ray is the before, the colour the after */
 // Cheli Vault's own pictures, in public/img (sources in public/img/CREDITS.md)
-const BEFORE = '/img/cat-window.jpg'
-const AFTER = '/img/fox-glow.jpg'
+const BEFORE = '/img/image-compare-before.jpg'
+const AFTER = '/img/image-compare-after.jpg'
 
 export function Compare({
   /* show the Before and After tags */
