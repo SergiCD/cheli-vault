@@ -27,7 +27,7 @@ export const meta: ComponentMeta = {
       name: 'peel',
       type: 'boolean',
       default: true,
-      description: 'Levanta una esquina al pasar el cursor, como a punto de despegarse.',
+      description: 'Al pasar el cursor, la pegatina se levanta por una esquina, como a punto de despegarse.',
     },
   ],
 }

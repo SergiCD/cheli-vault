@@ -3,28 +3,47 @@ import { useEffect, useRef } from 'react'
 /*
  * Stickers: a few die-cut stickers on a board. Grab one and it peels up,
  * leans toward where you drag it, flies on when you let go fast, and sticks
- * back down with a little bounce. Hovering lifts a corner. Arrow keys move
- * the focused one. From the Unta'l bakery site, rebuilt without GSAP.
+ * back down with a little bounce. Hovering lifts it at one corner. Arrow keys
+ * move the focused one. From the Unta'l bakery site, rebuilt without GSAP.
  */
 
-const W = 360
-const H = 300
+const W = 400
+const H = 320
 
-type Kind = 'hello' | 'star' | 'heart' | 'badge' | 'label'
 interface Sticker {
-  id: Kind
+  id: string
+  src: string
   label: string
+  /** Width on the board, in pixels; the height follows the picture. */
+  w: number
   x: number
   y: number
   rot: number
 }
 
+/* die-cut artwork in public/img, cropped tight to the shape */
 const STICKERS: Sticker[] = [
-  { id: 'badge', label: 'Sello Cheli Vault', x: 0.27, y: 0.32, rot: -10 },
-  { id: 'hello', label: '¡Hola!', x: 0.68, y: 0.24, rot: 7 },
-  { id: 'star', label: 'Estrella', x: 0.78, y: 0.66, rot: 12 },
-  { id: 'heart', label: 'Corazón', x: 0.24, y: 0.74, rot: -6 },
-  { id: 'label', label: 'Hecho a mano', x: 0.52, y: 0.52, rot: 3 },
+  {
+    id: 'scd',
+    src: '/img/stickers-5.png',
+    label: 'Pegatina SergiCantero con estrellas',
+    w: 132,
+    x: 0.25,
+    y: 0.27,
+    rot: -8,
+  },
+  { id: 'studio', src: '/img/stickers-2.png', label: 'Pegatina Studio Sergi Cantero', w: 150, x: 0.7, y: 0.22, rot: 6 },
+  {
+    id: 'computer',
+    src: '/img/stickers-3.png',
+    label: 'Pegatina de un ordenador sonriente',
+    w: 104,
+    x: 0.78,
+    y: 0.68,
+    rot: 9,
+  },
+  { id: 'dragon', src: '/img/stickers-4.png', label: 'Pegatina Ajip con un dragón', w: 84, x: 0.22, y: 0.72, rot: -5 },
+  { id: 'sergi', src: '/img/stickers-1.png', label: 'Pegatina Sergi en rojo', w: 140, x: 0.5, y: 0.5, rot: 3 },
 ]
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
@@ -163,7 +182,7 @@ export function Stickers({ inertia = true, tilt = 18, peel = true }: StickersPro
           ref={(el) => {
             els.current[s.id] = el
           }}
-          className="stk"
+          className={`stk stk-${s.id}`}
           role="button"
           tabIndex={0}
           aria-roledescription="pegatina arrastrable"
@@ -175,41 +194,12 @@ export function Stickers({ inertia = true, tilt = 18, peel = true }: StickersPro
           onKeyDown={(e) => onKey(e, s.id)}
         >
           <div className="stk-lift">
-            <div className={`stk-face stk-${s.id}`}>
-              <Face kind={s.id} />
+            <div className="stk-face">
+              <img src={s.src} alt="" width={s.w} draggable={false} />
             </div>
           </div>
         </div>
       ))}
     </div>
   )
-}
-
-function Face({ kind }: { kind: Kind }) {
-  switch (kind) {
-    case 'hello':
-      return <span>¡Hola!</span>
-    case 'label':
-      return <span>hecho a mano</span>
-    case 'badge':
-      return (
-        <span>
-          CHELI
-          <br />
-          VAULT
-        </span>
-      )
-    case 'star':
-      return (
-        <svg viewBox="0 0 100 100" aria-hidden="true">
-          <path d="M50 6l13 28 30 4-22 21 6 31-27-15-27 15 6-31L7 38l30-4z" />
-        </svg>
-      )
-    case 'heart':
-      return (
-        <svg viewBox="0 0 100 100" aria-hidden="true">
-          <path d="M50 88S10 62 10 34c0-14 11-24 23-24 8 0 14 4 17 10 3-6 9-10 17-10 12 0 23 10 23 24 0 28-40 54-40 54z" />
-        </svg>
-      )
-  }
 }

@@ -11,6 +11,8 @@ import { useEffect, useId, useRef, useState } from 'react'
 const SIZE = 240
 const C = SIZE / 2
 const R = 92
+/* the picture fits inside the dotted inner ring */
+const IMG = 2 * (R - 22)
 
 interface RingStampProps {
   /** The words around the ring; end with " · " so the join does not show. */
@@ -21,13 +23,16 @@ interface RingStampProps {
   boost?: number
   /** Ink colour. */
   color?: string
+  /** A picture for the middle of the seal; leave it empty for the star and monogram. */
+  image?: string
 }
 
 export function RingStamp({
-  text = 'CHELI VAULT · HECHO CON CARIÑO · ',
+  text = 'SERGI CANTERO DIAZ · FRONTEND DEVELOPER · ',
   speed = 20,
   boost = 4,
   color = '#17181a',
+  image = '/img/ring-stamp.png',
 }: RingStampProps) {
   const ring = useRef<SVGGElement>(null)
   const hover = useRef(false)
@@ -104,13 +109,26 @@ export function RingStamp({
           </text>
         </g>
         <g className="rst-core">
-          <path
-            className="rst-star"
-            d={`M ${C} ${C - 44} L ${C + 9} ${C - 9} L ${C + 44} ${C} L ${C + 9} ${C + 9} L ${C} ${C + 44} L ${C - 9} ${C + 9} L ${C - 44} ${C} L ${C - 9} ${C - 9} Z`}
-          />
-          <text x={C} y={C + 7} className="rst-mono">
-            CV
-          </text>
+          {image ? (
+            <image
+              href={image}
+              x={C - IMG / 2}
+              y={C - IMG / 2}
+              width={IMG}
+              height={IMG}
+              preserveAspectRatio="xMidYMid meet"
+            />
+          ) : (
+            <>
+              <path
+                className="rst-star"
+                d={`M ${C} ${C - 44} L ${C + 9} ${C - 9} L ${C + 44} ${C} L ${C + 9} ${C + 9} L ${C} ${C + 44} L ${C - 9} ${C + 9} L ${C - 44} ${C} L ${C - 9} ${C - 9} Z`}
+              />
+              <text x={C} y={C + 7} className="rst-mono">
+                CV
+              </text>
+            </>
+          )}
         </g>
       </svg>
     </button>
