@@ -1,0 +1,152 @@
+/* ══ Hold button ═══════════════════════════════════════════
+   --p (0..1) is how far the hold has gone: the fill, the sink
+   and the shake all read it, so one number drives the button. */
+.hold {
+  --p: 0;
+  --tint: var(--ink, #17181a);
+  --on-tint: var(--on-ink, #fff);
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: 500 15px var(--font-ui, sans-serif);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hold[data-tone='danger'] {
+  --tint: #e5484d;
+  --on-tint: #fff;
+}
+
+.hold:focus-visible {
+  outline: 2px solid var(--focus, #2231dd);
+  outline-offset: 4px;
+}
+
+.hold-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 56px;
+  min-width: 240px;
+  padding: 0 28px;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--surface-2, #f1f1f0);
+  color: var(--ink, #17181a);
+  /* it sinks under the finger as the hold goes on */
+  transform: scale(calc(1 - var(--p) * 0.06));
+  transition:
+    transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 300ms;
+}
+
+.hold[data-holding] .hold-face {
+  transition: background 300ms;
+}
+
+/* the last stretch trembles, to say it is about to go */
+.hold[data-near] .hold-face {
+  animation: hold-tremble 80ms linear infinite;
+}
+
+.hold-text {
+  white-space: nowrap;
+}
+
+/* the fill: a full cover in the tint, cut back to the progress */
+.hold-fill {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--tint);
+  color: var(--on-tint);
+  clip-path: inset(0 calc((1 - var(--p)) * 100%) 0 0);
+}
+
+/* done: the fill holds, the words swap for a check and the message */
+.hold-done {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--tint);
+  color: var(--on-tint);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hold-done svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hold-done path {
+  stroke-dasharray: 16;
+  stroke-dashoffset: 16;
+}
+
+.hold[data-done] .hold-face {
+  animation: hold-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.hold[data-done] .hold-done {
+  opacity: 1;
+  transition: opacity 160ms;
+}
+
+.hold[data-done] .hold-done path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 360ms cubic-bezier(0.22, 1, 0.36, 1) 120ms;
+}
+
+.hold-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes hold-tremble {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
+    translate: -0.8px 0.4px;
+  }
+  75% {
+    translate: 0.8px -0.4px;
+  }
+}
+
+@keyframes hold-pop {
+  from {
+    transform: scale(0.94);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hold-face,
+  .hold[data-done] .hold-face {
+    transform: none;
+    transition: none;
+    animation: none;
+  }
+}
