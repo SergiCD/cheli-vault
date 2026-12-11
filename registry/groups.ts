@@ -9,7 +9,16 @@ export const GROUPS = [
   {
     id: 'visual',
     title: 'Visuales',
-    slugs: ['card-swap', 'holo-card', 'boarding-pass', 'heatwave', 'stickers', 'ring-stamp', 'wobble-lens'],
+    slugs: [
+      'card-swap',
+      'holo-card',
+      'boarding-pass',
+      'thermal-grid',
+      'heatwave',
+      'stickers',
+      'ring-stamp',
+      'wobble-lens',
+    ],
   },
   {
     id: 'image',
@@ -17,7 +26,11 @@ export const GROUPS = [
     slugs: ['image-accordion', 'stories', 'image-compare', 'image-resize', 'generate-reveal'],
   },
   { id: 'text', title: 'Texto', slugs: ['scramble-text', 'rolling-counter'] },
-  { id: 'input', title: 'Inputs', slugs: ['elastic-slider', 'one-time-code', 'wake-slider', 'signature'] },
+  {
+    id: 'input',
+    title: 'Inputs',
+    slugs: ['elastic-slider', 'hold-button', 'wheel-picker', 'one-time-code', 'wake-slider', 'signature'],
+  },
 ] as const
 
 export interface ComponentGroup {
