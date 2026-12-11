@@ -1,14 +1,15 @@
 import type { ComponentType } from 'react'
+import { groupComponents } from './groups'
 import type { ComponentMeta, DemoStep } from './types'
 
 // Vite finds every `registry/<slug>/meta.ts` at build time, so adding a
 // component folder is enough for it to show up on the home page.
 const modules = import.meta.glob<{ meta: ComponentMeta }>('./*/meta.ts', { eager: true })
 
-/** Every component in the vault, sorted by name. */
-export const components: readonly ComponentMeta[] = Object.values(modules)
-  .map((module) => module.meta)
-  .toSorted((a, b) => a.name.localeCompare(b.name))
+/** Every component in the vault, in the home page's order (see groups.ts). */
+export const components: readonly ComponentMeta[] = groupComponents(
+  Object.values(modules).map((module) => module.meta),
+).flatMap((group) => group.components)
 
 // Each folder may also have a `preview.tsx` that renders the component with
 // its default props; the home card draws it live.
