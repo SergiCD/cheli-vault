@@ -8,7 +8,7 @@ import { useEffect, useRef } from 'react'
  */
 
 const SIZE = 380
-const SRC = '/img/meadow-dog.jpg'
+const SRC = '/img/wobble-lens.jpg'
 
 interface WobbleLensProps {
   /** How much the lens magnifies. */

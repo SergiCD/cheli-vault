@@ -14,10 +14,14 @@ export interface Story {
 }
 
 const STORIES: Story[] = [
-  { src: '/img/torii-fuji.jpg', alt: 'Un torii rojo con el monte Fuji nevado detrás', caption: 'Primer día: el Fuji' },
-  { src: '/img/ginkgo-shrine.jpg', alt: 'Un santuario bajo un ginkgo amarillo', caption: 'Otoño en el santuario' },
-  { src: '/img/garden-pagoda.jpg', alt: 'Una pagoda roja en un jardín verde', caption: 'La pagoda del jardín' },
-  { src: '/img/moss-guardian.jpg', alt: 'Una estatua de piedra cubierta de musgo', caption: 'El guardián de musgo' },
+  { src: '/img/stories-1.jpg', alt: 'Tinta rosa y burdeos abriéndose en el agua', caption: 'Tinta en el agua' },
+  { src: '/img/stories-2.jpg', alt: 'Agua verde con reflejos de luz', caption: 'Verde líquido' },
+  {
+    src: '/img/stories-3.jpg',
+    alt: 'El monte Fuji asomando entre nubes, desde el avión',
+    caption: 'El Fuji desde el aire',
+  },
+  { src: '/img/stories-4.jpg', alt: 'Un arco de piedra en un desierto rojo', caption: 'Arco en el desierto' },
 ]
 
 interface StoriesProps {

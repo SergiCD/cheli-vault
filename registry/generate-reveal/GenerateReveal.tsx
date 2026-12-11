@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react'
 
 const W = 240
 const H = 420
-const SRC = '/img/moth-negative.jpg'
+const SRC = '/img/generate-reveal.jpg'
 const COARSE = 48
 
 interface GenerateRevealProps {
