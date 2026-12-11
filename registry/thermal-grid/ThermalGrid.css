@@ -1,0 +1,21 @@
+/* ══ Thermal grid ══════════════════════════════════════════
+   The canvas draws the dots; a touch of blur softens the edges
+   the way a thermal camera does. */
+.thermal {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  filter: blur(1.6px);
+  touch-action: none;
+}
+
+/* the preview: a dark plate, as seen on the camera's screen */
+.thermal-frame {
+  display: grid;
+  place-items: center;
+  width: min(480px, calc(100vw - 96px));
+  height: 300px;
+  border-radius: 18px;
+  background: #141414;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06) inset;
+}
