@@ -1,0 +1,43 @@
+import type { ComponentMeta } from './types'
+
+/**
+ * The home page's sections, in order, and the order of the components inside
+ * each: the visual pieces first, then pictures, text and inputs. A component
+ * that is not listed lands in a last "Otros" section, by name.
+ */
+export const GROUPS = [
+  {
+    id: 'visual',
+    title: 'Visuales',
+    slugs: ['card-swap', 'holo-card', 'heatwave', 'stickers', 'ring-stamp', 'wobble-lens'],
+  },
+  {
+    id: 'image',
+    title: 'Imágenes',
+    slugs: ['image-accordion', 'stories', 'image-compare', 'image-resize', 'generate-reveal'],
+  },
+  { id: 'text', title: 'Texto', slugs: ['scramble-text', 'rolling-counter'] },
+  { id: 'input', title: 'Inputs', slugs: ['elastic-slider', 'one-time-code', 'wake-slider', 'signature'] },
+] as const
+
+export interface ComponentGroup {
+  id: string
+  title: string
+  components: ComponentMeta[]
+}
+
+/** Sorts components into their sections, keeping only the sections that have any. */
+export function groupComponents(components: readonly ComponentMeta[]): ComponentGroup[] {
+  const groups: ComponentGroup[] = GROUPS.map((g) => ({ id: g.id, title: g.title, components: [] }))
+  const others: ComponentGroup = { id: 'other', title: 'Otros', components: [] }
+  for (const component of components) {
+    const at = GROUPS.findIndex((g) => (g.slugs as readonly string[]).includes(component.slug))
+    ;(at === -1 ? others : groups[at]).components.push(component)
+  }
+  for (const [i, group] of groups.entries()) {
+    const order: readonly string[] = GROUPS[i].slugs
+    group.components.sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug))
+  }
+  others.components.sort((a, b) => a.name.localeCompare(b.name))
+  return [...groups, others].filter((group) => group.components.length > 0)
+}
