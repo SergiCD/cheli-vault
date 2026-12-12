@@ -1,6 +1,6 @@
 import type { DemoStep } from '../types'
 
-// Sign a quick loop-and-flourish, let the pad fold into its Signed pill,
+// Sign a quick loop-and-flourish, let the pad fold into its Firmado pill,
 // then press the pill to sign again.
 export const demo: readonly DemoStep[] = [
   { do: 'move', to: { x: 0.18, y: 0.6 } },
