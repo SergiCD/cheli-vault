@@ -34,9 +34,9 @@ export const meta: ComponentMeta = {
     {
       name: 'size',
       type: 'number',
-      default: 116,
-      min: 88,
-      max: 148,
+      default: 94,
+      min: 80,
+      max: 140,
       description: 'Diámetro del botón sobre el cursor, en píxeles.',
     },
     {

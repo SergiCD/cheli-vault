@@ -17,6 +17,8 @@ const H = 360
 /* the disc at rest, and how far its centre sits from the corner */
 const REST = 48
 const INSET = 40
+/* from the edge of the disc to the line the words stand on */
+const EDGE = 14
 
 interface CursorBadgeProps {
   /** The photo of the project. */
@@ -39,9 +41,9 @@ interface CursorBadgeProps {
 
 /** The words repeated round a circle until they fill it, spaced to close exactly. */
 function Ring({ words, size, path, className }: { words: string; size: number; path: string; className: string }) {
-  const around = Math.PI * (size - 30)
+  const around = Math.PI * (size - EDGE * 2)
   const piece = `${words.trim().toUpperCase()} · `
-  const times = Math.max(1, Math.round(around / (piece.length * 8.6)))
+  const times = Math.max(1, Math.round(around / (piece.length * 7.4)))
   return (
     <text className={className}>
       <textPath href={`#${path}`} textLength={around - 1} lengthAdjust="spacing">
@@ -59,7 +61,7 @@ export function CursorBadge({
   title = 'Mar de arena',
   kicker = 'Fotografía, 2026',
   text = 'Una semana siguiendo la luz entre los arcos de piedra del desierto.',
-  size = 116,
+  size = 94,
   stiffness = 190,
   onToggle,
 }: CursorBadgeProps) {
@@ -240,7 +242,7 @@ export function CursorBadge({
           <defs>
             <path
               id={path}
-              d={`M ${size / 2},15 a ${size / 2 - 15},${size / 2 - 15} 0 1,1 0,${size - 30} a ${size / 2 - 15},${size / 2 - 15} 0 1,1 0,${30 - size}`}
+              d={`M ${size / 2},${EDGE} a ${size / 2 - EDGE},${size / 2 - EDGE} 0 1,1 0,${size - EDGE * 2} a ${size / 2 - EDGE},${size / 2 - EDGE} 0 1,1 0,${EDGE * 2 - size}`}
             />
           </defs>
           <Ring words={label} size={size} path={path} className="cbg-words" />
