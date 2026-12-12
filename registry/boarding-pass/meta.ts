@@ -4,7 +4,7 @@ export const meta: ComponentMeta = {
   slug: 'boarding-pass',
   name: 'Boarding pass',
   description:
-    'Una tarjeta de embarque con el resguardo troquelado: tira de él, el papel aguanta un poco y se rasga por la línea de puntos.',
+    'Una tarjeta de embarque troquelada: tira del resguardo y el papel se abre agujero a agujero mientras se curva. Al soltarlo, cae revoloteando como una hoja.',
   tags: ['billete', 'ticket', 'arrancar', 'papel', 'arrastrar', 'viaje'],
   license: 'own',
   author: { name: 'SergiCD', url: 'https://github.com/SergiCD' },

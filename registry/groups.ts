@@ -9,21 +9,12 @@ export const GROUPS = [
   {
     id: 'visual',
     title: 'Visuales',
-    slugs: [
-      'card-swap',
-      'holo-card',
-      'boarding-pass',
-      'magnetic-grid',
-      'heatwave',
-      'stickers',
-      'ring-stamp',
-      'wobble-lens',
-    ],
+    slugs: ['card-swap', 'holo-card', 'boarding-pass', 'magnetic-grid', 'heatwave', 'stickers', 'wobble-lens'],
   },
   {
     id: 'image',
     title: 'Imágenes',
-    slugs: ['image-accordion', 'stories', 'image-compare', 'image-resize', 'generate-reveal'],
+    slugs: ['cursor-badge', 'image-accordion', 'stories', 'image-compare', 'image-resize', 'generate-reveal'],
   },
   { id: 'text', title: 'Texto', slugs: ['scramble-text', 'rolling-counter'] },
   {

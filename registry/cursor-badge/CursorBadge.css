@@ -1,0 +1,268 @@
+/* ══ Cursor badge ══════════════════════════════════════════
+   Script sets where the badge is (--x, --y), how grown it is
+   (--grow, 0 in the corner, 1 on the cursor) and how it leans
+   into its speed (--way, --stretch). Opening is all CSS, from
+   data-open. The badge is always ink on white and the sheet
+   white on ink: they sit on a photo, not on the page. */
+.cbg {
+  --paper: #fff;
+  --coal: #17181a;
+  --x: 248px;
+  --y: 320px;
+  --grow: 0;
+  --way: 0rad;
+  --stretch: 0;
+  --ox: 248px;
+  --oy: 320px;
+  --spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --glide: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  background: none;
+  font-family: var(--font-ui, sans-serif);
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* the badge is the cursor while it follows one */
+@media (hover: hover) {
+  .cbg:hover:not([data-open]) {
+    cursor: none;
+  }
+}
+
+.cbg:focus-visible {
+  outline: 2px solid var(--focus, #2231dd);
+  outline-offset: 4px;
+}
+
+.cbg-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--coal);
+  transition: transform 500ms var(--spring);
+}
+
+.cbg:active .cbg-frame {
+  transform: scale(0.985);
+}
+
+.cbg-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(calc(1 + var(--grow) * 0.04));
+  transition:
+    filter 700ms var(--glide),
+    scale 900ms var(--glide);
+}
+
+.cbg[data-open] .cbg-photo {
+  scale: 1.12;
+  filter: blur(6px);
+}
+
+/* ── the project, opening out of the badge ────────────── */
+.cbg-sheet {
+  position: absolute;
+  /* a hair past the frame, so no photo shows round its corners */
+  inset: -1px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 28px;
+  background: var(--coal);
+  color: var(--paper);
+  clip-path: circle(0 at var(--ox) var(--oy));
+  transition: clip-path 620ms cubic-bezier(0.5, 0, 0.2, 1) 60ms;
+}
+
+.cbg[data-open] .cbg-sheet {
+  /* longer than the card's diagonal, so it fills from any corner */
+  clip-path: circle(470px at var(--ox) var(--oy));
+  transition-duration: 820ms;
+  transition-delay: 0ms;
+}
+
+/* the lines leave together and come in one after another */
+.cbg-line {
+  display: block;
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(18px);
+  transition:
+    opacity 200ms var(--glide),
+    filter 200ms var(--glide),
+    transform 260ms var(--glide);
+}
+
+.cbg[data-open] .cbg-line {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition-duration: 520ms, 520ms, 720ms;
+  transition-delay: var(--in);
+}
+
+.cbg-kicker {
+  --in: 180ms;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.62);
+}
+
+.cbg-title {
+  --in: 240ms;
+  max-width: 7ch;
+  font-size: 44px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.cbg-text {
+  --in: 320ms;
+  max-width: 23ch;
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: rgb(255 255 255 / 0.78);
+}
+
+/* ── the badge ────────────────────────────────────────── */
+.cbg-badge {
+  position: absolute;
+  top: calc(var(--size) / -2);
+  left: calc(var(--size) / -2);
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  color: var(--coal);
+  pointer-events: none;
+  transform: translate(var(--x), var(--y)) rotate(var(--way)) scale(calc(1 + var(--stretch)), calc(1 - var(--stretch)))
+    rotate(calc(var(--way) * -1));
+  will-change: transform;
+}
+
+.cbg-badge > * {
+  grid-area: 1 / 1;
+}
+
+.cbg-disc {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 8px 28px rgb(23 24 26 / 0.22);
+  transform: scale(calc(var(--rest) + (1 - var(--rest)) * var(--grow)));
+  transition: scale 420ms var(--spring);
+}
+
+.cbg:active .cbg-disc {
+  scale: 0.88;
+  transition-duration: 120ms;
+}
+
+/* the words open out from the arrow as the disc grows under them */
+.cbg-ring {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  opacity: clamp(0, calc(var(--grow) * 2 - 1), 1);
+  filter: blur(calc(clamp(0, 1 - var(--grow), 1) * 6px));
+  scale: calc(0.5 + var(--grow) * 0.5);
+}
+
+.cbg-words {
+  fill: currentColor;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: pre;
+  transform-box: view-box;
+  transform-origin: center;
+  transition:
+    opacity 360ms var(--glide),
+    filter 360ms var(--glide),
+    transform 700ms var(--glide);
+}
+
+/* one set of words turns out as the other turns in */
+.cbg-words-close,
+.cbg[data-open] .cbg-words:not(.cbg-words-close) {
+  opacity: 0;
+  filter: blur(4px);
+}
+
+.cbg-words-close {
+  transform: rotate(-70deg) scale(0.82);
+}
+
+.cbg[data-open] .cbg-words-close {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+.cbg[data-open] .cbg-words:not(.cbg-words-close) {
+  transform: rotate(70deg) scale(1.12);
+}
+
+.cbg-arrow {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: scale(calc(0.85 + var(--grow) * 0.3));
+}
+
+.cbg-arrow path {
+  transform-box: view-box;
+  transform-origin: center;
+  transition:
+    stroke-dashoffset 420ms var(--glide),
+    opacity 120ms linear;
+}
+
+.cbg-head {
+  stroke-dasharray: 19;
+  stroke-dashoffset: 0;
+}
+
+.cbg-cross {
+  stroke-dasharray: 17;
+  stroke-dashoffset: 17;
+  opacity: 0;
+}
+
+/* the head draws itself away, then the second stroke of the cross draws in */
+.cbg[data-open] .cbg-head {
+  stroke-dashoffset: 19;
+  opacity: 0;
+  transition-delay: 0ms, 300ms;
+}
+
+.cbg[data-open] .cbg-cross {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition-delay: 180ms, 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cbg *,
+  .cbg {
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

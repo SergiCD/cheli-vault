@@ -18,6 +18,17 @@
   perspective: 600px;
   /* rows melt into the page at the top and bottom */
   mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent);
+  transition:
+    scale 520ms cubic-bezier(0.34, 1.5, 0.64, 1),
+    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    font-weight 320ms;
+}
+
+/* the drum in use swells, until it comes to rest */
+.wheel[data-active] {
+  z-index: 1;
+  scale: 1.16;
+  font-weight: 600;
 }
 
 .wheel:active {
@@ -93,8 +104,21 @@
   width: 72px;
 }
 
+/* and the one beside it steps back */
+.wheel-time:has(.wheel[data-active]) .wheel:not([data-active]) {
+  scale: 0.94;
+  opacity: 0.45;
+}
+
 .wheel-colon {
   position: relative;
   font: 500 22px var(--font-ui, sans-serif);
   color: var(--ink, #17181a);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel,
+  .wheel-time .wheel {
+    scale: none !important;
+  }
 }

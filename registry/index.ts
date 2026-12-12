@@ -25,10 +25,10 @@ export const previews: Readonly<Record<string, ComponentType<PreviewProps>>> = O
 
 // The source files of every component (not its preview or card), loaded as
 // text only when the code tab asks for them.
-const sourceModules = import.meta.glob<string>(['./*/*.tsx', './*/*.css', '!./*/preview.tsx'], {
-  query: '?raw',
-  import: 'default',
-})
+const sourceModules = import.meta.glob<string>(
+  ['./*/*.{tsx,ts,css}', '!./*/preview.tsx', '!./*/{meta,demo}.ts', '!./*/*.test.ts'],
+  { query: '?raw', import: 'default' },
+)
 
 /** One file of a component's source, read on demand. */
 export interface SourceFile {
@@ -36,13 +36,15 @@ export interface SourceFile {
   load: () => Promise<string>
 }
 
-/** Each component's source files, keyed by slug, the component before its styles. */
+const rank = (name: string) => ['.tsx', '.ts', '.css'].findIndex((end) => name.endsWith(end))
+
+/** Each component's source files, keyed by slug, the component, its helpers, its styles. */
 export const sources: Readonly<Record<string, readonly SourceFile[]>> = Object.entries(sourceModules).reduce<
   Record<string, SourceFile[]>
 >((bySlug, [path, load]) => {
   const [, slug, name] = path.split('/')
   ;(bySlug[slug] ??= []).push({ name, load })
-  bySlug[slug].sort((a, b) => Number(a.name.endsWith('.css')) - Number(b.name.endsWith('.css')))
+  bySlug[slug].sort((a, b) => rank(a.name) - rank(b.name))
   return bySlug
 }, {})
 

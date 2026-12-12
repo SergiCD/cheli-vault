@@ -1,6 +1,6 @@
 // Based on Bencho by Lorenzo Cabra, MIT licence: https://github.com/cabralorenzo/bencho
 import { useEffect, useRef, useState } from 'react'
-import { Check } from 'lucide-react'
+import { Check, Undo2 } from 'lucide-react'
 
 /* ══ Signature pad ════════════════════════════════════════
    Sign on the line. The ink thins as the pen moves faster and
@@ -10,12 +10,13 @@ import { Check } from 'lucide-react'
 
    ── AND THEN IT GETS OUT OF THE WAY ─────────────────────
    Pause after the last stroke and the pad folds itself into a
-   small pill that says Signed — the whole card shrinking into
+   small pill that says Firmado — the whole card shrinking into
    the confirmation, rather than a line of small print under
    the signature. Press the pill to sign again.
 
-   ── CLEAR REWINDS ───────────────────────────────────────
-   Clear does not wipe. The ink un-draws, last point first, all
+   ── REPETIR REWINDS ─────────────────────────────────────
+   The button does not wipe, and does not say Clear, which read
+   as deleting something. The ink un-draws, last point first, all
    the way back to the first touch — the signature taken back
    in the order it was given.
 
@@ -77,7 +78,7 @@ export function Signature({
   /* how much the hand's wobble is taken out, 0..100 */
   smooth = 50,
   ink = 'Black',
-  /* how fast Clear un-draws, 0..100 */
+  /* how fast Repetir un-draws, 0..100 */
   rewind = 50,
   corner = 20,
 }: {
@@ -237,7 +238,7 @@ export function Signature({
   })
 
   const r = clamp(corner, 0, 28)
-  /* the Clear pill sits 10 in: concentric once there is a curve */
+  /* the Repetir pill sits 10 in: concentric once there is a curve */
   const inner = Math.max(0, r - 10 * Math.min(1, r / 20))
 
   return (
@@ -248,7 +249,7 @@ export function Signature({
         ref={pad}
         className="sig"
         data-ink={ink}
-        data-inked={(inked && !rewinding && !signed && !settled) || undefined}
+        data-inked={(inked && !rewinding && !signed) || undefined}
         data-settled={settled || signed || undefined}
         data-signed={signed || undefined}
         style={
@@ -273,7 +274,7 @@ export function Signature({
         <div className="sig-face">
           <span className="sig-line" style={{ top: LINE_Y, left: INSET, right: INSET }} aria-hidden="true" />
           <span className="sig-hint" aria-hidden="true">
-            Sign here
+            Firma aquí
           </span>
           <svg
             className="sig-ink"
@@ -285,7 +286,7 @@ export function Signature({
             strokeLinecap="round"
             strokeLinejoin="round"
             role="img"
-            aria-label={inked ? 'Signature' : 'Empty signature pad'}
+            aria-label={inked ? 'Firma' : 'Espacio para firmar, vacío'}
           >
             {ink$}
           </svg>
@@ -293,23 +294,24 @@ export function Signature({
         <button
           type="button"
           className="sig-clear"
-          tabIndex={inked && !rewinding && !signed && !settled ? 0 : -1}
+          tabIndex={inked && !rewinding && !signed ? 0 : -1}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={clear}
         >
-          Clear
+          <Undo2 size={13} strokeWidth={2.2} aria-hidden="true" />
+          Repetir
         </button>
         <span className="sig-said" aria-live="polite">
           {signed && (
             <button
               type="button"
               className="sig-pill"
-              aria-label="Signed. Sign again"
+              aria-label="Firmado. Volver a firmar"
               onPointerDown={(e) => e.stopPropagation()}
               onClick={again}
             >
               <Check size={14} strokeWidth={2} className="sig-check" />
-              Signed
+              Firmado
             </button>
           )}
         </span>
