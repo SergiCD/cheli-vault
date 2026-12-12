@@ -186,7 +186,7 @@ export function PillAccordion({ items = QUESTIONS, open = 1, single = true, boun
         const far = Math.abs(i - from)
         if (!far) return
         // opening squeezes them; closing pulls them after it, stretched
-        s.shoves.push({ pill: i, force: (changed >= 0 ? 3.1 : -1.7) / far ** 0.6, wait: (far - 1) * 0.055 + 0.03 })
+        s.shoves.push({ pill: i, force: (changed >= 0 ? 4.4 : -2.2) / far ** 0.6, wait: (far - 1) * 0.055 + 0.03 })
       })
     was.current = opened
     wake()
