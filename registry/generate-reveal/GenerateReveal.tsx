@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react'
  * in, so it reads as iterations rather than a fade: the noise thins, the
  * blur lifts, the colour comes in. The percentage climbs in the middle and
  * melts away as the picture lands.
- * Our own take on an AI image "generating" loader, inspired by the idea of
+ * Our own take on an AI image "generating" loader, based on the idea of
  * Bencho's Generate block; written from scratch, with a different look.
  */
 
