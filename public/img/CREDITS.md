@@ -20,6 +20,7 @@ can be traced. The authors are credited in the site footer.
 | `image-compare-after.jpg`  | `image_compare.jpg`                                       | To credit |
 | `image-compare-before.jpg` | `image_compare.jpg`, pixelated (32 × 40 blocks)           | To credit |
 | `image-resize.jpg`         | `resize.jpg`, cropped to a square                         | To credit |
+| `pixel-compare.jpg`        | `accordion_2.jpg`, cropped to 4:5                         | To credit |
 | `ring-stamp.png`           | `Ring_Stamp.png`                                          | To credit |
 | `stickers-1.png`           | `Sticker_1.1.png`                                         | To credit |
 | `stickers-2.png` … `-5`    | `Sticker_2.png` … `Sticker_5.png`                         | To credit |

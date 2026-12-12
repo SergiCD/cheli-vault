@@ -23,7 +23,7 @@ export const GROUPS = [
   {
     id: 'image',
     title: 'Imágenes',
-    slugs: ['image-accordion', 'stories', 'image-compare', 'image-resize', 'generate-reveal'],
+    slugs: ['image-accordion', 'stories', 'pixel-compare', 'image-compare', 'image-resize', 'generate-reveal'],
   },
   { id: 'text', title: 'Texto', slugs: ['scramble-text', 'rolling-counter'] },
   {

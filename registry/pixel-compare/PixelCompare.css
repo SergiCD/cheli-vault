@@ -1,0 +1,63 @@
+/* ══ Pixel compare ═════════════════════════════════════════
+   The canvas holds both sides and the band between them; the
+   tags are the only thing drawn over it. */
+.pxc {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-2, #f1f1f0);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+
+.pxc[data-held] {
+  cursor: grabbing;
+}
+
+.pxc:focus-visible {
+  outline: 2px solid var(--focus, #2231dd);
+  outline-offset: 3px;
+}
+
+.pxc-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pxc-tag {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgb(12 13 15 / 0.62);
+  color: #fff;
+  font: 500 12px var(--font-ui, sans-serif);
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    translate 420ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.pxc-right {
+  right: 12px;
+  left: auto;
+}
+
+/* a side with no room left takes its name with it */
+.pxc[data-no-left] .pxc-tag:not(.pxc-right),
+.pxc[data-no-right] .pxc-right {
+  opacity: 0;
+  translate: 0 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pxc-tag {
+    transition: opacity 200ms ease;
+    translate: none !important;
+  }
+}
