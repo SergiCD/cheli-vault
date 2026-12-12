@@ -4,7 +4,7 @@ export const meta: ComponentMeta = {
   slug: 'ring-stamp',
   name: 'Ring stamp',
   description:
-    'Un sello redondo con el texto en anillo: gira sin parar, acelera con el cursor y con el scroll, y se para al pulsarlo.',
+    'Un sello redondo con el texto en anillo: gira sin parar, la imagen del centro se inclina hacia el cursor y, al pulsarlo, sella con una onda de tinta que levanta las letras.',
   tags: ['sello', 'texto circular', 'insignia', 'rotación', 'logo'],
   license: 'own',
   madeFor: "Unta'l",

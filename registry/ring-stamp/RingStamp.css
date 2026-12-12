@@ -16,6 +16,69 @@
   overflow: visible;
 }
 
+/* the seal itself; remounted on every stamp so its press plays again */
+.rst-body {
+  position: relative;
+  display: block;
+}
+
+/* stamp: the seal presses down, squashes, and springs back */
+.rst-body[data-stamped] {
+  animation: rst-press 620ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/* the ink ring a stamp leaves behind, spreading and fading */
+.rst-ink {
+  fill: none;
+  /* the page's ink, so it shows around the white seal in either theme */
+  stroke: var(--ink, currentColor);
+  stroke-width: 2;
+  transform-box: view-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: rst-ink 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* the picture in the middle, leaning toward the pointer from script */
+.rst-picture {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--img);
+  height: var(--img);
+  margin: calc(var(--img) / -2) 0 0 calc(var(--img) / -2);
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  will-change: transform;
+}
+
+@keyframes rst-press {
+  0% {
+    transform: scale(1);
+  }
+  22% {
+    transform: scale(0.9, 0.87);
+  }
+  60% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes rst-ink {
+  0% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+
 .rst:focus-visible {
   outline: 2px solid var(--focus, #2231dd);
   outline-offset: 4px;
@@ -72,4 +135,12 @@
 
 .rst[aria-pressed='true'] .rst-text {
   opacity: 0.55;
+  transition: opacity 300ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rst-body[data-stamped],
+  .rst-ink {
+    animation: none;
+  }
 }
