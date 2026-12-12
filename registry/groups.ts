@@ -13,7 +13,7 @@ export const GROUPS = [
       'card-swap',
       'holo-card',
       'boarding-pass',
-      'thermal-grid',
+      'magnetic-grid',
       'heatwave',
       'stickers',
       'ring-stamp',
