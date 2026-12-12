@@ -1,0 +1,100 @@
+/* ══ Wheel picker ══════════════════════════════════════════
+   Each row is placed on a drum by script (rotateX, then pushed
+   out by the radius); the drum is pulled back by the same
+   radius so the middle row sits flat in the page. */
+.wheel {
+  position: relative;
+  height: calc(var(--rows) * 40px);
+  min-width: 64px;
+  font-family: var(--font-ui, sans-serif);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink, #17181a);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+  perspective: 600px;
+  /* rows melt into the page at the top and bottom */
+  mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent);
+}
+
+.wheel:active {
+  cursor: grabbing;
+}
+
+/* the band behind the chosen row */
+.wheel[data-band]::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 40px;
+  translate: 0 -50%;
+  border-radius: 12px;
+  background: var(--surface-2, #f1f1f0);
+}
+
+.wheel:focus-visible::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 40px;
+  translate: 0 -50%;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 2px var(--focus, #2231dd);
+}
+
+.wheel-drum {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--radius, 100px) * -1));
+}
+
+.wheel-cell {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 40px;
+  line-height: 40px;
+  text-align: center;
+  backface-visibility: hidden;
+  visibility: hidden;
+}
+
+/* ── the preview's time picker: two drums, one band ───── */
+.wheel-time {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 16px;
+}
+
+.wheel-time::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 40px;
+  translate: 0 -50%;
+  border-radius: 12px;
+  background: var(--surface-2, #f1f1f0);
+}
+
+.wheel-time .wheel {
+  width: 72px;
+}
+
+.wheel-colon {
+  position: relative;
+  font: 500 22px var(--font-ui, sans-serif);
+  color: var(--ink, #17181a);
+}
