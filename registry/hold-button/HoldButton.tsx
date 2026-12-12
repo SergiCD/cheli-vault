@@ -1,14 +1,18 @@
-import { type CSSProperties, useEffect, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 /*
  * Hold button: for actions you should not take by accident. Press and hold
- * and a fill sweeps across the pill while it sinks a little under your
- * finger; let go early and the fill drains back. Hold to the end and it
- * pops into a check with the done message, then resets after a moment.
- * Space and Enter hold it too.
+ * and the colour blooms out from under your finger while the pill sinks and
+ * its words tighten; let go early and it drains back. Hold to the end and it
+ * plays a small sequence: the words blur away, the pill collapses into a
+ * circle, a check draws itself with a pop, then the pill opens again with
+ * the done message beside the check. After a moment it all unwinds. Space
+ * and Enter hold it too.
  */
 
 type Tone = 'ink' | 'danger'
+/** idle → holding → collapse → check → done → (back to idle) */
+type Phase = 'idle' | 'holding' | 'collapse' | 'check' | 'done'
 
 interface HoldButtonProps {
   /** What the button says while waiting. */
@@ -19,10 +23,16 @@ interface HoldButtonProps {
   duration?: number
   /** Ink for everyday actions, red for ones that destroy something. */
   tone?: Tone
-  /** Seconds the done state stays before it resets; 0 keeps it. */
+  /** Seconds the done state stays before it unwinds; 0 keeps it. */
   resetAfter?: number
   onComplete?: () => void
 }
+
+/* the pill's height, which is also the circle it collapses into */
+const HEIGHT = 56
+/* when each step of the finish starts, in ms after the hold completes */
+const AT_CHECK = 360
+const AT_DONE = 900
 
 export function HoldButton({
   label = 'Mantén para borrar',
@@ -32,30 +42,68 @@ export function HoldButton({
   resetAfter = 2,
   onComplete,
 }: HoldButtonProps) {
-  const [finished, setFinished] = useState(false)
+  const [phase, setPhase] = useState<Phase>('idle')
   const root = useRef<HTMLButtonElement>(null)
-  const state = useRef({ p: 0, holding: false, raf: 0, last: 0, finished: false })
+  const sizer = useRef<HTMLSpanElement>(null)
+  const doneSizer = useRef<HTMLSpanElement>(null)
+  const state = useRef({ p: 0, holding: false, raf: 0, last: 0, locked: false })
   const settings = useRef({ duration, onComplete })
+  const timers = useRef<number[]>([])
 
   useEffect(() => {
     settings.current = { duration, onComplete }
   }, [duration, onComplete])
 
-  useEffect(() => () => cancelAnimationFrame(state.current.raf), [])
+  // the pill's width at rest and once done, measured from hidden copies of the words
+  useLayoutEffect(() => {
+    const el = root.current
+    if (!el || !sizer.current || !doneSizer.current) return
+    el.style.setProperty('--w-idle', `${Math.ceil(sizer.current.offsetWidth) + 56}px`)
+    el.style.setProperty('--w-done', `${Math.ceil(doneSizer.current.offsetWidth) + 26 + 48}px`)
+  }, [label, done])
 
-  // after a while the done state clears and the button is ready again
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(state.current.raf)
+      timers.current.forEach((t) => window.clearTimeout(t))
+    },
+    [],
+  )
+
+  const paint = (p: number) => {
+    root.current?.style.setProperty('--p', p.toFixed(4))
+    root.current?.toggleAttribute('data-near', state.current.holding && p > 0.8)
+  }
+
+  const later = (ms: number, fn: () => void) => {
+    timers.current.push(window.setTimeout(fn, ms))
+  }
+
+  const finish = () => {
+    const s = state.current
+    s.holding = false
+    s.locked = true
+    paint(1)
+    setPhase('collapse')
+    settings.current.onComplete?.()
+    later(AT_CHECK, () => setPhase('check'))
+    later(AT_DONE, () => setPhase('done'))
+  }
+
+  // after a while the finish unwinds: the fill drains as the words come back
   useEffect(() => {
-    if (!finished || resetAfter <= 0) return
+    if (phase !== 'done' || resetAfter <= 0) return
     const t = window.setTimeout(() => {
-      state.current.finished = false
-      state.current.p = 0
-      root.current?.style.setProperty('--p', '0')
-      setFinished(false)
+      state.current.locked = false
+      setPhase('idle')
+      loop()
     }, resetAfter * 1000)
     return () => window.clearTimeout(t)
-  }, [finished, resetAfter])
+    // loop reads everything from refs
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, resetAfter])
 
-  const loop = () => {
+  function loop() {
     const s = state.current
     cancelAnimationFrame(s.raf)
     s.last = performance.now()
@@ -65,15 +113,9 @@ export function HoldButton({
       // filling is steady; draining is three times quicker, so a slip is forgiven fast
       s.p += s.holding ? dt / settings.current.duration : (-dt * 3) / settings.current.duration
       s.p = Math.min(1, Math.max(0, s.p))
-      root.current?.style.setProperty('--p', s.p.toFixed(4))
-      root.current?.toggleAttribute('data-near', s.holding && s.p > 0.75)
+      paint(s.p)
       if (s.p >= 1 && s.holding) {
-        s.holding = false
-        s.finished = true
-        root.current?.removeAttribute('data-holding')
-        root.current?.removeAttribute('data-near')
-        setFinished(true)
-        settings.current.onComplete?.()
+        finish()
         return
       }
       if (s.holding || s.p > 0) s.raf = requestAnimationFrame(tick)
@@ -81,22 +123,34 @@ export function HoldButton({
     s.raf = requestAnimationFrame(tick)
   }
 
-  const start = () => {
+  /** Start holding; the colour blooms from (x, y) inside the pill. */
+  const start = (x?: number, y?: number) => {
     const s = state.current
-    if (s.finished || s.holding) return
+    const el = root.current
+    if (s.locked || s.holding || !el) return
+    const w = el.offsetWidth
+    const ox = x ?? w / 2
+    const oy = y ?? HEIGHT / 2
+    // far enough to reach the furthest corner
+    const reach = Math.hypot(Math.max(ox, w - ox), Math.max(oy, HEIGHT - oy))
+    el.style.setProperty('--ox', `${ox}px`)
+    el.style.setProperty('--oy', `${oy}px`)
+    el.style.setProperty('--reach', `${reach}px`)
     s.holding = true
-    root.current?.setAttribute('data-holding', '')
+    setPhase('holding')
     loop()
   }
 
   const stop = () => {
     const s = state.current
-    root.current?.removeAttribute('data-holding')
-    root.current?.removeAttribute('data-near')
     if (!s.holding) return
     s.holding = false
+    root.current?.removeAttribute('data-near')
+    setPhase('idle')
     loop()
   }
+
+  const finished = phase === 'collapse' || phase === 'check' || phase === 'done'
 
   return (
     <button
@@ -104,8 +158,8 @@ export function HoldButton({
       type="button"
       className="hold"
       data-tone={tone}
-      data-done={finished || undefined}
-      style={{ '--p': 0 } as CSSProperties}
+      data-phase={phase}
+      style={{ '--p': 0, '--h': `${HEIGHT}px` } as CSSProperties}
       aria-label={finished ? done : `${label}. Mantén pulsado para confirmar.`}
       onPointerDown={(event) => {
         if (event.button !== 0) return
@@ -114,7 +168,8 @@ export function HoldButton({
         } catch {
           // scripted pointers (the demo) have nothing to capture
         }
-        start()
+        const box = event.currentTarget.getBoundingClientRect()
+        start(event.clientX - box.left, event.clientY - box.top)
       }}
       onPointerUp={stop}
       onPointerCancel={stop}
@@ -130,17 +185,22 @@ export function HoldButton({
       onContextMenu={(event) => event.preventDefault()}
     >
       <span className="hold-face" aria-hidden="true">
-        <span className="hold-text">{label}</span>
-        {/* the same words in the fill's colour, revealed as it sweeps */}
+        <span className="hold-label">{label}</span>
+        {/* the colour, blooming from the press point, with the words in its own ink */}
         <span className="hold-fill">
-          <span className="hold-text">{label}</span>
+          <span className="hold-label">{label}</span>
         </span>
         <span className="hold-done">
-          <svg width="18" height="18" viewBox="0 0 18 18">
-            <path d="M4 9.5 7.5 13 14 5.5" />
+          <svg width="22" height="22" viewBox="0 0 22 22">
+            <path d="M5.5 11.5 9.5 15.5 16.5 7" />
           </svg>
-          {done}
+          <span className="hold-done-text">{done}</span>
         </span>
+      </span>
+      {/* hidden copies that give the pill its widths */}
+      <span className="hold-measure" aria-hidden="true">
+        <span ref={sizer}>{label}</span>
+        <span ref={doneSizer}>{done}</span>
       </span>
       <span className="hold-sr" aria-live="polite">
         {finished ? done : ''}

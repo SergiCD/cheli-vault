@@ -1,11 +1,19 @@
 /* ══ Hold button ═══════════════════════════════════════════
-   --p (0..1) is how far the hold has gone: the fill, the sink
-   and the shake all read it, so one number drives the button. */
+   --p (0..1) is how far the hold has gone, set from script: the
+   bloom, the sink and the words all read it. The finish is
+   staged by data-phase, each step a spring of its own:
+   collapse (words blur out, pill closes into a circle) →
+   check (the tick draws itself, the circle pops) →
+   done (the pill reopens with the message beside the tick). */
 .hold {
   --p: 0;
   --tint: var(--ink, #17181a);
   --on-tint: var(--on-ink, #fff);
+  --spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --glide: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
+  display: inline-grid;
+  justify-items: center;
   padding: 0;
   border: 0;
   border-radius: 999px;
@@ -32,22 +40,21 @@
   position: relative;
   display: grid;
   place-items: center;
-  height: 56px;
-  min-width: 240px;
-  padding: 0 28px;
+  width: var(--w-idle, 240px);
+  height: var(--h);
   overflow: hidden;
-  border-radius: inherit;
+  border-radius: 999px;
   background: var(--surface-2, #f1f1f0);
   color: var(--ink, #17181a);
-  /* it sinks under the finger as the hold goes on */
-  transform: scale(calc(1 - var(--p) * 0.06));
   transition:
-    transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    background 300ms;
+    width 560ms var(--spring),
+    transform 520ms var(--spring);
 }
 
-.hold[data-holding] .hold-face {
-  transition: background 300ms;
+/* it sinks under the finger as the hold goes on */
+.hold[data-phase='holding'] .hold-face {
+  transform: scale(calc(1 - var(--p) * 0.05));
+  transition: width 560ms var(--spring);
 }
 
 /* the last stretch trembles, to say it is about to go */
@@ -55,11 +62,19 @@
   animation: hold-tremble 80ms linear infinite;
 }
 
-.hold-text {
+/* the words tighten and soften as they near the end */
+.hold-label {
+  grid-area: 1 / 1;
   white-space: nowrap;
+  letter-spacing: calc(var(--p) * -0.025em);
+  filter: blur(calc(max(0, var(--p) - 0.8) * 2.5px));
+  transition:
+    opacity 260ms var(--glide),
+    filter 260ms var(--glide),
+    transform 320ms var(--glide);
 }
 
-/* the fill: a full cover in the tint, cut back to the progress */
+/* the bloom: a circle of the tint growing from where you pressed */
 .hold-fill {
   position: absolute;
   inset: 0;
@@ -67,48 +82,107 @@
   place-items: center;
   background: var(--tint);
   color: var(--on-tint);
-  clip-path: inset(0 calc((1 - var(--p)) * 100%) 0 0);
+  clip-path: circle(calc(var(--p) * var(--reach, 160px)) at var(--ox, 50%) var(--oy, 50%));
 }
 
-/* done: the fill holds, the words swap for a check and the message */
+/* ── the finish ───────────────────────────────────────── */
+.hold[data-phase='collapse'] .hold-face,
+.hold[data-phase='check'] .hold-face {
+  width: var(--h);
+}
+
+.hold[data-phase='done'] .hold-face {
+  width: var(--w-done, 160px);
+}
+
+/* step 1: the words blur and shrink away as the pill closes */
+.hold:is([data-phase='collapse'], [data-phase='check'], [data-phase='done']) .hold-label {
+  opacity: 0;
+  filter: blur(6px);
+  transform: scale(0.88);
+}
+
 .hold-done {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   background: var(--tint);
   color: var(--on-tint);
   opacity: 0;
+  transition: opacity 200ms var(--glide);
   pointer-events: none;
 }
 
+.hold:is([data-phase='check'], [data-phase='done']) .hold-done {
+  opacity: 1;
+}
+
 .hold-done svg {
+  flex: none;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.2;
+  stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
+  transform: scale(0.6);
+  transition: transform 520ms var(--spring);
 }
 
 .hold-done path {
-  stroke-dasharray: 16;
-  stroke-dashoffset: 16;
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  transition: stroke-dashoffset 420ms var(--glide) 60ms;
 }
 
-.hold[data-done] .hold-face {
-  animation: hold-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
+/* step 2: the tick draws itself and the circle pops */
+.hold:is([data-phase='check'], [data-phase='done']) .hold-done svg {
+  transform: none;
 }
 
-.hold[data-done] .hold-done {
-  opacity: 1;
-  transition: opacity 160ms;
-}
-
-.hold[data-done] .hold-done path {
+.hold:is([data-phase='check'], [data-phase='done']) .hold-done path {
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 360ms cubic-bezier(0.22, 1, 0.36, 1) 120ms;
+}
+
+.hold[data-phase='check'] .hold-face {
+  animation: hold-pop 480ms var(--spring);
+}
+
+/* step 3: the message slides out from behind the tick */
+.hold-done-text {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateX(-8px);
+  transition:
+    max-width 560ms var(--spring),
+    margin 560ms var(--spring),
+    opacity 320ms var(--glide) 120ms,
+    filter 320ms var(--glide) 120ms,
+    transform 480ms var(--spring) 80ms;
+}
+
+.hold[data-phase='done'] .hold-done-text {
+  max-width: 200px;
+  margin-left: 8px;
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+/* ── helpers ──────────────────────────────────────────── */
+.hold-measure {
+  position: absolute;
+  visibility: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.hold-measure span {
+  position: absolute;
 }
 
 .hold-sr {
@@ -134,19 +208,21 @@
 }
 
 @keyframes hold-pop {
-  from {
-    transform: scale(0.94);
+  0% {
+    transform: scale(1);
   }
-  to {
+  40% {
+    transform: scale(1.12);
+  }
+  100% {
     transform: scale(1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hold-face,
-  .hold[data-done] .hold-face {
-    transform: none;
-    transition: none;
-    animation: none;
+  .hold *,
+  .hold-face {
+    transition-duration: 1ms !important;
+    animation: none !important;
   }
 }
