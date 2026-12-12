@@ -1,0 +1,10 @@
+/* ══ Magnetic grid ═════════════════════════════════════════
+   The canvas draws everything; it reads --ink and --focus from
+   the page, so it follows light and dark on its own. */
+.magnetic {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  touch-action: none;
+  cursor: crosshair;
+}
