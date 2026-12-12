@@ -5,11 +5,14 @@ import { type CSSProperties, useEffect, useRef } from 'react'
  * keeps spinning with your speed, slows down and clicks onto the nearest
  * value with a small overshoot. The mouse wheel turns it one step at a time,
  * a tap on a value brings it to the middle, and the arrow keys, Page Up/Down,
- * Home and End work like on any number field. It can loop or stop at the
+ * Home and End work like on any number field. The drum in use swells a little
+ * until it comes to rest, so with two side by side you see which one you have. It can loop or stop at the
  * ends, where it gives like rubber.
  */
 
 const ROW = 40
+/* how long a drum stays swollen after it rests, so steps do not make it blink */
+const LINGER_MS = 320
 
 interface WheelPickerProps {
   items: readonly string[]
@@ -45,6 +48,7 @@ export function WheelPicker({
   // where the drum is (in rows), how fast it turns, and where it is heading
   const m = useRef({ pos: defaultIndex, vel: 0, goal: defaultIndex, raf: 0, chosen: defaultIndex })
   const drag = useRef<{ y: number; pos: number; t: number; v: number; moved: number } | null>(null)
+  const rest = useRef(0)
   const opts = useRef({ loop, rows, curve, onChange, items })
 
   useEffect(() => {
@@ -79,6 +83,16 @@ export function WheelPicker({
     root.current?.setAttribute('aria-valuetext', opts.current.items[index] ?? '')
   }
 
+  /** Swell while in use; shrink back a moment after it comes to rest. */
+  const swell = () => {
+    window.clearTimeout(rest.current)
+    root.current?.setAttribute('data-active', '')
+  }
+  const leave = () => {
+    window.clearTimeout(rest.current)
+    rest.current = window.setTimeout(() => root.current?.removeAttribute('data-active'), LINGER_MS)
+  }
+
   /** Clamp a goal to the ends when the drum does not loop. */
   const fit = (goal: number) => (opts.current.loop ? Math.round(goal) : Math.min(n - 1, Math.max(0, Math.round(goal))))
 
@@ -97,10 +111,12 @@ export function WheelPicker({
   function run() {
     const s = m.current
     cancelAnimationFrame(s.raf)
+    swell()
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       s.pos = s.goal
       s.vel = 0
       paint()
+      leave()
       return
     }
     let last = performance.now()
@@ -113,6 +129,7 @@ export function WheelPicker({
         s.pos = s.goal
         s.vel = 0
         paint()
+        leave()
         return
       }
       paint()
@@ -139,6 +156,7 @@ export function WheelPicker({
     return () => {
       el.removeEventListener('wheel', onWheel)
       cancelAnimationFrame(motion.raf)
+      window.clearTimeout(rest.current)
     }
     // choose reads everything it needs from refs
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -152,6 +170,7 @@ export function WheelPicker({
       // scripted pointers (the demo) have nothing to capture
     }
     cancelAnimationFrame(m.current.raf)
+    swell()
     drag.current = { y: event.clientY, pos: m.current.pos, t: performance.now(), v: 0, moved: 0 }
   }
 
@@ -160,7 +179,12 @@ export function WheelPicker({
     if (!d) return
     const s = m.current
     const now = performance.now()
-    let next = d.pos - (event.clientY - d.y) / ROW
+    // a swollen drum has taller rows: the value stays under the finger
+    const el = event.currentTarget
+    d.pos -= (event.clientY - d.y) / (ROW * (el.getBoundingClientRect().height / el.offsetHeight || 1))
+    d.moved += Math.abs(event.clientY - d.y)
+    d.y = event.clientY
+    let next = d.pos
     // past an end of a drum that does not loop, it gives like rubber
     if (!opts.current.loop) {
       if (next < 0) next = -(1 - Math.exp(next / 1.5)) * 1.5
@@ -170,7 +194,6 @@ export function WheelPicker({
     // speed in rows per second, smoothed so one jumpy event does not fling it
     d.v = d.v * 0.7 + ((next - s.pos) / dt) * 0.3
     d.t = now
-    d.moved = Math.max(d.moved, Math.abs(event.clientY - d.y))
     s.pos = next
     paint()
   }

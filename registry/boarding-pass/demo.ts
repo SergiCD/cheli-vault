@@ -1,20 +1,22 @@
 import type { DemoStep } from '../types'
 
-// Tug the stub and let it spring back, then pull until it tears, then mend it.
+// Tug the stub until it is half torn and let go, pull the rest off, swing it
+// about, drop it, and print a new one.
 export const demo: readonly DemoStep[] = [
-  { do: 'move', to: { target: '.bp-stub' }, ms: 600 },
-  { do: 'drag', path: [{ x: 0.98, y: 0.42 }], ms: 600 },
+  { do: 'move', to: { target: '.bp-seat' }, ms: 600 },
+  { do: 'drag', path: [{ x: 1.02, y: 0.3 }], ms: 800 },
   { do: 'wait', ms: 700 },
-  { do: 'move', to: { target: '.bp-stub' }, ms: 300 },
+  { do: 'move', to: { target: '.bp-seat' }, ms: 400 },
   {
     do: 'drag',
     path: [
-      { x: 1.02, y: 0.42 },
-      { x: 1.2, y: 0.55 },
+      { x: 1.08, y: 0.32 },
+      { x: 1.16, y: 0.3 },
+      { x: 0.96, y: 0.18 },
     ],
-    ms: 1000,
+    ms: 2000,
   },
-  { do: 'wait', ms: 1400 },
-  { do: 'click', at: { target: '.bp-mend' } },
+  { do: 'wait', ms: 1600 },
+  { do: 'click', at: { target: '.bp-again' } },
   { do: 'wait', ms: 900 },
 ]

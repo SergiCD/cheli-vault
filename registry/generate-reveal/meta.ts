@@ -4,8 +4,8 @@ export const meta: ComponentMeta = {
   slug: 'generate-reveal',
   name: 'Generate reveal',
   description:
-    'Pulsa Revelar y la foto se genera como con una IA: sale de un ruido de color muy desenfocado que se limpia paso a paso, con el porcentaje en el centro.',
-  tags: ['cargando', 'generar', 'imagen', 'IA', 'revelado', 'loader'],
+    'Pulsa el papel y cae una gota de tinta: la mancha empapa la hoja con su borde irregular y, por detrás, va saliendo la foto. Ninguna mancha es igual.',
+  tags: ['cargando', 'generar', 'imagen', 'tinta', 'papel', 'revelado', 'loader'],
   license: 'own',
   author: { name: 'SergiCD', url: 'https://github.com/SergiCD' },
   props: [
@@ -18,10 +18,13 @@ export const meta: ComponentMeta = {
       description: 'Segundos desde que pulsas hasta la foto terminada.',
     },
     {
-      name: 'noise',
-      type: 'boolean',
-      default: true,
-      description: 'Ruido de color que hierve sobre la foto mientras se genera.',
+      name: 'spread',
+      type: 'number',
+      default: 60,
+      min: 0,
+      max: 100,
+      description: 'Lo irregular que es la mancha: de un círculo limpio a hilos largos.',
     },
+    { name: 'color', type: 'color', default: '#2746c9', description: 'El color de la tinta.' },
   ],
 }
