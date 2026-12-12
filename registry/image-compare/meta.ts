@@ -4,7 +4,7 @@ export const meta: ComponentMeta = {
   slug: 'image-compare',
   name: 'Image compare',
   description:
-    'Antes y después de una misma imagen: arrastra la línea y el boceto se convierte en cuadro; si la lanzas, se desliza hasta el borde.',
+    'Antes y después de una misma imagen: arrastra la línea y los píxeles se convierten en cuadro; si la lanzas, se desliza hasta el borde.',
   tags: ['imagen', 'foto', 'antes y después'],
   license: 'MIT',
   author: { name: 'Lorenzo Cabra (Bencho)', url: 'https://bencho.dev' },
