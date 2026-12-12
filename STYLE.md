@@ -23,6 +23,12 @@ building a new component or reworking one.
   it subtle everywhere else (the image accordion glides, no bounce).
 - **States transform, they do not swap.** Boxes fold into a "Verificado" pill,
   stories cross-fade, slices give way to each other.
+- **Every transition has craft.** A change of state is staged, not a plain
+  fade or swap: the hold button's words blur away, the pill closes into a
+  circle, a tick draws itself with a pop, then it reopens with the message.
+  Springs, staggered layers, and blur and scale moving together.
+- **Keep it ours.** Learn from references, but never ship something that
+  looks like a copy of one (a near-clone of a Bencho piece gets redone).
 - **No gimmicks.** Scan lines, glows and noise that do not explain anything are
   left out. Progress and values are shown large and light (a centred
   percentage that fades as the picture sharpens).
