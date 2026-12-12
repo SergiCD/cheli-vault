@@ -1,55 +1,62 @@
 /* ══ Generate reveal ═══════════════════════════════════════
-   The canvas does the generating; --t (0..1) is how far it has
-   got, and the percentage reads it to melt away at the end. */
+   The frame is the sheet of paper and the canvas only holds the
+   ink, so dry paper is simply where the canvas is empty. --t
+   (0..1) is how far along it is; the percentage reads it to melt
+   away at the end. */
 .gen {
   --t: 0;
   position: relative;
   overflow: hidden;
   border-radius: 20px;
-  background: var(--card, #f7f7f6);
-  box-shadow: inset 0 0 0 1px var(--pane-edge, rgb(23 24 26 / 0.08));
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .2 0 0 0 0 .25 0 0 0 .22 -.04'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E"),
+    #f6f5f1;
+  box-shadow: inset 0 0 0 1px rgb(23 24 26 / 0.06);
+}
+
+.gen[data-phase='idle'] {
+  cursor: pointer;
 }
 
 .gen-canvas {
   display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a clean sheet for the next stain, while its drop is in the air */
+.gen[data-phase='dropping'] .gen-canvas {
   opacity: 0;
-  transition: opacity 300ms;
+  transition: opacity 380ms ease;
 }
 
-.gen:not([data-phase='idle']) .gen-canvas {
-  opacity: 1;
-}
-
-/* landing: a breath of light as the last step settles */
-.gen[data-phase='done'] .gen-canvas {
-  animation: gen-land 700ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes gen-land {
-  from {
-    filter: brightness(1.08) saturate(1.06);
-  }
-}
-
-/* the percentage, large and light in the middle of the picture */
+/* the percentage, large and light in the middle of the sheet: dark on dry
+   paper, white from the moment the ink gets under it */
 .gen-count {
   position: absolute;
   top: 50%;
   left: 50%;
   translate: -50% -50%;
-  color: #fff;
+  color: #17181a;
   font-family: var(--font-ui, sans-serif);
   font-size: 56px;
   font-weight: 300;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.04em;
   line-height: 1;
-  text-shadow: 0 2px 24px rgb(0 0 0 / 0.35);
-  /* it melts away as the picture sharpens */
-  opacity: calc(1 - var(--t) * var(--t) * 0.75);
+  /* it melts away as the photo comes up */
+  opacity: calc(1 - var(--t) * var(--t) * 0.8);
   filter: blur(calc(var(--t) * var(--t) * var(--t) * 3px));
   pointer-events: none;
   animation: gen-count-in 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gen-count > * {
+  transition: color 180ms ease;
+}
+
+.gen-count > [data-inked] {
+  color: #fff;
 }
 
 .gen-count small {
@@ -73,11 +80,14 @@
   top: 50%;
   left: 50%;
   translate: -50% -50%;
+  box-sizing: border-box;
   padding: 10px 18px;
+  overflow: hidden;
   border: 0;
   border-radius: 999px;
-  background: var(--fill-on, #17181a);
-  color: var(--fill-slab, #fff);
+  background: #17181a;
+  color: #fff;
+  white-space: nowrap;
   font-family: var(--font-ui, sans-serif);
   font-size: 14px;
   font-weight: 500;
@@ -100,6 +110,19 @@
   outline-offset: 3px;
 }
 
+/* out of the way while the ink runs, but still there for the keyboard */
+.gen[data-phase='running'] .gen-button {
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+
+/* on the dark photo it turns white */
+.gen[data-phase='done'] .gen-button {
+  background: #fff;
+  color: #17181a;
+}
+
 /* once developed, the button waits for the pointer so the picture shows */
 @media (hover: hover) {
   .gen[data-phase='done'] .gen-button {
@@ -108,5 +131,16 @@
   .gen[data-phase='done']:hover .gen-button,
   .gen[data-phase='done'] .gen-button:focus-visible {
     opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gen[data-phase='done'] .gen-canvas {
+    animation: gen-fade 400ms ease;
+  }
+  @keyframes gen-fade {
+    from {
+      opacity: 0;
+    }
   }
 }
