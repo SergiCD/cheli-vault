@@ -1,6 +1,6 @@
 /* ══ Generate reveal ═══════════════════════════════════════
-   --t (0..1) is how far the print has developed: the grain and
-   the loading line read it, so one number drives every layer. */
+   The canvas does the generating; --t (0..1) is how far it has
+   got, and the percentage reads it to melt away at the end. */
 .gen {
   --t: 0;
   position: relative;
@@ -20,43 +20,15 @@
   opacity: 1;
 }
 
-/* film grain, strongest at the start, gone at the end */
-.gen-grain {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  mix-blend-mode: overlay;
-  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")
-    0 0 / 140px 140px;
+/* landing: a breath of light as the last step settles */
+.gen[data-phase='done'] .gen-canvas {
+  animation: gen-land 700ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.gen[data-grain] .gen-grain {
-  opacity: calc(0.35 + (1 - var(--t)) * 0.55);
-}
-
-.gen[data-grain][data-phase='done'] .gen-grain {
-  opacity: 0;
-  transition: opacity 600ms;
-}
-
-/* the loading line: a hairline along the bottom edge */
-.gen-line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: rgb(255 255 255 / 0.9);
-  transform: scaleX(var(--t));
-  transform-origin: left;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 400ms;
-}
-
-.gen[data-phase='running'] .gen-line {
-  opacity: 1;
+@keyframes gen-land {
+  from {
+    filter: brightness(1.08) saturate(1.06);
+  }
 }
 
 /* the percentage, large and light in the middle of the picture */
@@ -73,8 +45,9 @@
   letter-spacing: -0.04em;
   line-height: 1;
   text-shadow: 0 2px 24px rgb(0 0 0 / 0.35);
-  /* it fades as the picture sharpens */
-  opacity: calc(1 - var(--t) * var(--t) * 0.6);
+  /* it melts away as the picture sharpens */
+  opacity: calc(1 - var(--t) * var(--t) * 0.75);
+  filter: blur(calc(var(--t) * var(--t) * var(--t) * 3px));
   pointer-events: none;
   animation: gen-count-in 400ms cubic-bezier(0.22, 1, 0.36, 1);
 }
