@@ -1,0 +1,290 @@
+/* ══ File upload ═══════════════════════════════════════════
+   Back, papers and flap are layers of one stack, so a paper can
+   go in between them. The script sets --open (the flap), --wide
+   and --tall (the gulp), --full (how much it holds) and --p. */
+.drop {
+  --open: 0;
+  --wide: 1;
+  --tall: 1;
+  --full: 0;
+  --spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --folder-back: color-mix(in srgb, var(--ink, #17181a) 24%, var(--fill-slab, #fff));
+  --folder: color-mix(in srgb, var(--ink, #17181a) 9%, var(--fill-slab, #fff));
+  position: relative;
+  font-family: var(--font-ui, sans-serif);
+  color: var(--ink, #17181a);
+  perspective: 620px;
+  perspective-origin: 50% 30%;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.drop-back,
+.drop-flap {
+  position: absolute;
+  left: 64px;
+  width: 172px;
+}
+
+.drop-back {
+  top: 46px;
+  height: 126px;
+  fill: var(--folder-back);
+  transform: scale(var(--wide), var(--tall));
+  transform-origin: 50% 100%;
+}
+
+/* the flap hinges on its bottom edge; holding more, it leans out */
+.drop-flap {
+  z-index: 3;
+  top: 74px;
+  height: 98px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  outline: none;
+  transform: scale(var(--wide), var(--tall)) rotateX(calc(var(--open) * -46deg - var(--full) * 9deg));
+  transform-origin: 50% 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.drop-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 18px 18px 22px 22px;
+  background: var(--folder);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 -6px 16px rgb(0 0 0 / 0.1);
+}
+
+.drop-flap:focus-visible .drop-face {
+  outline: 2px solid var(--focus, #2231dd);
+  outline-offset: 3px;
+}
+
+/* the upload fills the flap from the left */
+.drop-face::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--ink, #17181a) 12%, transparent);
+  transform: translateX(calc((var(--p) - 1) * 100%));
+  transition: opacity 400ms var(--glide);
+}
+
+.drop:not([data-phase='loading']) .drop-face::before {
+  opacity: 0;
+}
+
+/* three messages on the same spot, each giving way to the next */
+.drop-label,
+.drop-count,
+.drop-done {
+  grid-area: 1 / 1;
+  position: relative;
+  transition:
+    opacity 240ms var(--glide),
+    filter 240ms var(--glide),
+    transform 520ms var(--spring);
+}
+
+.drop-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-3, #5c5b56);
+}
+
+.drop-count {
+  font-size: 40px;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+
+.drop-count small {
+  font-size: 0.42em;
+  letter-spacing: 0;
+  vertical-align: 0.8em;
+  opacity: 0.6;
+}
+
+.drop-done {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.drop-done small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-4, #6f6e68);
+}
+
+.drop-done svg {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 5px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--ok, #15803d);
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: scale(0.3) rotate(-40deg);
+  transition: transform 620ms var(--spring) 60ms;
+}
+
+.drop-done path {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  transition: stroke-dashoffset 420ms var(--glide) 260ms;
+}
+
+.drop:not([data-phase='empty']) .drop-label,
+.drop:not([data-phase='loading']) .drop-count,
+.drop:not([data-phase='done']) .drop-done {
+  opacity: 0;
+  filter: blur(5px);
+  transform: scale(0.8);
+}
+
+.drop[data-phase='done'] .drop-done svg {
+  transform: none;
+}
+
+.drop[data-phase='done'] .drop-done path {
+  stroke-dashoffset: 0;
+}
+
+/* ── the papers ───────────────────────────────────────── */
+.drop-paper {
+  position: absolute;
+  z-index: 4;
+  top: -42px;
+  left: -33px;
+  width: 66px;
+  height: 84px;
+  padding: 4px;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.1),
+    0 2px 5px rgb(0 0 0 / 0.12);
+  cursor: grab;
+  touch-action: none;
+  transition: box-shadow 260ms var(--glide);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.drop-paper:focus-visible {
+  outline: 2px solid var(--focus, #2231dd);
+  outline-offset: 3px;
+}
+
+.drop-paper[data-place='held'] {
+  z-index: 6;
+  cursor: grabbing;
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.1),
+    0 18px 30px rgb(0 0 0 / 0.28);
+}
+
+.drop-paper[data-place='over'],
+.drop-paper[data-place='out'] {
+  z-index: 5;
+}
+
+.drop-paper[data-place='in'] {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.drop-paper img,
+.drop-sheet {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 7px;
+  object-fit: cover;
+}
+
+/* a file that is not a picture: its kind on top, where it shows, over lines of text */
+.drop-sheet {
+  display: grid;
+  place-items: start center;
+  padding-top: 5px;
+  box-sizing: border-box;
+  background: repeating-linear-gradient(#e4e4e1 0 3px, transparent 3px 10px) 50% 28px / 42px 43px no-repeat;
+  color: #17181a;
+  font: 600 12px var(--font-ui, sans-serif);
+  text-transform: uppercase;
+}
+
+.drop-empty {
+  position: absolute;
+  top: 190px;
+  left: 50%;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink, #17181a) 8%, transparent);
+  color: inherit;
+  font: 500 13px var(--font-ui, sans-serif);
+  cursor: pointer;
+  translate: -50% 0;
+  transition:
+    opacity 220ms var(--glide),
+    scale 460ms var(--spring),
+    background 160ms ease;
+}
+
+.drop-empty:hover {
+  background: color-mix(in srgb, var(--ink, #17181a) 14%, transparent);
+}
+
+.drop-empty:active {
+  scale: 0.94;
+}
+
+.drop-empty:focus-visible {
+  outline: 2px solid var(--focus, #2231dd);
+  outline-offset: 2px;
+}
+
+.drop:not([data-phase='done']) .drop-empty {
+  opacity: 0;
+  scale: 0.7;
+  pointer-events: none;
+}
+
+.drop-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drop * {
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}
