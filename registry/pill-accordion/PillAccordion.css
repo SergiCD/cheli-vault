@@ -1,0 +1,218 @@
+/* ══ Pill accordion ════════════════════════════════════════
+   The script gives every pill its place, width and height on
+   each frame (stack.ts), plus --head, the height of its top row.
+   The corner never changes: short it is a pill, tall it is a card. */
+.pile {
+  --spring: cubic-bezier(0.34, 1.5, 0.64, 1);
+  --glide: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  width: 320px;
+  max-width: 100%;
+  font-family: var(--font-ui, sans-serif);
+  color: var(--ink, #17181a);
+}
+
+.pile-pill {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 304px;
+  overflow: hidden;
+  border-radius: 27px;
+  background: var(--fill-slab, #fff);
+  box-shadow: 0 1px 2px rgb(var(--shadow-rgb, 23, 24, 26) / 0.06);
+}
+
+.pile-pill:has(.pile-head:focus-visible) {
+  outline: 2px solid var(--focus, #2231dd);
+  outline-offset: 3px;
+}
+
+.pile-pill h3 {
+  margin: 0;
+  font: inherit;
+}
+
+.pile-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: var(--head, 54px);
+  padding: 0 20px 0 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 500 16px var(--font-ui, sans-serif);
+  letter-spacing: -0.01em;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pile-title {
+  flex: 1;
+  transition: transform 520ms var(--spring);
+}
+
+/* the icon turns to ink when its pill opens, with a little pop */
+.pile-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink, #17181a) 7%, transparent);
+  transition:
+    background 260ms var(--glide),
+    color 260ms var(--glide),
+    transform 620ms var(--spring);
+}
+
+.pile-icon svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2;
+  transition: transform 620ms var(--spring) 40ms;
+}
+
+.pile-head:hover .pile-icon {
+  background: color-mix(in srgb, var(--ink, #17181a) 12%, transparent);
+}
+
+.pile-head:hover .pile-icon svg {
+  transform: scale(1.1) rotate(-6deg);
+}
+
+.pile-pill[data-open] .pile-icon {
+  background: var(--ink, #17181a);
+  color: var(--on-ink, #fff);
+}
+
+.pile-pill[data-open] .pile-icon svg {
+  transform: scale(1.06);
+}
+
+.pile-pill[data-open] .pile-title {
+  transform: translateX(2px);
+}
+
+/* a plus that spins and folds into a minus */
+.pile-sign {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  transition: transform 620ms var(--spring);
+}
+
+.pile-sign::before,
+.pile-sign::after {
+  content: '';
+  position: absolute;
+  inset: 6px 0;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 620ms var(--spring);
+}
+
+.pile-sign::after {
+  transform: rotate(90deg);
+}
+
+.pile-pill[data-open] .pile-sign {
+  transform: rotate(180deg);
+}
+
+.pile-pill[data-open] .pile-sign::after {
+  transform: rotate(0deg);
+}
+
+/* ── inside ───────────────────────────────────────────── */
+.pile-panel {
+  position: absolute;
+  top: 54px;
+  left: 50%;
+  width: 312px;
+  padding: 0 20px 20px;
+  box-sizing: border-box;
+  translate: -50% 0;
+}
+
+.pile-body {
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink-3, #5c5b56);
+  text-wrap: pretty;
+}
+
+.pile-panel ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pile-panel li {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink, #17181a) 7%, transparent);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* it comes into focus as the card grows, the facts popping in one by one */
+.pile-body,
+.pile-panel li {
+  opacity: 0;
+  filter: blur(6px);
+  transition:
+    opacity 160ms var(--glide),
+    filter 200ms var(--glide),
+    transform 240ms var(--glide);
+}
+
+.pile-body {
+  transform: translateY(-10px);
+}
+
+.pile-panel li {
+  transform: translateY(6px) scale(0.6);
+}
+
+.pile-pill[data-open] :is(.pile-body, .pile-panel li) {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition:
+    opacity 320ms var(--glide) var(--late, 90ms),
+    filter 380ms var(--glide) var(--late, 90ms),
+    transform 620ms var(--spring) var(--late, 90ms);
+}
+
+.pile-panel li:nth-child(1) {
+  --late: 190ms;
+}
+
+.pile-panel li:nth-child(2) {
+  --late: 250ms;
+}
+
+.pile-panel li:nth-child(n + 3) {
+  --late: 310ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pile * {
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}
