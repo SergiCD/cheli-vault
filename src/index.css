@@ -13,7 +13,7 @@
  * that fills the width.
  */
 @theme {
-  --font-sans: 'Inter Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-sans: var(--cv-font);
   --color-canvas: var(--cv-page);
   --color-ink: var(--cv-text);
   --color-muted: var(--cv-faint);

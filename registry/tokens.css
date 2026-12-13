@@ -5,7 +5,7 @@
  * carries the light value as a fallback, so it also works without this file.
  */
 :root {
-  --cv-font: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --cv-font: 'Inter Variable', 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 
   /* Grounds, from the back to the front. --cv-page is also what goes on top of --cv-text. */
   --cv-page: light-dark(#ffffff, #0c0e10);
