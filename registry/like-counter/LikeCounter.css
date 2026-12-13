@@ -1,0 +1,127 @@
+/* ══ Like counter ══════════════════════════════════════════
+   The springs live in the script; here is only the shape. --hot
+   is how full the heart is, and warms the ink from pink to red;
+   --bump is the pill taking the hit when the badge lands. */
+.like {
+  --hot: 0%;
+  --bump: 1;
+  --like-ink: color-mix(in oklab, #ff2d46 var(--hot), #ff6f88);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  height: 76px;
+  padding: 0 30px 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill-slab, #fff);
+  box-shadow:
+    0 1px 2px rgb(var(--shadow-rgb, 23, 24, 26) / 0.06),
+    0 10px 30px rgb(var(--shadow-rgb, 23, 24, 26) / 0.08);
+  color: var(--ink, #17181a);
+  font: 600 25px var(--font-ui, sans-serif);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  transform: scale(var(--bump), calc(2 - var(--bump)));
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.like:focus-visible {
+  outline: 2px solid var(--focus, #2231dd);
+  outline-offset: 4px;
+}
+
+.like-heart {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+}
+
+.like-heart svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.like-body {
+  transform-box: view-box;
+  transform-origin: 50% 56%;
+}
+
+/* the empty heart is clear glass, a touch darker than the pill */
+.like-glass {
+  fill: color-mix(in srgb, var(--ink, #17181a) 11%, transparent);
+  transition: fill 240ms ease;
+}
+
+.like:hover .like-glass {
+  fill: color-mix(in srgb, var(--ink, #17181a) 17%, transparent);
+}
+
+.like-ink,
+.like-drop {
+  fill: var(--like-ink);
+}
+
+.like-back {
+  opacity: 0.45;
+}
+
+.like-shine {
+  fill: #fff;
+  opacity: 0.38;
+}
+
+/* what you have given since the last count, over the heart */
+.like-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  height: 28px;
+  margin: -14px 0 0 -19px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--like-ink);
+  color: #fff;
+  font-size: 14px;
+  letter-spacing: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.like-number {
+  display: flex;
+}
+
+.like-place {
+  display: flex;
+  line-height: var(--row);
+}
+
+.like-figure {
+  height: var(--row);
+  margin: -5px 0;
+  padding: 5px 0;
+  box-sizing: content-box;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 7px, #000 calc(100% - 7px), transparent);
+}
+
+.like-wheel {
+  display: grid;
+  will-change: transform;
+}
+
+.like-wheel > span {
+  height: var(--row);
+}
