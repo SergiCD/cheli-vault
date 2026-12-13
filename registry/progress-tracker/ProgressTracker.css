@@ -1,0 +1,316 @@
+/* ══ Progress tracker ══════════════════════════════════════
+   The drop, the line and the knocks are springs in the script.
+   Here: the look, the words giving way to each other, and what
+   every icon does when it wakes ([data-on]). */
+.track {
+  --spring: cubic-bezier(0.34, 1.5, 0.64, 1);
+  --glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --track-ink: var(--ink, #17181a);
+  --track-on: var(--on-ink, #fff);
+  position: relative;
+  display: grid;
+  gap: 26px;
+  font-family: var(--font-ui, sans-serif);
+  color: var(--ink, #17181a);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.track[data-done] {
+  --track-ink: var(--ok, #15803d);
+}
+
+/* ── the words ────────────────────────────────────────── */
+.track-words {
+  display: grid;
+  text-align: center;
+}
+
+.track-words p {
+  grid-area: 1 / 1;
+  display: grid;
+  gap: 5px;
+  margin: 0;
+}
+
+.track-words strong,
+.track-words span {
+  transition:
+    opacity 260ms var(--glide),
+    filter 320ms var(--glide),
+    transform 620ms var(--spring);
+}
+
+.track-words strong {
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.track-words span {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-4, #6f6e68);
+}
+
+.track-words p:not([data-state='here']) > * {
+  opacity: 0;
+  filter: blur(7px);
+}
+
+.track-words [data-state='past'] > * {
+  transform: translateY(-20px) scale(0.94);
+}
+
+.track-words [data-state='next'] > * {
+  transform: translateY(20px) scale(0.94);
+}
+
+/* arriving, the title comes first and the detail follows */
+.track-words [data-state='here'] strong {
+  transition-delay: 160ms;
+}
+
+.track-words [data-state='here'] span {
+  transition-delay: 230ms;
+}
+
+/* ── the rail ─────────────────────────────────────────── */
+.track-rail {
+  position: relative;
+}
+
+.track-rail > svg {
+  display: block;
+  overflow: visible;
+}
+
+/* one flat shape, so the line and the steps do not show through each other */
+.track-bed {
+  fill: var(--ink, #17181a);
+  opacity: 0.1;
+}
+
+.track-fill {
+  fill: var(--track-ink);
+  transition: fill 520ms var(--glide);
+}
+
+.track-rail ol {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track-rail li {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  margin: -24px;
+}
+
+.track-step {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-4, #6f6e68);
+  cursor: pointer;
+  transition: color 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.track-step:disabled {
+  cursor: default;
+}
+
+.track-step:not([data-on]):not(:disabled):hover {
+  color: var(--ink, #17181a);
+}
+
+.track-step[data-on] {
+  color: var(--track-on);
+}
+
+.track-step:focus-visible {
+  outline: 2px solid var(--focus, #2231dd);
+  outline-offset: 5px;
+}
+
+.track-step svg {
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: scale(0.8);
+  transition: transform 560ms var(--spring);
+}
+
+.track-step[data-here] svg {
+  transform: none;
+}
+
+/* ── waking up ────────────────────────────────────────── */
+.track-step g,
+.track-step path {
+  transform-box: view-box;
+}
+
+.wake-hop,
+.wake-press {
+  transform-origin: 12px 20px;
+}
+
+/* the bag hops and swings its handle */
+.track-step[data-here] .wake-hop {
+  animation: track-hop 720ms var(--glide) 60ms;
+}
+
+.wake-handle {
+  transform-origin: 12px 11px;
+}
+
+.track-step[data-here] .wake-handle {
+  animation: track-handle 760ms var(--spring) 120ms;
+}
+
+/* the box opens its flaps and shuts them */
+.wake-flap-left {
+  transform-origin: 4.5px 9.8px;
+}
+
+.wake-flap-right {
+  transform-origin: 19.5px 9.8px;
+}
+
+.track-step[data-here] .wake-press {
+  animation: track-press 900ms var(--glide) 60ms;
+}
+
+.track-step[data-here] .wake-flap-left {
+  animation: track-flap 900ms var(--glide) 60ms;
+}
+
+.track-step[data-here] .wake-flap-right {
+  --way: -1;
+  animation: track-flap 900ms var(--glide) 60ms;
+}
+
+/* the van drives in, brakes and rocks on its wheels */
+.track-step[data-here] .wake-drive {
+  animation: track-drive 820ms var(--glide);
+}
+
+.wake-cabin {
+  transform-origin: 17px 17px;
+}
+
+.track-step[data-here] .wake-cabin {
+  animation: track-brake 900ms ease-out 180ms;
+}
+
+/* home: the tick draws itself on the front */
+.wake-tick {
+  stroke-dasharray: 10;
+  stroke-dashoffset: 10;
+}
+
+.track-step[data-on] .wake-tick {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 420ms var(--glide) 320ms;
+}
+
+@keyframes track-hop {
+  0% {
+    transform: scale(1.12, 0.78);
+  }
+  35% {
+    transform: translateY(-4px) scale(0.94, 1.08);
+  }
+  62% {
+    transform: scale(1.07, 0.92);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes track-handle {
+  30% {
+    transform: scaleY(1.45);
+  }
+}
+
+@keyframes track-press {
+  0%,
+  45% {
+    transform: none;
+  }
+  62% {
+    transform: scale(1.08, 0.88);
+  }
+}
+
+@keyframes track-flap {
+  0% {
+    transform: none;
+  }
+  28%,
+  42% {
+    transform: rotate(calc(var(--way, 1) * -118deg));
+  }
+  64% {
+    transform: none;
+  }
+}
+
+@keyframes track-drive {
+  0% {
+    opacity: 0;
+    transform: translateX(-17px);
+  }
+  55% {
+    opacity: 1;
+    transform: translateX(2px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes track-brake {
+  25% {
+    transform: rotate(5deg);
+  }
+  50% {
+    transform: rotate(-2.5deg);
+  }
+  75% {
+    transform: rotate(1deg);
+  }
+}
+
+.track-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track * {
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+    animation: none !important;
+  }
+}
