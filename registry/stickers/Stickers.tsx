@@ -42,7 +42,7 @@ const STICKERS: Sticker[] = [
     y: 0.68,
     rot: 9,
   },
-  { id: 'dragon', src: '/img/stickers-4.png', label: 'Pegatina Ajip con un dragón', w: 84, x: 0.22, y: 0.72, rot: -5 },
+  { id: 'dragon', src: '/img/stickers-4.png', label: 'Pegatina Cheli con un dragón', w: 84, x: 0.22, y: 0.72, rot: -5 },
   { id: 'sergi', src: '/img/stickers-1.png', label: 'Pegatina Sergi en rojo', w: 140, x: 0.5, y: 0.5, rot: 3 },
 ]
 

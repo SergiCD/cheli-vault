@@ -17,7 +17,7 @@ export interface ImageAccordionItem {
 }
 
 const ITEMS: ImageAccordionItem[] = [
-  { src: '/img/image-accordion-1.jpg', alt: 'Una persona nadando entre algas, vista desde arriba', title: 'Algas' },
+  { src: '/img/image-accordion-1.jpg', alt: 'Hierba alta peinada por el viento', title: 'Hierba' },
   { src: '/img/image-accordion-2.jpg', alt: 'Una canoa de madera sobre agua turquesa y rocas', title: 'Turquesa' },
   { src: '/img/image-accordion-3.jpg', alt: 'Hojas redondas contra un cielo azul con nubes', title: 'Hojas' },
   { src: '/img/image-accordion-4.jpg', alt: 'Una montaña nevada al atardecer', title: 'Cumbre' },
