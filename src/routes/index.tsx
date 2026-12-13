@@ -16,6 +16,9 @@ export const Route = createFileRoute('/')({
 
 const groups = groupComponents(components)
 
+/** Going to a section glides there, unless the visitor prefers less motion. */
+const glide = window.matchMedia('(prefers-reduced-motion: reduce)').matches || { behavior: 'smooth' as const }
+
 function Home() {
   const [query, setQuery] = useState('')
   const results = searchComponents(components, query)
@@ -69,6 +72,7 @@ function Home() {
                     <Link
                       to="/"
                       hash={`group-${group.id}`}
+                      hashScrollIntoView={glide}
                       className="flex items-baseline gap-2 rounded-full bg-tile px-4 py-2 font-medium transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:outline-none"
                     >
                       {group.title}
