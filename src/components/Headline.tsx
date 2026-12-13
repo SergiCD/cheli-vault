@@ -26,14 +26,14 @@ export function Headline() {
 
   const drop = () => {
     if (!heavy.current || !line.current) return
-    play(heavy.current, weigh())
     // The blow travels along the line: the nearest words jump first and highest.
     const centre = heavy.current.getBoundingClientRect()
-    for (const word of line.current.querySelectorAll('[data-loose]')) {
+    const loose = [...line.current.querySelectorAll('[data-loose]')].map((word) => {
       const box = word.getBoundingClientRect()
-      const away = Math.hypot(box.left - centre.left, box.top - centre.top) / innerWidth
-      play(word, bounce(0.1 * Math.exp(-1.6 * away)), IMPACT + away * 0.12)
-    }
+      return { word, away: Math.hypot(box.left - centre.left, box.top - centre.top) / innerWidth }
+    })
+    play(heavy.current, weigh())
+    for (const { word, away } of loose) play(word, bounce(0.1 * Math.exp(-1.6 * away)), IMPACT + away * 0.12)
   }
   const hop = () => [...(bouncy.current?.children ?? [])].forEach((letter, i) => play(letter, bounce(), i * 0.045))
   const pull = () => elastic.current && play(elastic.current, stretch())

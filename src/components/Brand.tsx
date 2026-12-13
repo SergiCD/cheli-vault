@@ -19,6 +19,7 @@ export function Brand() {
   return (
     <Link
       to="/"
+      translate="no"
       className="inline-flex items-center gap-2.5 rounded-full pr-2 font-semibold tracking-tight focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:outline-none"
     >
       <Dial />
