@@ -18,9 +18,17 @@
   --color-ink: var(--cv-text);
   --color-muted: var(--cv-faint);
   --color-tile: var(--cv-tile);
+  --color-accent: var(--cv-accent);
   --radius-tile: 28px;
 }
 
 body {
   @apply bg-canvas font-sans text-ink antialiased;
+}
+
+/* Going to a section glides there, unless the visitor prefers less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
