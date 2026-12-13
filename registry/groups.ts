@@ -45,6 +45,7 @@ export const GROUPS = [
       'file-upload',
       'elastic-slider',
       'hold-button',
+      'roll-confirm',
       'wheel-picker',
       'one-time-code',
       'wave-slider',
