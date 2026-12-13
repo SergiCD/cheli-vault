@@ -22,7 +22,9 @@ export function SiteFooter() {
       <div className="rounded-tile bg-tile p-6 sm:p-10">
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1fr_auto_auto] lg:gap-20">
           <div className="col-span-2 lg:col-span-1">
-            <p className="text-2xl font-semibold tracking-tight">Cheli Vault</p>
+            <p translate="no" className="text-2xl font-semibold tracking-tight">
+              Cheli Vault
+            </p>
             <p className="mt-2 max-w-[26rem] text-pretty text-muted">
               Una librería de componentes de React con física propia, para interfaces que se disfrutan al tocarlas.
             </p>
