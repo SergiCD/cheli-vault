@@ -1,0 +1,102 @@
+/* ══ Elastic compare ═══════════════════════════════════════
+   ElasticCompare.tsx bends the band, cuts the left picture
+   along it and pushes the names. Here: how they look. */
+.band {
+  position: relative;
+  width: min(288px, calc(100vw - 88px));
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #d9d9dd;
+  font-family: var(--font-ui, sans-serif);
+  cursor: grab;
+  outline: none;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.band:active {
+  cursor: grabbing;
+}
+
+.band:focus-visible {
+  box-shadow:
+    0 0 0 3px var(--bg, #fff),
+    0 0 0 6px var(--focus, #2231dd);
+}
+
+.band-side {
+  position: absolute;
+  inset: 0;
+}
+
+/* without a picture, each side is a plain grey */
+.band-side[data-side='before'] {
+  background: #b4b4ba;
+}
+
+.band-side img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.band-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 3px rgb(0 0 0 / 0.28));
+}
+
+/* a fat bead on the band, where the hand goes */
+.band-handle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 18px;
+  height: 54px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.2),
+    0 6px 16px rgb(0 0 0 / 0.22);
+  pointer-events: none;
+}
+
+.band-handle::after {
+  content: '';
+  position: absolute;
+  inset: 17px 7px;
+  border-radius: 999px;
+  background: rgb(20 20 24 / 0.22);
+}
+
+.band-tag {
+  position: absolute;
+  bottom: 12px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: #1b1b1f;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  pointer-events: none;
+}
+
+.band-tag[data-side='before'] {
+  left: 12px;
+}
+
+.band-tag[data-side='after'] {
+  right: 12px;
+}
