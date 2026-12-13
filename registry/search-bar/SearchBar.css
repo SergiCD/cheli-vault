@@ -1,0 +1,261 @@
+/* ══ Search bar ════════════════════════════════════════════
+   SearchBar.tsx stretches the box and moves the magnifier.
+   Here: how it looks, the rows and the changing of the
+   cursors. */
+.find {
+  position: relative;
+  display: grid;
+  place-items: center;
+  font-family: var(--cv-font, sans-serif);
+  color: var(--cv-text, #14181d);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.find-box {
+  position: relative;
+  /* clip, not hidden: focusing the input must not scroll it */
+  overflow: clip;
+  border-radius: 28px;
+  background: var(--cv-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--cv-edge, rgb(20 24 29 / 0.08)),
+    0 16px 32px -16px color-mix(in srgb, var(--cv-shade, #14181d) 34%, transparent);
+}
+
+.find-box:has(.find-open:focus-visible) {
+  outline: 2px solid var(--cv-accent, #c8321a);
+  outline-offset: 3px;
+}
+
+.find-box > svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+  transform-origin: 28px 28px;
+  transition: scale 340ms cubic-bezier(0.34, 1.7, 0.64, 1);
+}
+
+.find-box > svg * {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2.4;
+}
+
+.find-box[data-open] .find-cursor {
+  stroke: var(--cv-accent, #c8321a);
+  stroke-width: 2;
+  transition:
+    stroke 260ms 120ms,
+    stroke-width 260ms;
+}
+
+.find-box[data-there] .find-cursor {
+  visibility: hidden;
+}
+
+.find button {
+  position: absolute;
+  top: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  outline: none;
+}
+
+.find-open {
+  left: 0;
+  width: 56px;
+  height: 56px;
+}
+
+.find-box:has(.find-open:active) > svg {
+  scale: 0.9;
+}
+
+.find input,
+.find-ghost {
+  position: absolute;
+  top: 0;
+  left: 54px;
+  width: 196px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 500 16px / 56px var(--cv-font, sans-serif);
+  letter-spacing: -0.01em;
+}
+
+.find input {
+  outline: none;
+  caret-color: transparent;
+}
+
+.find-box[data-there] input {
+  caret-color: var(--cv-accent, #c8321a);
+}
+
+.find input::placeholder {
+  color: var(--cv-faint, #5a636d);
+  opacity: 0;
+  transition: opacity 120ms;
+}
+
+.find-box[data-open] input::placeholder {
+  opacity: 1;
+  transition: opacity 260ms 260ms;
+}
+
+/* what you wrote, in loose letters, for the lens to eat */
+.find-ghost {
+  visibility: hidden;
+  white-space: pre;
+  pointer-events: none;
+}
+
+.find-ghost span {
+  position: relative;
+  display: inline-block;
+}
+
+.find-box:not([data-open]) .find-ghost {
+  visibility: visible;
+}
+
+.find-box:not([data-open]) input {
+  opacity: 0;
+}
+
+.find-close {
+  left: 256px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 12px 0;
+  border-radius: 99px;
+  opacity: 0;
+  scale: 0.4;
+  rotate: -90deg;
+  transition:
+    opacity 120ms,
+    scale 160ms,
+    rotate 160ms;
+}
+
+.find-box[data-open] .find-close {
+  background: var(--cv-well, #e3e6e9);
+  color: var(--cv-soft, #4a525b);
+  opacity: 1;
+  scale: 1;
+  rotate: 0deg;
+  transition:
+    opacity 180ms 180ms,
+    scale 460ms 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    rotate 460ms 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.find-close:focus-visible {
+  box-shadow: 0 0 0 2px var(--cv-accent, #c8321a);
+}
+
+.find-list {
+  position: absolute;
+  top: 56px;
+  left: 0;
+  width: 300px;
+  opacity: 0;
+  transition: opacity 120ms;
+}
+
+.find-box[data-open] .find-list {
+  opacity: 1;
+  transition: opacity 200ms 120ms;
+}
+
+.find-list > * {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  left: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 46px;
+  margin: 0;
+  padding: 0 16px 0 48px;
+  box-sizing: border-box;
+  font-size: 14.5px;
+  transform: translateY(calc(var(--row, 0) * 46px));
+  transition:
+    transform 340ms cubic-bezier(0.3, 1.3, 0.5, 1),
+    opacity 200ms;
+}
+
+.find-list > [role='option'],
+.find-list > p {
+  color: var(--cv-faint, #5a636d);
+  cursor: pointer;
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(calc(var(--row, 0) * 46px + 14px));
+  }
+}
+
+.find-list > p {
+  cursor: default;
+}
+
+/* the row you are on slides from one to the next */
+.find-list > i {
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--cv-text, #14181d) 6%, transparent);
+  opacity: 0;
+}
+
+.find-list > i[data-on] {
+  opacity: 1;
+}
+
+.find-list span {
+  overflow: hidden;
+  color: var(--cv-soft, #4a525b);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.find-list b {
+  color: var(--cv-text, #14181d);
+  font-weight: 650;
+}
+
+.find-list small {
+  flex: none;
+  font-size: 12.5px;
+}
+
+.find-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .find-box > svg,
+  .find-close,
+  .find-box[data-open] .find-close,
+  .find-list > * {
+    transition: none;
+  }
+}
