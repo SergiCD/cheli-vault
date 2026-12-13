@@ -12,7 +12,7 @@
   flex-direction: column;
   align-items: center;
   gap: 0;
-  font-family: var(--font-ui, sans-serif);
+  font-family: var(--cv-font, sans-serif);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -45,9 +45,9 @@
   height: 64px;
   overflow: hidden;
   border-radius: var(--corner);
-  background: var(--surface-2, #f1f1f0);
-  box-shadow: inset 0 0 0 1px var(--pane-edge, rgb(0 0 0 / 0.08));
-  color: var(--ink, #17181a);
+  background: var(--cv-well, #e3e6e9);
+  box-shadow: inset 0 0 0 1px var(--cv-edge, rgb(20 24 29 / 0.08));
+  color: var(--cv-text, #14181d);
   font-size: 28px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -61,10 +61,10 @@
 }
 
 .otp-box[data-active] {
-  background: var(--bg, #fff);
+  background: var(--cv-page, #fff);
   box-shadow:
-    inset 0 0 0 1.5px var(--ink, #17181a),
-    0 6px 18px -8px rgb(var(--shadow-rgb, 23, 24, 26) / 0.35);
+    inset 0 0 0 1.5px var(--cv-text, #14181d),
+    0 6px 18px -8px color-mix(in srgb, var(--cv-shade, #14181d) 35%, transparent);
 }
 
 .otp-digit {
@@ -83,7 +83,7 @@
   width: 2px;
   height: 28px;
   border-radius: 1px;
-  background: var(--ink, #17181a);
+  background: var(--cv-text, #14181d);
   animation: otp-blink 1s steps(1) infinite;
 }
 
@@ -98,7 +98,12 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(100deg, transparent 20%, rgb(var(--elev-rgb, 255, 255, 255) / 0.75), transparent 80%);
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    color-mix(in srgb, var(--cv-raised, #fff) 75%, transparent),
+    transparent 80%
+  );
   transform: translateX(-110%);
   animation: otp-sweep 700ms cubic-bezier(0.45, 0, 0.55, 1) forwards;
   animation-delay: calc(var(--i) * 60ms);
@@ -132,9 +137,9 @@
   height: 46px;
   padding: 0 20px 0 16px;
   border-radius: 999px;
-  background: var(--surface-2, #f1f1f0);
-  box-shadow: inset 0 0 0 1px var(--pane-edge, rgb(0 0 0 / 0.08));
-  color: var(--ink-2, #3c3b37);
+  background: var(--cv-well, #e3e6e9);
+  box-shadow: inset 0 0 0 1px var(--cv-edge, rgb(20 24 29 / 0.08));
+  color: var(--cv-soft, #4a525b);
   font-size: 15px;
   font-weight: 500;
   white-space: nowrap;
@@ -234,13 +239,13 @@
 
 .otp-hint {
   margin: 18px 0 0;
-  color: var(--ink-5, #85847e);
-  font-family: var(--font-ui, sans-serif);
+  color: var(--cv-faint, #5a636d);
+  font-family: var(--cv-font, sans-serif);
   font-size: 12px;
 }
 
 .otp-hint b {
-  color: var(--ink-3, #5c5b56);
+  color: var(--cv-soft, #4a525b);
   font-weight: 600;
   letter-spacing: 0.08em;
 }

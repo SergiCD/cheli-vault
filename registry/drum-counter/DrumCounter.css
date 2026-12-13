@@ -9,12 +9,12 @@
   gap: 8px;
   padding: 10px;
   border-radius: calc(var(--corner, 22px) + 10px);
-  background: var(--fill-slab, #fff);
+  background: var(--cv-raised, #fff);
   box-shadow:
-    0 0 0 1px var(--pane-edge, rgb(23 24 26 / 0.08)),
-    0 14px 30px -16px rgb(var(--shadow-rgb, 23, 24, 26) / 0.35);
-  color: var(--fill-on, #17181a);
-  font-family: var(--font-ui, sans-serif);
+    0 0 0 1px var(--cv-edge, rgb(20 24 29 / 0.08)),
+    0 14px 30px -16px color-mix(in srgb, var(--cv-shade, #14181d) 35%, transparent);
+  color: var(--cv-text, #14181d);
+  font-family: var(--cv-font, sans-serif);
   user-select: none;
   -webkit-user-select: none;
 }
@@ -27,8 +27,8 @@
   padding: 0;
   border: 0;
   border-radius: var(--corner, 22px);
-  background: var(--fill-on, #17181a);
-  color: var(--fill-slab, #fff);
+  background: var(--cv-text, #14181d);
+  color: var(--cv-raised, #fff);
   cursor: pointer;
   outline: none;
   touch-action: manipulation;
@@ -37,7 +37,7 @@
 }
 
 .drums-key[data-sign='minus'] {
-  background: color-mix(in srgb, var(--fill-on, #17181a) 8%, transparent);
+  background: color-mix(in srgb, var(--cv-text, #14181d) 8%, transparent);
   color: inherit;
 }
 
@@ -69,8 +69,8 @@
 .drums-key:focus-visible,
 .drums-row:focus-visible {
   box-shadow:
-    0 0 0 2px var(--fill-slab, #fff),
-    0 0 0 4px var(--focus, #2231dd);
+    0 0 0 2px var(--cv-raised, #fff),
+    0 0 0 4px var(--cv-accent, #c8321a);
 }
 
 .drums-window {
@@ -80,7 +80,7 @@
   margin: 0 2px;
   overflow: hidden;
   border-radius: calc(var(--corner, 22px) * 0.64);
-  background: color-mix(in srgb, var(--fill-on, #17181a) 5%, transparent);
+  background: color-mix(in srgb, var(--cv-text, #14181d) 5%, transparent);
   cursor: ns-resize;
   touch-action: none;
   transition:
@@ -103,10 +103,10 @@
   inset: 0;
   border-radius: inherit;
   background: linear-gradient(
-    color-mix(in srgb, var(--fill-on, #17181a) 16%, var(--fill-slab, #fff)),
+    color-mix(in srgb, var(--cv-text, #14181d) 16%, var(--cv-raised, #fff)),
     transparent 34%,
     transparent 66%,
-    color-mix(in srgb, var(--fill-on, #17181a) 16%, var(--fill-slab, #fff))
+    color-mix(in srgb, var(--cv-text, #14181d) 16%, var(--cv-raised, #fff))
   );
   opacity: 0.9;
   pointer-events: none;

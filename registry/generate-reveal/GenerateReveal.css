@@ -38,7 +38,7 @@
   left: 50%;
   translate: -50% -50%;
   color: #17181a;
-  font-family: var(--font-ui, sans-serif);
+  font-family: var(--cv-font, sans-serif);
   font-size: 56px;
   font-weight: 300;
   font-variant-numeric: tabular-nums;
@@ -88,7 +88,7 @@
   background: #17181a;
   color: #fff;
   white-space: nowrap;
-  font-family: var(--font-ui, sans-serif);
+  font-family: var(--cv-font, sans-serif);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -106,7 +106,7 @@
 }
 
 .gen-button:focus-visible {
-  outline: 2px solid var(--focus, #2231dd);
+  outline: 2px solid var(--cv-accent, #c8321a);
   outline-offset: 3px;
 }
 

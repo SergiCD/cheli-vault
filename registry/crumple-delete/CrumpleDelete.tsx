@@ -59,7 +59,7 @@ function pull(s: Spring, goal: number, stiff: number, drag: number, dt: number, 
   return true
 }
 
-const face = () => getComputedStyle(document.documentElement).getPropertyValue('--font-ui') || 'sans-serif'
+const face = () => getComputedStyle(document.documentElement).getPropertyValue('--cv-font') || 'sans-serif'
 
 /** The note as printed: white paper with its words, whatever the theme. */
 function pageOf(title: string, text: string, date: string) {

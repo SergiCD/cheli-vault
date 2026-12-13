@@ -7,8 +7,8 @@
   --glide: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
   isolation: isolate;
-  font-family: var(--font-ui, sans-serif);
-  color: var(--ink, #17181a);
+  font-family: var(--cv-font, sans-serif);
+  color: var(--cv-text, #14181d);
   transform: scale(var(--size, 1));
   user-select: none;
   -webkit-user-select: none;
@@ -31,8 +31,8 @@
 }
 
 .edge > svg path {
-  fill: var(--fill-slab, #fff);
-  stroke: var(--pane-edge, rgb(23 24 26 / 0.08));
+  fill: var(--cv-raised, #fff);
+  stroke: var(--cv-edge, rgb(20 24 29 / 0.08));
   stroke-width: 1.5;
 }
 
@@ -64,7 +64,7 @@
 .edge-price {
   margin-top: 7px !important;
   font-size: 14px;
-  color: var(--ink-4, #6f6e68);
+  color: var(--cv-faint, #5a636d);
 }
 
 .edge-price strong {
@@ -74,7 +74,7 @@
   letter-spacing: -0.045em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  color: var(--ink, #17181a);
+  color: var(--cv-text, #14181d);
 }
 
 .edge-note {
@@ -82,7 +82,7 @@
   margin-top: 10px !important;
   font-size: 14px;
   line-height: 1.42;
-  color: var(--ink-3, #5c5b56);
+  color: var(--cv-soft, #4a525b);
 }
 
 .edge button {
@@ -96,8 +96,8 @@
   overflow: hidden;
   border: 0;
   border-radius: 23px;
-  background: var(--ink, #17181a);
-  color: var(--on-ink, #fff);
+  background: var(--cv-text, #14181d);
+  color: var(--cv-page, #fff);
   font: inherit;
   font-size: 15px;
   font-weight: 600;
@@ -115,14 +115,14 @@
 }
 
 .edge button:focus-visible {
-  outline: 2px solid var(--focus, #2231dd);
+  outline: 2px solid var(--cv-accent, #c8321a);
   outline-offset: 3px;
 }
 
 /* chosen, the light has it: the button steps back */
 .edge[data-on] button {
-  background: color-mix(in srgb, var(--ink, #17181a) 8%, transparent);
-  color: var(--ink, #17181a);
+  background: color-mix(in srgb, var(--cv-text, #14181d) 8%, transparent);
+  color: var(--cv-text, #14181d);
   transition-delay: 420ms, 420ms, 0ms;
 }
 

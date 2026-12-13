@@ -7,12 +7,12 @@ building a new component or reworking one.
 
 - **One object, at rest.** Each component is a single piece centred on a quiet
   tile. No decoration around it; if something adds nothing, it goes.
-- **Colour with intent.** The interface uses the neutral tokens in
-  `registry/tokens.css` (ink, surfaces, edges), so it follows light and dark.
+- **Colour with intent.** The interface uses the cold greys in
+  `registry/tokens.css` (`--cv-text`, `--cv-tile`, `--cv-edge`…), so it follows
+  light and dark. Write the light value as a fallback: `var(--cv-text, #14181d)`.
   Colour comes only from the content (photos) or from the effect itself (heat
   bands, holo film, a green tick).
-- **Fat, round shapes, Bencho-style.** Pills, large radii, Inter, tabular
-  numbers. Labels sit inside the control rather than next to it.
+- **Fat, round shapes.** Pills, large radii, Inter, tabular numbers. Labels sit inside the control rather than next to it.
 - **Real pictures**, from `public/img`, never generic placeholders.
 
 ## Motion

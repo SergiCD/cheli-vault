@@ -14,12 +14,12 @@
   padding: 0 30px 0 20px;
   border: 0;
   border-radius: 999px;
-  background: var(--fill-slab, #fff);
+  background: var(--cv-raised, #fff);
   box-shadow:
-    0 1px 2px rgb(var(--shadow-rgb, 23, 24, 26) / 0.06),
-    0 10px 30px rgb(var(--shadow-rgb, 23, 24, 26) / 0.08);
-  color: var(--ink, #17181a);
-  font: 600 25px var(--font-ui, sans-serif);
+    0 1px 2px color-mix(in srgb, var(--cv-shade, #14181d) 6%, transparent),
+    0 10px 30px color-mix(in srgb, var(--cv-shade, #14181d) 8%, transparent);
+  color: var(--cv-text, #14181d);
+  font: 600 25px var(--cv-font, sans-serif);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   cursor: pointer;
@@ -32,7 +32,7 @@
 }
 
 .like:focus-visible {
-  outline: 2px solid var(--focus, #2231dd);
+  outline: 2px solid var(--cv-accent, #c8321a);
   outline-offset: 4px;
 }
 
@@ -57,12 +57,12 @@
 
 /* the empty heart is clear glass, a touch darker than the pill */
 .like-glass {
-  fill: color-mix(in srgb, var(--ink, #17181a) 11%, transparent);
+  fill: color-mix(in srgb, var(--cv-text, #14181d) 11%, transparent);
   transition: fill 240ms ease;
 }
 
 .like:hover .like-glass {
-  fill: color-mix(in srgb, var(--ink, #17181a) 17%, transparent);
+  fill: color-mix(in srgb, var(--cv-text, #14181d) 17%, transparent);
 }
 
 .like-ink,

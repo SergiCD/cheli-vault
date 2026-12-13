@@ -6,10 +6,10 @@
   position: relative;
   height: calc(var(--rows) * 40px);
   min-width: 64px;
-  font-family: var(--font-ui, sans-serif);
+  font-family: var(--cv-font, sans-serif);
   font-size: 22px;
   font-variant-numeric: tabular-nums;
-  color: var(--ink, #17181a);
+  color: var(--cv-text, #14181d);
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -45,7 +45,7 @@
   height: 40px;
   translate: 0 -50%;
   border-radius: 12px;
-  background: var(--surface-2, #f1f1f0);
+  background: var(--cv-well, #e3e6e9);
 }
 
 .wheel:focus-visible::after {
@@ -57,7 +57,7 @@
   height: 40px;
   translate: 0 -50%;
   border-radius: 12px;
-  box-shadow: inset 0 0 0 2px var(--focus, #2231dd);
+  box-shadow: inset 0 0 0 2px var(--cv-accent, #c8321a);
 }
 
 .wheel-drum {
@@ -97,7 +97,7 @@
   height: 40px;
   translate: 0 -50%;
   border-radius: 12px;
-  background: var(--surface-2, #f1f1f0);
+  background: var(--cv-well, #e3e6e9);
 }
 
 .wheel-time .wheel {
@@ -112,8 +112,8 @@
 
 .wheel-colon {
   position: relative;
-  font: 500 22px var(--font-ui, sans-serif);
-  color: var(--ink, #17181a);
+  font: 500 22px var(--cv-font, sans-serif);
+  color: var(--cv-text, #14181d);
 }
 
 @media (prefers-reduced-motion: reduce) {

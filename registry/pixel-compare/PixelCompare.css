@@ -4,7 +4,7 @@
 .pxc {
   position: relative;
   overflow: hidden;
-  background: var(--surface-2, #f1f1f0);
+  background: var(--cv-well, #e3e6e9);
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
@@ -18,7 +18,7 @@
 }
 
 .pxc:focus-visible {
-  outline: 2px solid var(--focus, #2231dd);
+  outline: 2px solid var(--cv-accent, #c8321a);
   outline-offset: 3px;
 }
 
@@ -36,7 +36,7 @@
   border-radius: 999px;
   background: rgb(12 13 15 / 0.62);
   color: #fff;
-  font: 500 12px var(--font-ui, sans-serif);
+  font: 500 12px var(--cv-font, sans-serif);
   pointer-events: none;
   transition:
     opacity 200ms ease,

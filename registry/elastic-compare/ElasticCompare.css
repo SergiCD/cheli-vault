@@ -7,7 +7,7 @@
   aspect-ratio: 4 / 5;
   overflow: hidden;
   background: #d9d9dd;
-  font-family: var(--font-ui, sans-serif);
+  font-family: var(--cv-font, sans-serif);
   cursor: grab;
   outline: none;
   touch-action: pan-y;
@@ -22,8 +22,8 @@
 
 .band:focus-visible {
   box-shadow:
-    0 0 0 3px var(--bg, #fff),
-    0 0 0 6px var(--focus, #2231dd);
+    0 0 0 3px var(--cv-page, #fff),
+    0 0 0 6px var(--cv-accent, #c8321a);
 }
 
 .band-side {

@@ -7,7 +7,7 @@ import { type CSSProperties, useEffect, useRef, useState } from 'react'
  * and they melt into a small "Verificado" pill, which then lets go again; a
  * wrong one shakes and wipes itself from the end.
  * One real input sits under the boxes, so paste, SMS autofill and the phone's
- * number pad all work. Our own take on Bencho's One-time code block.
+ * number pad all work.
  */
 
 type Phase = 'typing' | 'checking' | 'right' | 'wrong'

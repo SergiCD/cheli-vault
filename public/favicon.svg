@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- Cheli Vault: a soft tile with a vault dial, in ink on light and paper on dark -->
   <style>
-    .tile { fill: #17181a; }
+    .tile { fill: #14181d; }
     .mark { fill: none; stroke: #ffffff; stroke-width: 4; stroke-linecap: round; }
     .dot { fill: #ff8a6b; }
     @media (prefers-color-scheme: dark) {
-      .tile { fill: #f2f2f2; }
-      .mark { stroke: #17181a; }
+      .tile { fill: #f2f4f6; }
+      .mark { stroke: #14181d; }
     }
   </style>
   <rect class="tile" width="64" height="64" rx="16" />
