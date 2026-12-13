@@ -56,9 +56,9 @@ export type PropMeta = NumberPropMeta | BooleanPropMeta | StringPropMeta | Color
 
 /** The card of one component in the vault. */
 export interface ComponentMeta {
-  /** URL-safe id; must match the folder name, e.g. `rolling-counter`. */
+  /** URL-safe id; must match the folder name, e.g. `drum-counter`. */
   slug: string
-  /** Display name, e.g. `Rolling counter`. */
+  /** Display name, e.g. `Drum counter`. */
   name: string
   /** One sentence for the home card. Spanish, like all UI text. */
   description: string

@@ -11,7 +11,7 @@ export const GROUPS = [
     title: 'Visuales',
     slugs: [
       'edge-light',
-      'card-swap',
+      'photo-pile',
       'holo-card',
       'boarding-pass',
       'magnetic-grid',
@@ -24,6 +24,7 @@ export const GROUPS = [
     id: 'image',
     title: 'Imágenes',
     slugs: [
+      'card-loop',
       'genie',
       'cursor-badge',
       'image-accordion',
@@ -34,7 +35,7 @@ export const GROUPS = [
       'generate-reveal',
     ],
   },
-  { id: 'text', title: 'Texto', slugs: ['scramble-text', 'rolling-counter'] },
+  { id: 'text', title: 'Texto', slugs: ['scramble-text', 'drum-counter'] },
   { id: 'interface', title: 'Interfaz', slugs: ['crumple-delete', 'pill-accordion', 'progress-tracker'] },
   {
     id: 'input',
@@ -46,7 +47,7 @@ export const GROUPS = [
       'hold-button',
       'wheel-picker',
       'one-time-code',
-      'wake-slider',
+      'wave-slider',
       'signature',
     ],
   },
