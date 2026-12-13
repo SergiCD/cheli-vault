@@ -1,0 +1,223 @@
+/* ══ Crumple delete ════════════════════════════════════════
+   The paper is drawn on a canvas that sits between the back and
+   the front of the bin, so the ball really falls inside. The
+   script sets --lid (how open it is), --wide and --tall. */
+.bin {
+  --lid: 0;
+  --wide: 1;
+  --tall: 1;
+  --spring: cubic-bezier(0.34, 1.5, 0.64, 1);
+  --can: light-dark(#fff, color-mix(in srgb, var(--ink, #fff) 15%, var(--fill-slab, #262626)));
+  --can-in: light-dark(#d8d7d3, #101010);
+  position: relative;
+  font-family: var(--font-ui, sans-serif);
+  color: var(--ink, #17181a);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.bin > canvas {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.1)) drop-shadow(0 12px 18px rgb(0 0 0 / 0.14));
+}
+
+/* ── the bin ──────────────────────────────────────────── */
+.bin-can,
+.bin-front {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 92px;
+  height: 92px;
+  margin-left: -46px;
+}
+
+.bin-can {
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bin-can:disabled {
+  cursor: default;
+}
+
+.bin-can:focus-visible {
+  outline: 2px solid var(--focus, #2231dd);
+  outline-offset: 3px;
+}
+
+.bin-front {
+  z-index: 3;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.1)) drop-shadow(0 8px 12px rgb(0 0 0 / 0.1));
+}
+
+.bin-back,
+.bin-front {
+  transform: scale(var(--wide), var(--tall));
+  transform-origin: 50% 100%;
+}
+
+.bin-back {
+  display: block;
+  overflow: visible;
+  fill: var(--can-in);
+  stroke: var(--can);
+  stroke-width: 2;
+}
+
+.bin-body,
+.bin-lid rect {
+  fill: var(--can);
+}
+
+.bin-ribs {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink, #17181a) 16%, transparent);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+/* hinged on its right end */
+.bin-lid {
+  transform: rotate(calc(var(--lid) * 74deg)) translateY(calc(var(--lid) * -3px));
+  transform-origin: 82px 27px;
+}
+
+.bin-lid rect {
+  stroke: color-mix(in srgb, var(--ink, #17181a) 8%, transparent);
+}
+
+.bin-knob {
+  fill: none;
+  stroke: var(--can);
+  stroke-width: 5;
+}
+
+/* it perks up under the cursor */
+.bin-front > * {
+  transition: translate 420ms var(--spring);
+}
+
+.bin-can:not(:disabled):hover ~ .bin-front .bin-lid {
+  translate: 0 -4px;
+}
+
+.bin-can:not(:disabled):active ~ .bin-front .bin-lid {
+  translate: 0 1px;
+}
+
+/* ── the note, and what is left of it ─────────────────── */
+.bin-note {
+  position: absolute;
+  z-index: 4;
+  border-radius: 20px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.bin-note:active {
+  cursor: grabbing;
+}
+
+.bin[data-gone] .bin-note {
+  pointer-events: none;
+}
+
+.bin-undo {
+  position: absolute;
+  z-index: 1;
+  top: 70px;
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.bin-undo > * {
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(14px) scale(0.92);
+  transition:
+    opacity 160ms ease,
+    filter 180ms ease,
+    transform 240ms ease;
+}
+
+.bin[data-gone] .bin-undo > * {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition:
+    opacity 240ms ease 120ms,
+    filter 300ms ease 120ms,
+    transform 560ms var(--spring) 120ms;
+}
+
+.bin[data-gone] .bin-undo button {
+  transition-delay: 210ms;
+}
+
+.bin-undo p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink-4, #6f6e68);
+}
+
+.bin-undo button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 20px 0 17px;
+  border: 0;
+  border-radius: 23px;
+  background: var(--ink, #17181a);
+  color: var(--on-ink, #fff);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bin-undo button:focus-visible {
+  outline: 2px solid var(--focus, #2231dd);
+  outline-offset: 3px;
+}
+
+.bin-undo svg {
+  width: 18px;
+  height: 18px;
+}
+
+.bin[data-gone] .bin-undo button:active {
+  transform: scale(0.95);
+  transition-delay: 0ms;
+}
+
+.bin-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bin * {
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

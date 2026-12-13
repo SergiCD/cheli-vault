@@ -35,7 +35,7 @@ export const GROUPS = [
     ],
   },
   { id: 'text', title: 'Texto', slugs: ['scramble-text', 'rolling-counter'] },
-  { id: 'interface', title: 'Interfaz', slugs: ['pill-accordion', 'progress-tracker'] },
+  { id: 'interface', title: 'Interfaz', slugs: ['crumple-delete', 'pill-accordion', 'progress-tracker'] },
   {
     id: 'input',
     title: 'Inputs',
