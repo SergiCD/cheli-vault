@@ -4,6 +4,9 @@ Pictures and clips used in the component previews. Each file is named after the
 component that uses it; the table keeps the original file name so its source
 can be traced. The authors are credited in the site footer.
 
+The `art-*.jpg` pictures and the songs in `public/audio` are the library's own:
+they were drawn and composed with code for it, so they need no credit.
+
 | File                         | Original file                                             | Source    |
 | ---------------------------- | --------------------------------------------------------- | --------- |
 | `photo-pile-1.jpg`           | `card_swap_1.jpg`                                         | To credit |
