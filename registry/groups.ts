@@ -46,7 +46,7 @@ export const GROUPS = [
       'hold-button',
       'wheel-picker',
       'one-time-code',
-      'wake-slider',
+      'wave-slider',
       'signature',
     ],
   },
