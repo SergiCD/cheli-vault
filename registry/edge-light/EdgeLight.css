@@ -1,0 +1,180 @@
+/* ══ Edge light ════════════════════════════════════════════
+   The script draws the card's outline, which swells, and the
+   light on it. Here: the look, and the button changing its word
+   when the two halves of the light meet. */
+.edge {
+  --spring: cubic-bezier(0.34, 1.5, 0.64, 1);
+  --glide: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  isolation: isolate;
+  font-family: var(--font-ui, sans-serif);
+  color: var(--ink, #17181a);
+  transform: scale(var(--size, 1));
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.edge::before {
+  content: '';
+  position: absolute;
+  z-index: -3;
+  inset: 12px 14px 0;
+  border-radius: 38px;
+  box-shadow: 0 18px 36px rgb(0 0 0 / 0.14);
+}
+
+.edge > svg {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  overflow: visible;
+}
+
+.edge > svg path {
+  fill: var(--fill-slab, #fff);
+  stroke: var(--pane-edge, rgb(23 24 26 / 0.08));
+  stroke-width: 1.5;
+}
+
+.edge > canvas {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.edge-body {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 25px 24px 22px 28px;
+}
+
+.edge h3,
+.edge p {
+  margin: 0;
+}
+
+.edge h3 {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.edge-price {
+  margin-top: 7px !important;
+  font-size: 14px;
+  color: var(--ink-4, #6f6e68);
+}
+
+.edge-price strong {
+  margin-right: 3px;
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink, #17181a);
+}
+
+.edge-note {
+  max-width: 206px;
+  margin-top: 10px !important;
+  font-size: 14px;
+  line-height: 1.42;
+  color: var(--ink-3, #5c5b56);
+}
+
+.edge button {
+  position: relative;
+  display: grid;
+  align-self: stretch;
+  place-items: center;
+  height: 46px;
+  margin: auto 0 0 -4px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 23px;
+  background: var(--ink, #17181a);
+  color: var(--on-ink, #fff);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease,
+    transform 420ms var(--spring);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.edge button:active {
+  transform: scale(0.96);
+}
+
+.edge button:focus-visible {
+  outline: 2px solid var(--focus, #2231dd);
+  outline-offset: 3px;
+}
+
+/* chosen, the light has it: the button steps back */
+.edge[data-on] button {
+  background: color-mix(in srgb, var(--ink, #17181a) 8%, transparent);
+  color: var(--ink, #17181a);
+  transition-delay: 420ms, 420ms, 0ms;
+}
+
+.edge-word {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  transition:
+    opacity 220ms ease,
+    filter 260ms ease,
+    transform 560ms var(--spring);
+}
+
+.edge-done {
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(16px) scale(0.9);
+}
+
+.edge[data-on] .edge-word {
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(-16px) scale(0.9);
+  transition-delay: 380ms;
+}
+
+.edge[data-on] .edge-done {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition-delay: 560ms;
+}
+
+.edge-done svg {
+  width: 17px;
+  height: 17px;
+}
+
+.edge-done path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+}
+
+.edge[data-on] .edge-done path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 360ms var(--glide) 680ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edge * {
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

@@ -9,7 +9,16 @@ export const GROUPS = [
   {
     id: 'visual',
     title: 'Visuales',
-    slugs: ['card-swap', 'holo-card', 'boarding-pass', 'magnetic-grid', 'heatwave', 'stickers', 'wobble-lens'],
+    slugs: [
+      'edge-light',
+      'card-swap',
+      'holo-card',
+      'boarding-pass',
+      'magnetic-grid',
+      'heatwave',
+      'stickers',
+      'wobble-lens',
+    ],
   },
   {
     id: 'image',
