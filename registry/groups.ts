@@ -34,7 +34,7 @@ export const GROUPS = [
       'generate-reveal',
     ],
   },
-  { id: 'text', title: 'Texto', slugs: ['scramble-text', 'rolling-counter'] },
+  { id: 'text', title: 'Texto', slugs: ['scramble-text', 'drum-counter'] },
   { id: 'interface', title: 'Interfaz', slugs: ['crumple-delete', 'pill-accordion', 'progress-tracker'] },
   {
     id: 'input',
