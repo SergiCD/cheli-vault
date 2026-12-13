@@ -1,21 +1,22 @@
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { goo } from './goo'
+import { goo, swell } from './goo'
 
 /*
  * Progress tracker: where an order is. The mark is a drop of ink: to reach the
- * next step it stretches out, its front leaps ahead and its tail lets go late,
- * like honey. The line fills behind it, every step it crosses takes a knock,
- * and its icon wakes up and does its little thing. At the last one, all of it
- * turns green.
+ * next step it shrinks to a bead, its front leaps ahead and its tail lets go
+ * late, like honey, and it swells again where it lands. The line fills behind
+ * it, every step it crosses takes a knock, and its icon wakes up and does its
+ * little thing. At the last one, all of it turns green.
  */
 
 const W = 312
 const H = 68
 const Y = H / 2
 const EDGE = 30
-/* the drop whole, and a step it has left behind */
+/* the drop whole, a step it has left behind, and the bead it travels as */
 const DROP = 27
 const LEFT = 20
+const BEAD = 9
 
 export interface TrackerStep {
   title: string
@@ -120,6 +121,8 @@ export function ProgressTracker({ steps = ORDER, step = 1, interactive = true, o
     /** Per step: how inked it is, its size, and whether the drop has got there. */
     ink: steps.map((_, i) => spring(i <= at ? 1 : 0)),
     pop: steps.map(() => spring(1)),
+    /** Per step: how much of the drop is resting there. */
+    home: steps.map((_, i) => spring(i === at ? 1 : 0)),
     on: steps.map((_, i) => i <= at),
   })
 
@@ -128,18 +131,27 @@ export function ProgressTracker({ steps = ORDER, step = 1, interactive = true, o
     const { at, last, xOf } = goal.current
     const box = root.current
     if (!box) return
-    const apart = Math.abs(s.head.at - s.tail.at)
-    // stretched, the ink spreads: the tail gives more of it than the front
-    const front = DROP * s.pop[at].at - Math.min(11, apart * 0.15)
-    const back = DROP * s.pop[at].at - Math.min(21, apart * 0.34)
-    drop.current?.setAttribute('d', goo({ x: s.head.at, r: front }, { x: s.tail.at, r: back }, Y))
+    const gap = (W - EDGE * 2) / Math.max(1, last)
+    const one = clamp(1 - Math.abs(s.head.at - s.tail.at) / 24)
+    // Whole on the step it rests at, a bead everywhere else. Leaving, the body
+    // stays with the tail; arriving, with the front. The other end is only a
+    // bead until the two are one again.
+    const end = (x: number, leads: boolean) => {
+      const i = clamp(Math.round((x - EDGE) / gap), 0, last)
+      const body = s.home[i].at * swell(x - xOf(i), gap) * (leads === (i === at) ? 1 : one)
+      return { x, r: BEAD + (DROP * s.pop[i].at - BEAD) * body }
+    }
+    const front = end(s.head.at, true)
+    const back = end(s.tail.at, false)
+    drop.current?.setAttribute('d', goo(front, back, Y))
     line.current?.setAttribute('width', Math.max(0, s.head.at - EDGE).toFixed(2))
     box.querySelectorAll('.track-ink').forEach((el, i) => {
       el.setAttribute('r', Math.max(0, LEFT * s.ink[i].at * s.pop[i].at).toFixed(2))
     })
     box.querySelectorAll<HTMLElement>('.track-step').forEach((el, i) => {
       // the icon rides on the drop when it overshoots
-      const ride = i === at ? clamp(s.head.at - xOf(i), -9, 9) * (apart < 60 ? 1 : 0.3) : 0
+      const off = s.head.at - xOf(i)
+      const ride = i === at ? clamp(off, -9, 9) * swell(off, gap) : 0
       el.style.transform = `translateX(${ride.toFixed(2)}px) scale(${s.pop[i].at.toFixed(4)})`
       el.toggleAttribute('data-on', s.on[i])
       el.toggleAttribute('data-here', i === at && s.on[i])
@@ -180,14 +192,15 @@ export function ProgressTracker({ steps = ORDER, step = 1, interactive = true, o
     moving = run(s.tail, s.head.at, 210 - hold * 130, 21, 0.04) || moving
     for (let i = 0; i < s.on.length; i++) {
       // the first step never goes out, however far the drop bounces back
-      const reached = i === 0 || s.head.at > xOf(i) - 16
+      const reached = i === 0 || s.head.at > xOf(i) - 22
       if (reached !== s.on[i]) {
         s.on[i] = reached
         // the knock, harder the faster it comes through
         if (!still) s.pop[i].speed += (reached ? 1 : -0.6) * clamp(Math.abs(s.head.speed) / 130, 1.2, 4.2)
       }
-      moving = run(s.ink[i], s.on[i] ? 1 : 0, 260, 20) || moving
+      moving = run(s.ink[i], s.on[i] ? 1 : 0, 420, 27) || moving
       moving = run(s.pop[i], 1, 300, 11) || moving
+      moving = run(s.home[i], i === at ? 1 : 0, 240, 22) || moving
     }
     return moving
   }

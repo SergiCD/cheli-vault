@@ -122,7 +122,7 @@
   background: none;
   color: var(--ink-4, #6f6e68);
   cursor: pointer;
-  transition: color 200ms ease;
+  transition: color 120ms ease;
   -webkit-tap-highlight-color: transparent;
 }
 
