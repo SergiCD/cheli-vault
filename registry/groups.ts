@@ -24,6 +24,7 @@ export const GROUPS = [
     id: 'image',
     title: 'Imágenes',
     slugs: [
+      'card-loop',
       'genie',
       'cursor-badge',
       'image-accordion',
