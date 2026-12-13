@@ -20,7 +20,7 @@ const STORIES: Story[] = [
   {
     src: '/img/stories-1.jpg',
     video: '/img/stories-1.mp4',
-    alt: 'Tinta rosa y burdeos abriéndose en el agua',
+    alt: 'Tinta naranja y lila abriéndose en el agua',
     caption: 'Tinta en el agua',
   },
   {
@@ -32,8 +32,8 @@ const STORIES: Story[] = [
   {
     src: '/img/stories-3.jpg',
     video: '/img/stories-3.mp4',
-    alt: 'El monte Fuji asomando entre nubes, desde el avión',
-    caption: 'El Fuji desde el aire',
+    alt: 'Un volcán nevado asomando entre nubes',
+    caption: 'Volcán sobre las nubes',
   },
   {
     src: '/img/stories-4.jpg',
