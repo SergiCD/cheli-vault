@@ -22,7 +22,7 @@
   border: 0;
   border-radius: 28px;
   background: none;
-  font-family: var(--font-ui, sans-serif);
+  font-family: var(--cv-font, sans-serif);
   text-align: left;
   cursor: pointer;
   user-select: none;
@@ -38,7 +38,7 @@
 }
 
 .cbg:focus-visible {
-  outline: 2px solid var(--focus, #2231dd);
+  outline: 2px solid var(--cv-accent, #c8321a);
   outline-offset: 4px;
 }
 

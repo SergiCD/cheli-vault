@@ -17,5 +17,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts', 'registry/**/*.test.ts'],
+    // the token test reads the stylesheets
+    css: true,
   },
 })

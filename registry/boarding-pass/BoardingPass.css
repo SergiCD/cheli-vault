@@ -9,7 +9,7 @@
   --print-soft: #7a7974;
   position: relative;
   padding-bottom: 56px;
-  font-family: var(--font-ui, sans-serif);
+  font-family: var(--cv-font, sans-serif);
   color: var(--print);
   user-select: none;
   -webkit-user-select: none;
@@ -155,7 +155,7 @@
 }
 
 .bp[data-phase='attached'] .bp-stub:focus-visible {
-  outline: 2px solid var(--focus, #2231dd);
+  outline: 2px solid var(--cv-accent, #c8321a);
   outline-offset: 4px;
   border-radius: 22px;
 }
@@ -169,9 +169,9 @@
   padding: 9px 16px;
   border: 0;
   border-radius: 999px;
-  background: var(--surface-2, #f1f1f0);
-  color: var(--ink, #17181a);
-  font: 500 13px var(--font-ui, sans-serif);
+  background: var(--cv-well, #e3e6e9);
+  color: var(--cv-text, #14181d);
+  font: 500 13px var(--cv-font, sans-serif);
   cursor: pointer;
   opacity: 0;
   transform: translateY(6px);
@@ -188,7 +188,7 @@
 }
 
 .bp-again:focus-visible {
-  outline: 2px solid var(--focus, #2231dd);
+  outline: 2px solid var(--cv-accent, #c8321a);
   outline-offset: 3px;
 }
 

@@ -5,7 +5,7 @@
   position: relative;
   width: 300px;
   height: 300px;
-  font-family: var(--font-ui, sans-serif);
+  font-family: var(--cv-font, sans-serif);
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
@@ -56,7 +56,7 @@
 
 .loop-card:focus-visible::after {
   box-shadow:
-    inset 0 0 0 3px var(--focus, #2231dd),
+    inset 0 0 0 3px var(--cv-accent, #c8321a),
     inset 0 0 0 5px #fff;
 }
 

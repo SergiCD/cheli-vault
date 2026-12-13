@@ -7,8 +7,8 @@
    done (the pill reopens with the message beside the tick). */
 .hold {
   --p: 0;
-  --tint: var(--ink, #17181a);
-  --on-tint: var(--on-ink, #fff);
+  --tint: var(--cv-text, #14181d);
+  --on-tint: var(--cv-page, #fff);
   --spring: cubic-bezier(0.34, 1.4, 0.64, 1);
   --glide: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
@@ -18,7 +18,7 @@
   border: 0;
   border-radius: 999px;
   background: none;
-  font: 500 15px var(--font-ui, sans-serif);
+  font: 500 15px var(--cv-font, sans-serif);
   cursor: pointer;
   touch-action: none;
   user-select: none;
@@ -32,7 +32,7 @@
 }
 
 .hold:focus-visible {
-  outline: 2px solid var(--focus, #2231dd);
+  outline: 2px solid var(--cv-accent, #c8321a);
   outline-offset: 4px;
 }
 
@@ -44,8 +44,8 @@
   height: var(--h);
   overflow: hidden;
   border-radius: 999px;
-  background: var(--surface-2, #f1f1f0);
-  color: var(--ink, #17181a);
+  background: var(--cv-well, #e3e6e9);
+  color: var(--cv-text, #14181d);
   transition:
     width 560ms var(--spring),
     transform 520ms var(--spring);

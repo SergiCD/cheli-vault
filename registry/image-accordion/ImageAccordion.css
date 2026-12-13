@@ -73,7 +73,7 @@
   border-radius: 999px;
   background: rgb(255 255 255 / 0.92);
   color: #17181a;
-  font-family: var(--font-ui, sans-serif);
+  font-family: var(--cv-font, sans-serif);
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;

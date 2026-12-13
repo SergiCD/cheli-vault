@@ -88,8 +88,8 @@ export function MagneticGrid({
     let glow: [number, number, number] = [34, 49, 221]
     const readColors = () => {
       const css = getComputedStyle(el)
-      ink = parseColor(css.getPropertyValue('--ink'), ink)
-      glow = parseColor(css.getPropertyValue('--focus'), glow)
+      ink = parseColor(css.color, ink)
+      glow = parseColor(css.outlineColor, glow)
     }
     readColors()
 

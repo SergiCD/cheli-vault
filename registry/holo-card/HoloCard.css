@@ -145,7 +145,7 @@
   padding: 44px 22px 22px;
   background: linear-gradient(transparent, rgb(8 6 14 / 0.78));
   color: #fff;
-  font-family: var(--font-ui, sans-serif);
+  font-family: var(--cv-font, sans-serif);
 }
 
 .holo-name {

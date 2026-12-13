@@ -11,7 +11,7 @@
   border-radius: 24px;
   background: #0c0c0d;
   color: #fff;
-  font-family: var(--font-ui, sans-serif);
+  font-family: var(--cv-font, sans-serif);
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
@@ -22,8 +22,8 @@
 
 .stories:focus-visible {
   box-shadow:
-    0 0 0 2px var(--bg, #fff),
-    0 0 0 4px var(--focus, #2231dd);
+    0 0 0 2px var(--cv-page, #fff),
+    0 0 0 4px var(--cv-accent, #c8321a);
 }
 
 /* the pictures sit on top of each other; only the active one is opaque */

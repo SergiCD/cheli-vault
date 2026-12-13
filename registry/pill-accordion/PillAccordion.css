@@ -8,8 +8,8 @@
   position: relative;
   width: 320px;
   max-width: 100%;
-  font-family: var(--font-ui, sans-serif);
-  color: var(--ink, #17181a);
+  font-family: var(--cv-font, sans-serif);
+  color: var(--cv-text, #14181d);
 }
 
 .pile-pill {
@@ -19,12 +19,12 @@
   width: 304px;
   overflow: hidden;
   border-radius: 27px;
-  background: var(--fill-slab, #fff);
-  box-shadow: 0 1px 2px rgb(var(--shadow-rgb, 23, 24, 26) / 0.06);
+  background: var(--cv-raised, #fff);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--cv-shade, #14181d) 6%, transparent);
 }
 
 .pile-pill:has(.pile-head:focus-visible) {
-  outline: 2px solid var(--focus, #2231dd);
+  outline: 2px solid var(--cv-accent, #c8321a);
   outline-offset: 3px;
 }
 
@@ -43,7 +43,7 @@
   border: 0;
   background: none;
   color: inherit;
-  font: 500 16px var(--font-ui, sans-serif);
+  font: 500 16px var(--cv-font, sans-serif);
   letter-spacing: -0.01em;
   text-align: left;
   cursor: pointer;
@@ -67,7 +67,7 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--ink, #17181a) 7%, transparent);
+  background: color-mix(in srgb, var(--cv-text, #14181d) 7%, transparent);
   transition:
     background 260ms var(--glide),
     color 260ms var(--glide),
@@ -82,7 +82,7 @@
 }
 
 .pile-head:hover .pile-icon {
-  background: color-mix(in srgb, var(--ink, #17181a) 12%, transparent);
+  background: color-mix(in srgb, var(--cv-text, #14181d) 12%, transparent);
 }
 
 .pile-head:hover .pile-icon svg {
@@ -90,8 +90,8 @@
 }
 
 .pile-pill[data-open] .pile-icon {
-  background: var(--ink, #17181a);
-  color: var(--on-ink, #fff);
+  background: var(--cv-text, #14181d);
+  color: var(--cv-page, #fff);
 }
 
 .pile-pill[data-open] .pile-icon svg {
@@ -147,7 +147,7 @@
 .pile-body {
   font-size: 14.5px;
   line-height: 1.5;
-  color: var(--ink-3, #5c5b56);
+  color: var(--cv-soft, #4a525b);
   text-wrap: pretty;
 }
 
@@ -163,7 +163,7 @@
 .pile-panel li {
   padding: 5px 11px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--ink, #17181a) 7%, transparent);
+  background: color-mix(in srgb, var(--cv-text, #14181d) 7%, transparent);
   font-size: 13px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;

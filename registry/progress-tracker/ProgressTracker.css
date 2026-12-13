@@ -5,19 +5,19 @@
 .track {
   --spring: cubic-bezier(0.34, 1.5, 0.64, 1);
   --glide: cubic-bezier(0.22, 1, 0.36, 1);
-  --track-ink: var(--ink, #17181a);
-  --track-on: var(--on-ink, #fff);
+  --track-ink: var(--cv-text, #14181d);
+  --track-on: var(--cv-page, #fff);
   position: relative;
   display: grid;
   gap: 26px;
-  font-family: var(--font-ui, sans-serif);
-  color: var(--ink, #17181a);
+  font-family: var(--cv-font, sans-serif);
+  color: var(--cv-text, #14181d);
   user-select: none;
   -webkit-user-select: none;
 }
 
 .track[data-done] {
-  --track-ink: var(--ok, #15803d);
+  --track-ink: var(--cv-good, #14784a);
 }
 
 /* ── the words ────────────────────────────────────────── */
@@ -50,7 +50,7 @@
 .track-words span {
   font-size: 14px;
   font-variant-numeric: tabular-nums;
-  color: var(--ink-4, #6f6e68);
+  color: var(--cv-faint, #5a636d);
 }
 
 .track-words p:not([data-state='here']) > * {
@@ -87,7 +87,7 @@
 
 /* one flat shape, so the line and the steps do not show through each other */
 .track-bed {
-  fill: var(--ink, #17181a);
+  fill: var(--cv-text, #14181d);
   opacity: 0.1;
 }
 
@@ -120,7 +120,7 @@
   border: 0;
   border-radius: 50%;
   background: none;
-  color: var(--ink-4, #6f6e68);
+  color: var(--cv-faint, #5a636d);
   cursor: pointer;
   transition: color 120ms ease;
   -webkit-tap-highlight-color: transparent;
@@ -131,7 +131,7 @@
 }
 
 .track-step:not([data-on]):not(:disabled):hover {
-  color: var(--ink, #17181a);
+  color: var(--cv-text, #14181d);
 }
 
 .track-step[data-on] {
@@ -139,7 +139,7 @@
 }
 
 .track-step:focus-visible {
-  outline: 2px solid var(--focus, #2231dd);
+  outline: 2px solid var(--cv-accent, #c8321a);
   outline-offset: 5px;
 }
 

@@ -8,7 +8,7 @@
   place-items: center;
   width: 300px;
   height: 300px;
-  font-family: var(--font-ui, sans-serif);
+  font-family: var(--cv-font, sans-serif);
 }
 
 .pile-print {
@@ -46,7 +46,7 @@
 .pile-print:focus-visible {
   box-shadow:
     0 0 0 3px #fff,
-    0 0 0 6px var(--focus, #2231dd);
+    0 0 0 6px var(--cv-accent, #c8321a);
 }
 
 .pile-print img,

@@ -3,7 +3,7 @@
    and floats the boat on top. Here: how they look. */
 .wave {
   position: relative;
-  font-family: var(--font-ui, sans-serif);
+  font-family: var(--cv-font, sans-serif);
   cursor: grab;
   outline: none;
   touch-action: pan-y;
@@ -26,12 +26,12 @@
   flex: 1;
   /* the gap is part of the bar, so any number of them fills the row */
   margin: 0 calc(20% / var(--bars));
-  background: color-mix(in srgb, var(--ink, #17181a) 15%, transparent);
+  background: color-mix(in srgb, var(--cv-text, #14181d) 15%, transparent);
   transition: background-color 180ms;
 }
 
 .wave-row span[data-in] {
-  background: var(--ink, #17181a);
+  background: var(--cv-text, #14181d);
   transition-duration: 60ms;
 }
 
@@ -53,11 +53,11 @@
   width: 50px;
   height: 34px;
   border-radius: 12px 12px 17px 17px;
-  background: var(--fill-slab, #fff);
+  background: var(--cv-raised, #fff);
   box-shadow:
-    0 0 0 1px var(--pane-edge, rgb(23 24 26 / 0.08)),
+    0 0 0 1px var(--cv-edge, rgb(20 24 29 / 0.08)),
     0 8px 16px -8px rgb(0 0 0 / 0.35);
-  color: var(--fill-on, #17181a);
+  color: var(--cv-text, #14181d);
   font-size: 16px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -72,8 +72,8 @@
 
 .wave:focus-visible .wave-boat span {
   box-shadow:
-    0 0 0 2px var(--fill-slab, #fff),
-    0 0 0 4px var(--focus, #2231dd);
+    0 0 0 2px var(--cv-raised, #fff),
+    0 0 0 4px var(--cv-accent, #c8321a);
 }
 
 @media (prefers-reduced-motion: reduce) {
