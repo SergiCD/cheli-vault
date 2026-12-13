@@ -16,13 +16,6 @@
       "rules": {
         "react/only-export-components": "off"
       }
-    },
-    {
-      "files": ["registry/signature/Signature.tsx"],
-      "rules": {
-        "react/refs": "off",
-        "react/purity": "off"
-      }
     }
   ],
   "ignorePatterns": ["dist", "src/routeTree.gen.ts"]

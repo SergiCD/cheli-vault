@@ -30,7 +30,7 @@ export const GROUPS = [
       'image-accordion',
       'stories',
       'pixel-compare',
-      'image-compare',
+      'elastic-compare',
       'image-resize',
       'generate-reveal',
     ],
