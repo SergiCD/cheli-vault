@@ -28,7 +28,7 @@ export function restOf(depth: number, lean: number, open = 0): Pose {
   // past the fourth they all hide under the same spot
   const d = Math.min(depth, 4)
   return {
-    x: side * (11 + d * 6) * (1 + open * 1.1),
+    x: side * (11 + d * 6) * (1 + open * 0.9),
     y: -d * 5 * (1 + open * 0.6),
     turn: lean * (1 + open * 0.35),
     scale: 1 - d * 0.02,
