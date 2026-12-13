@@ -18,12 +18,6 @@
       }
     },
     {
-      "files": ["registry/rolling-counter/Counter.tsx"],
-      "rules": {
-        "react/refs": "off"
-      }
-    },
-    {
       "files": ["registry/signature/Signature.tsx"],
       "rules": {
         "react/refs": "off",
