@@ -22,6 +22,8 @@ const SLOT_Y = H - TRAY - SLOT - 2
 export interface GenieItem {
   title: string
   src: string
+  /** Which part stays when it is cropped, from 0, the top, to 1, the bottom. */
+  focus?: number
 }
 
 interface GenieProps {
@@ -39,7 +41,7 @@ const PHOTOS: readonly GenieItem[] = [
   { title: 'Canoa', src: '/img/pixel-compare.jpg' },
   { title: 'Cumbre', src: '/img/image-accordion-4.jpg' },
   { title: 'Desierto', src: '/img/cursor-badge.jpg' },
-  { title: 'Pradera', src: '/img/wobble-lens.jpg' },
+  { title: 'Pradera', src: '/img/wobble-lens.jpg', focus: 0.95 },
 ]
 
 interface Spring {
@@ -62,7 +64,7 @@ function pull(s: Spring, goal: number, stiff: number, drag: number, dt: number, 
 }
 
 /** A picture cut to the window, corners and all, ready to be drawn in rows. */
-function cut(image: HTMLImageElement, dpr: number) {
+function cut(image: HTMLImageElement, focus: number, dpr: number) {
   const sheet = document.createElement('canvas')
   sheet.width = WINDOW.w * dpr
   sheet.height = WINDOW.h * dpr
@@ -73,7 +75,7 @@ function cut(image: HTMLImageElement, dpr: number) {
   ctx.clip()
   const zoom = Math.max(sheet.width / image.naturalWidth, sheet.height / image.naturalHeight)
   const [w, h] = [image.naturalWidth * zoom, image.naturalHeight * zoom]
-  ctx.drawImage(image, (sheet.width - w) / 2, (sheet.height - h) / 2, w, h)
+  ctx.drawImage(image, (sheet.width - w) / 2, (sheet.height - h) * focus, w, h)
   return sheet
 }
 
@@ -243,11 +245,11 @@ export function Genie({ items = PHOTOS, open = 1, speed = 1, bounce = 55, onOpen
     el.height = (H + ROOM * 2) * dpr
     slots.current = items.map((_, i) => slotOf(i))
     let gone = false
-    items.forEach(({ src }, i) => {
+    items.forEach(({ src, focus = 0.5 }, i) => {
       const image = new Image()
       image.onload = () => {
         if (gone || !m.current.all[i]) return
-        m.current.all[i].sheet = cut(image, dpr)
+        m.current.all[i].sheet = cut(image, focus, dpr)
         paint()
       }
       image.src = src
@@ -339,7 +341,12 @@ export function Genie({ items = PHOTOS, open = 1, speed = 1, bounce = 55, onOpen
             aria-label={i === at ? `Guardar «${item.title}»` : `Abrir «${item.title}»`}
             onClick={() => show(i)}
           >
-            <img src={item.src} alt="" draggable={false} />
+            <img
+              src={item.src}
+              alt=""
+              draggable={false}
+              style={{ objectPosition: `50% ${(item.focus ?? 0.5) * 100}%` }}
+            />
           </button>
         ))}
       </div>
