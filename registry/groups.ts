@@ -11,7 +11,7 @@ export const GROUPS = [
     title: 'Visuales',
     slugs: [
       'edge-light',
-      'card-swap',
+      'photo-pile',
       'holo-card',
       'boarding-pass',
       'magnetic-grid',

@@ -14,9 +14,9 @@ const meta = (slug: string, name = slug): ComponentMeta => ({
 
 describe('groupComponents', () => {
   it('puts the visual pieces first, in the listed order', () => {
-    const groups = groupComponents([meta('signature'), meta('holo-card'), meta('card-swap')])
+    const groups = groupComponents([meta('signature'), meta('holo-card'), meta('photo-pile')])
     expect(groups.map((g) => g.id)).toEqual(['visual', 'input'])
-    expect(groups[0].components.map((c) => c.slug)).toEqual(['card-swap', 'holo-card'])
+    expect(groups[0].components.map((c) => c.slug)).toEqual(['photo-pile', 'holo-card'])
   })
 
   it('sends unlisted components to a last section, by name', () => {

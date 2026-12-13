@@ -6,11 +6,11 @@ can be traced. The authors are credited in the site footer.
 
 | File                       | Original file                                             | Source    |
 | -------------------------- | --------------------------------------------------------- | --------- |
-| `card-swap-1.jpg`          | `card_swap_1.jpg`                                         | To credit |
-| `card-swap-2.jpg`          | `card_swap_2.jpg`                                         | To credit |
-| `card-swap-3.jpg`          | `girl.jpg`                                                | To credit |
-| `card-swap-4.jpg`          | `Captura de pantalla 2026-12-05 a las 22.48.23.png`       | To credit |
-| `card-swap-5.jpg`          | `Captura de pantalla 2026-12-05 a las 22.57.41.png`       | To credit |
+| `photo-pile-1.jpg`         | `card_swap_1.jpg`                                         | To credit |
+| `photo-pile-2.jpg`         | `card_swap_2.jpg`                                         | To credit |
+| `photo-pile-3.jpg`         | `girl.jpg`                                                | To credit |
+| `photo-pile-4.jpg`         | `Captura de pantalla 2026-12-05 a las 22.48.23.png`       | To credit |
+| `photo-pile-5.jpg`         | `Captura de pantalla 2026-12-05 a las 22.57.41.png`       | To credit |
 | `cursor-badge.jpg`         | Frame of `stories_4.mp4`, cropped to 4:5                  | To credit |
 | `generate-reveal.jpg`      | Pasted in the chat (two moths, blue negative)             | To credit |
 | `holo-card.jpg`            | `carrusel_1.webp`                                         | To credit |
