@@ -11,7 +11,7 @@ they were drawn and composed with code for it, so they need no credit.
 | File                         | Original file                                             | Source                |
 | ---------------------------- | --------------------------------------------------------- | --------------------- |
 | `photo-pile-1.jpg`           | `card_swap_1.jpg`                                         | To credit             |
-| `photo-pile-2.jpg`           | `card_swap_2.jpg`                                         | To credit             |
+| `photo-pile-2.jpg`           | Red eyes of a white reptile, three times                  | Own, made with Gemini |
 | `photo-pile-3.jpg`           | `girl.jpg`                                                | To credit             |
 | `photo-pile-4.jpg`           | `Captura de pantalla 2026-12-05 a las 22.48.23.png`       | To credit             |
 | `photo-pile-5.jpg`           | `Captura de pantalla 2026-12-05 a las 22.57.41.png`       | To credit             |
