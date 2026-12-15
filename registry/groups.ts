@@ -36,7 +36,7 @@ export const GROUPS = [
       'generate-reveal',
     ],
   },
-  { id: 'data', title: 'Datos', slugs: ['stock-chart'] },
+  { id: 'data', title: 'Datos', slugs: ['stock-chart', 'forecast-bands'] },
   { id: 'text', title: 'Texto', slugs: ['scramble-text', 'drum-counter'] },
   {
     id: 'interface',
