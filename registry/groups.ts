@@ -41,7 +41,7 @@ export const GROUPS = [
   {
     id: 'interface',
     title: 'Interfaz',
-    slugs: ['song-player', 'join-call', 'crumple-delete', 'pill-accordion', 'progress-tracker'],
+    slugs: ['song-player', 'join-call', 'color-palette', 'crumple-delete', 'pill-accordion', 'progress-tracker'],
   },
   {
     id: 'input',
