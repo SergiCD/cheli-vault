@@ -164,7 +164,11 @@ export function BudgetSplit({
   }
 
   const grab = (i: number) => (event: PointerEvent<HTMLDivElement>) => {
-    event.currentTarget.setPointerCapture(event.pointerId)
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId)
+    } catch {
+      // scripted pointers (the demo) have nothing to capture
+    }
     m.current.raw = edges(m.current.shares)[i]
     hold(i)
   }
