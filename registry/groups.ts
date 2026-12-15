@@ -26,6 +26,7 @@ export const GROUPS = [
     slugs: [
       'card-loop',
       'genie',
+      'photo-swap',
       'cursor-badge',
       'image-accordion',
       'stories',
