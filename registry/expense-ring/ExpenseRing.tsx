@@ -158,7 +158,11 @@ export function ExpenseRing({
       if (Math.hypot(x, y) < RADIUS - BAND / 2) pick(null)
       return
     }
-    event.currentTarget.setPointerCapture(event.pointerId)
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId)
+    } catch {
+      // scripted pointers (the demo) have nothing to capture
+    }
     m.current.drag = { i, x, y, by: 0, moved: false }
     run()
   }
