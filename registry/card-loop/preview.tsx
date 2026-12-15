@@ -3,7 +3,7 @@ import { CardLoop, type LoopCard } from './CardLoop'
 import './CardLoop.css'
 
 const CARDS: readonly LoopCard[] = [
-  { title: 'Algas', src: '/img/image-accordion-1.jpg' },
+  { title: 'Hierba', src: '/img/image-accordion-1.jpg' },
   { title: 'Cumbre', src: '/img/image-accordion-4.jpg' },
   { title: 'Desierto', src: '/img/cursor-badge.jpg' },
   { title: 'Hojas', src: '/img/image-accordion-3.jpg' },

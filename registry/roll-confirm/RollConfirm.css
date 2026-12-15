@@ -1,0 +1,149 @@
+/* ══ Roll to confirm ═══════════════════════════════════════
+   RollConfirm.tsx rolls the wheel, squashes the letters and
+   sets --x (the middle of the wheel) and --flood (how far the
+   colour has run). Here: how it all looks. */
+.roll {
+  position: relative;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--cv-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--cv-edge, rgb(20 24 29 / 0.08)),
+    0 16px 30px -16px color-mix(in srgb, var(--cv-shade, #14181d) 34%, transparent);
+  font: 500 16px / 64px var(--cv-font, sans-serif);
+  letter-spacing: -0.01em;
+  color: var(--cv-soft, #4a525b);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* what it leaves behind */
+.roll-trail {
+  position: absolute;
+  inset: 6px auto 6px 6px;
+  width: calc(var(--x) + 20px);
+  border-radius: 99px;
+  background: var(--cv-well, #e3e6e9);
+}
+
+.roll-words {
+  position: absolute;
+  inset: 0 22px 0 auto;
+  white-space: pre;
+  pointer-events: none;
+}
+
+.roll-words span {
+  display: inline-block;
+  transform-origin: 50% 62%;
+  will-change: transform;
+}
+
+/* the colour comes out of the wheel and runs back to the start; it leaves with it */
+.roll-flood {
+  position: absolute;
+  inset: 0;
+  background: var(--cv-good, #14784a);
+  clip-path: circle(calc(var(--flood) * 300px) at var(--x) 50%);
+  color: var(--cv-page, #fff);
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
+
+.roll-flood span {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateX(46px) scaleX(0.8);
+  transition:
+    opacity 160ms,
+    filter 160ms,
+    transform 200ms;
+}
+
+.roll[data-done] .roll-flood span {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition:
+    opacity 260ms 160ms,
+    filter 320ms 160ms,
+    transform 620ms 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.roll button {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: var(--cv-text, #14181d);
+  color: var(--cv-page, #fff);
+  cursor: grab;
+  outline: none;
+  touch-action: pan-y;
+  transition:
+    background-color 260ms,
+    color 260ms;
+}
+
+.roll button:active {
+  cursor: grabbing;
+}
+
+.roll[data-done] button {
+  background: var(--cv-page, #fff);
+  color: var(--cv-good, #14784a);
+  cursor: default;
+}
+
+.roll button:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--cv-raised, #fff),
+    0 0 0 4px var(--cv-accent, #c8321a);
+}
+
+.roll svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3.4;
+}
+
+.roll-rim {
+  stroke-width: 3;
+  transition:
+    opacity 120ms,
+    scale 260ms;
+}
+
+.roll[data-done] .roll-rim {
+  opacity: 0;
+  scale: 1.7;
+}
+
+.roll-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roll-flood span,
+  .roll[data-done] .roll-flood span,
+  .roll-rim {
+    filter: none;
+    transform: none;
+    transition: none;
+  }
+}

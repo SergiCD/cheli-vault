@@ -1,0 +1,78 @@
+/* ══ Photo swap ════════════════════════════════════════════
+   PhotoSwap.tsx gives every photo its place and size on each
+   frame. Here: the photos, and the hollow each one leaves. */
+.swap {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.swap > i {
+  position: absolute;
+  border-radius: 17px;
+  background: var(--cv-well, #e3e6e9);
+  box-shadow: inset 0 1px 3px color-mix(in srgb, var(--cv-shade, #14181d) 14%, transparent);
+}
+
+.swap button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: var(--cv-well, #e3e6e9);
+  box-shadow: 0 2px 6px -1px color-mix(in srgb, var(--cv-shade, #14181d) 24%, transparent);
+  cursor: grab;
+  outline: none;
+  /* pulled up, not scrolled */
+  touch-action: pan-x;
+  transition: box-shadow 260ms;
+}
+
+.swap button:active {
+  cursor: grabbing;
+}
+
+.swap button[data-main] {
+  box-shadow: 0 24px 44px -20px color-mix(in srgb, var(--cv-shade, #14181d) 55%, transparent);
+  cursor: default;
+  touch-action: auto;
+}
+
+.swap button:focus-visible {
+  box-shadow:
+    0 0 0 3px var(--cv-tile, #eef0f2),
+    0 0 0 5px var(--cv-accent, #c8321a);
+}
+
+.swap img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  transition: scale 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (hover: hover) {
+  .swap button:not([data-main]):hover img {
+    scale: 1.14;
+  }
+}
+
+.swap-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swap img {
+    transition: none;
+  }
+}

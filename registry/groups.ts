@@ -2,7 +2,7 @@ import type { ComponentMeta } from './types'
 
 /**
  * The home page's sections, in order, and the order of the components inside
- * each: the visual pieces first, then pictures, text, interface pieces and inputs. A component
+ * each: the visual pieces first, then pictures, data, text, interface pieces and inputs. A component
  * that is not listed lands in a last "Otros" section, by name.
  */
 export const GROUPS = [
@@ -26,6 +26,7 @@ export const GROUPS = [
     slugs: [
       'card-loop',
       'genie',
+      'photo-swap',
       'cursor-badge',
       'image-accordion',
       'stories',
@@ -35,16 +36,23 @@ export const GROUPS = [
       'generate-reveal',
     ],
   },
+  { id: 'data', title: 'Datos', slugs: ['stock-chart'] },
   { id: 'text', title: 'Texto', slugs: ['scramble-text', 'drum-counter'] },
-  { id: 'interface', title: 'Interfaz', slugs: ['join-call', 'crumple-delete', 'pill-accordion', 'progress-tracker'] },
+  {
+    id: 'interface',
+    title: 'Interfaz',
+    slugs: ['song-player', 'join-call', 'crumple-delete', 'pill-accordion', 'progress-tracker'],
+  },
   {
     id: 'input',
     title: 'Inputs',
     slugs: [
+      'search-bar',
       'like-counter',
       'file-upload',
       'elastic-slider',
       'hold-button',
+      'roll-confirm',
       'wheel-picker',
       'one-time-code',
       'wave-slider',
