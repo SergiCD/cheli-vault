@@ -5,7 +5,7 @@ const files = import.meta.glob<string>(['./*/*.css', './*/*.tsx'], { query: '?ra
 
 /** Each colour as [light, dark]. */
 const colours = Object.fromEntries(
-  [...tokens.matchAll(/--cv-(\w+): light-dark\((#\w{6}), (#\w{6})\)/g)].map(([, name, ...pair]) => [name, pair]),
+  [...tokens.matchAll(/--cv-([\w-]+): light-dark\((#\w{6}), (#\w{6})\)/g)].map(([, name, ...pair]) => [name, pair]),
 )
 
 const light = (hex: string) =>
@@ -21,7 +21,7 @@ const contrast = (a: string, b: string) => {
 
 describe('colour tokens', () => {
   it('has every token the components ask for', () => {
-    const asked = new Set(Object.values(files).flatMap((code) => code.match(/--cv-\w+/g) ?? []))
+    const asked = new Set(Object.values(files).flatMap((code) => code.match(/--cv-\w+(?:-\w+)*/g) ?? []))
     expect([...asked].filter((name) => !tokens.includes(`${name}:`))).toEqual([])
   })
 
@@ -29,5 +29,12 @@ describe('colour tokens', () => {
     for (const ground of ['page', 'tile', 'well', 'raised'])
       for (const theme of [0, 1])
         expect(contrast(colours[name][theme], colours[ground][theme])).toBeGreaterThanOrEqual(4.5)
+  })
+
+  // the lime is the lead and very light by nature: it asks for a little less
+  it('keeps every chart colour visible on a card, light and dark', () => {
+    for (let n = 1; n <= 5; n++)
+      for (const theme of [0, 1])
+        expect(contrast(colours[`chart-${n}`][theme], colours.raised[theme])).toBeGreaterThanOrEqual(1.9)
   })
 })
