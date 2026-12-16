@@ -3,21 +3,13 @@
    direction and flies the chosen amount into the middle.
    The pieces are greys, darker the bigger; the chosen one is
    the only one in colour. */
-/* the five hues of the chart: vivid, unless it asks for pastel */
+/* the five hues of the chart, all of the same weight */
 .ring {
-  --c1: var(--cv-vivid-1, #2b5bff);
-  --c2: var(--cv-vivid-2, #00b86b);
-  --c3: var(--cv-vivid-3, #ff6a00);
-  --c4: var(--cv-vivid-4, #ff2e88);
-  --c5: var(--cv-vivid-5, #e5a800);
-}
-
-.ring[data-color='pastel'] {
-  --c1: var(--cv-pastel-1, #7f9cff);
-  --c2: var(--cv-pastel-2, #ff9568);
-  --c3: var(--cv-pastel-3, #4fcf9f);
-  --c4: var(--cv-pastel-4, #e8b64a);
-  --c5: var(--cv-pastel-5, #f283c9);
+  --c1: var(--cv-chart-1, #90ca00);
+  --c2: var(--cv-chart-2, #df4e92);
+  --c3: var(--cv-chart-3, #3e71e9);
+  --c4: var(--cv-chart-4, #e8721c);
+  --c5: var(--cv-chart-5, #a365d4);
 }
 
 .ring {

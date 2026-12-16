@@ -28,9 +28,9 @@ export const meta: ComponentMeta = {
     {
       name: 'color',
       type: 'select',
-      options: ['Grises', 'Vivos', 'Pastel'],
+      options: ['Grises', 'Color'],
       default: 'Grises',
-      description: 'Un color por gasto, vivo o pastel, en vez de grises.',
+      description: 'Un color por gasto en vez de grises.',
     },
   ],
 }
