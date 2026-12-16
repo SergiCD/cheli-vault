@@ -36,12 +36,12 @@ export const GROUPS = [
       'generate-reveal',
     ],
   },
-  { id: 'data', title: 'Datos', slugs: ['stock-chart', 'budget-split'] },
+  { id: 'data', title: 'Datos', slugs: ['stock-chart', 'forecast-bands', 'bar-chart', 'expense-ring', 'budget-split'] },
   { id: 'text', title: 'Texto', slugs: ['scramble-text', 'drum-counter'] },
   {
     id: 'interface',
     title: 'Interfaz',
-    slugs: ['song-player', 'join-call', 'crumple-delete', 'pill-accordion', 'progress-tracker'],
+    slugs: ['song-player', 'join-call', 'color-palette', 'crumple-delete', 'pill-accordion', 'progress-tracker'],
   },
   {
     id: 'input',

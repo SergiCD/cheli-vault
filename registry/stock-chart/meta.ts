@@ -25,5 +25,12 @@ export const meta: ComponentMeta = {
       max: 100,
       description: 'Cuánto tiembla la cuerda al cambiar de periodo.',
     },
+    {
+      name: 'color',
+      type: 'select',
+      options: ['Grises', 'Color'],
+      default: 'Color',
+      description: 'Lima si sube y rosa si baja. En grises, solo tinta.',
+    },
   ],
 }

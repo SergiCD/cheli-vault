@@ -29,12 +29,21 @@ interface StockChartProps {
   currency?: string
   /** How long it trembles, 0 to 100. */
   tremble?: number
+  /** Lime when it rises and pink when it falls; in greys, only ink. */
+  color?: 'Grises' | 'Color'
   onRange?: (index: number) => void
 }
 
 const yOf = (up: number) => H - AIR - up * (H - AIR * 2)
 
-export function StockChart({ name = 'Grafito', ranges, currency = 'EUR', tremble = 50, onRange }: StockChartProps) {
+export function StockChart({
+  name = 'Grafito',
+  ranges,
+  currency = 'EUR',
+  tremble = 50,
+  color = 'Color',
+  onRange,
+}: StockChartProps) {
   const [pick, setPick] = useState(0)
   const [rises, setRises] = useState(() => ranges[0].values[ranges[0].values.length - 1] >= ranges[0].values[0])
   const id = useId()
@@ -202,7 +211,7 @@ export function StockChart({ name = 'Grafito', ranges, currency = 'EUR', tremble
   }
 
   return (
-    <div ref={root} className="stock" data-down={!rises || undefined}>
+    <div ref={root} className="stock" data-down={!rises || undefined} data-color={color === 'Color' || undefined}>
       <div className="stock-head">
         <span>{name}</span>
         <strong ref={price} />
