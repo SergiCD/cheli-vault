@@ -67,8 +67,9 @@
   gap: 4px;
   padding: 3px 9px 3px 7px;
   border-radius: 99px;
-  background: color-mix(in srgb, var(--ink) 11%, transparent);
-  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  /* words in the chart's hue, deepened towards the ink so they stay readable */
+  color: color-mix(in srgb, var(--ink) 62%, var(--cv-text, #14181d));
   font-weight: 600;
   transition:
     color 260ms,
