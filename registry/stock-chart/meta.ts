@@ -25,5 +25,11 @@ export const meta: ComponentMeta = {
       max: 100,
       description: 'Cuánto tiembla la cuerda al cambiar de periodo.',
     },
+    {
+      name: 'color',
+      type: 'boolean',
+      default: true,
+      description: 'En color: verde si sube y bermellón si baja. Sin él, en blanco y negro.',
+    },
   ],
 }

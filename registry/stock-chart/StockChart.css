@@ -1,7 +1,7 @@
 /* ══ Stock chart ═══════════════════════════════════════════
    StockChart.tsx draws the cord and moves the reading point
    (--x, --y). The colour is the data: green when it rises,
-   vermilion when it falls. */
+   vermilion when it falls; in black and white, only ink. */
 .stock {
   --ink: var(--cv-good, #14784a);
   box-sizing: border-box;
@@ -21,6 +21,10 @@
 
 .stock[data-down] {
   --ink: var(--cv-accent, #c8321a);
+}
+
+.stock[data-mono] {
+  --ink: var(--cv-text, #14181d);
 }
 
 .stock-head > span {
