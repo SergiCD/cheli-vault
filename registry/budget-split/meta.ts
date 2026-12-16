@@ -34,6 +34,12 @@ export const meta: ComponentMeta = {
       max: 100,
       description: 'Cuánto rebotan las partes al seguir el borde.',
     },
-    { name: 'color', type: 'boolean', default: false, description: 'Un color por parte en vez de grises.' },
+    {
+      name: 'color',
+      type: 'select',
+      options: ['Grises', 'Vivos', 'Pastel'],
+      default: 'Grises',
+      description: 'Un color por parte, vivo o pastel, en vez de grises.',
+    },
   ],
 }

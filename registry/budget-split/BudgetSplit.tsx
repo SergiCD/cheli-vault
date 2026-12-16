@@ -31,7 +31,7 @@ interface BudgetSplitProps {
   /** How springy the parts are when they follow, 0 to 100. */
   bounce?: number
   /** One hue per part instead of greys. There are five hues: from the sixth on, they stay grey. */
-  color?: boolean
+  color?: 'Grises' | 'Vivos' | 'Pastel'
   onChange?: (shares: readonly number[]) => void
 }
 
@@ -50,7 +50,7 @@ export function BudgetSplit({
   currency = 'EUR',
   least = 5,
   bounce = 50,
-  color = false,
+  color = 'Grises',
   onChange,
 }: BudgetSplitProps) {
   const [shares, setShares] = useState(() => normal(parts))
@@ -241,7 +241,11 @@ export function BudgetSplit({
   const shown = percents(shares)
 
   return (
-    <div className="split" data-held={held !== null || undefined} data-color={color || undefined}>
+    <div
+      className="split"
+      data-held={held !== null || undefined}
+      data-color={{ Grises: undefined, Vivos: 'vivid', Pastel: 'pastel' }[color]}
+    >
       <div className="split-head">
         <span>{title}</span>
         <strong>{money(total)}</strong>

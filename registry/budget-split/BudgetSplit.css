@@ -3,6 +3,23 @@
    how tall it stands. The parts are greys, darkest first; the
    one you are resizing is the only one in colour, in the meter
    and in the list. */
+/* the five hues of the chart: vivid, unless it asks for pastel */
+.split {
+  --c1: var(--cv-vivid-1, #2b5bff);
+  --c2: var(--cv-vivid-2, #00b86b);
+  --c3: var(--cv-vivid-3, #ff6a00);
+  --c4: var(--cv-vivid-4, #ff2e88);
+  --c5: var(--cv-vivid-5, #e5a800);
+}
+
+.split[data-color='pastel'] {
+  --c1: var(--cv-pastel-1, #7f9cff);
+  --c2: var(--cv-pastel-2, #ff9568);
+  --c3: var(--cv-pastel-3, #4fcf9f);
+  --c4: var(--cv-pastel-4, #e8b64a);
+  --c5: var(--cv-pastel-5, #f283c9);
+}
+
 .split {
   box-sizing: border-box;
   width: 340px;
@@ -66,23 +83,23 @@
 /* in colour: one hue per part, by its place, never by its size. The part
    you resize keeps its hue and the rest step back. */
 .split[data-color] [data-series='0'] {
-  --tone: var(--cv-series-1, #2f6bd8);
+  --tone: var(--c1);
 }
 
 .split[data-color] [data-series='1'] {
-  --tone: var(--cv-series-2, #e5673a);
+  --tone: var(--c2);
 }
 
 .split[data-color] [data-series='2'] {
-  --tone: var(--cv-series-3, #12a08a);
+  --tone: var(--c3);
 }
 
 .split[data-color] [data-series='3'] {
-  --tone: var(--cv-series-4, #e3a11b);
+  --tone: var(--c4);
 }
 
 .split[data-color] [data-series='4'] {
-  --tone: var(--cv-series-5, #db5e8e);
+  --tone: var(--c5);
 }
 
 .split[data-color][data-held] .split-marks i:not([data-on]) {
