@@ -25,5 +25,6 @@ export const meta: ComponentMeta = {
       max: 100,
       description: 'Cuánto engorda la barra que tocas.',
     },
+    { name: 'color', type: 'boolean', default: false, description: 'Las barras en azul en vez de en grises.' },
   ],
 }

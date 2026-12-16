@@ -30,6 +30,8 @@ interface BarChartProps {
   currency?: string
   /** How much the touched bar swells, 0 to 100. */
   swell?: number
+  /** The bars in one hue instead of greys. */
+  color?: boolean
   onTouch?: (index: number | null) => void
 }
 
@@ -41,6 +43,7 @@ export function BarChart({
   bars,
   currency = 'EUR',
   swell = 60,
+  color = false,
   onTouch,
 }: BarChartProps) {
   const [touched, setTouched] = useState<number | null>(null)
@@ -198,7 +201,7 @@ export function BarChart({
   const gain = bar && before ? bar.value / before.value - 1 : null
 
   return (
-    <div className="bars" data-down={(gain !== null && gain < 0) || undefined}>
+    <div className="bars" data-down={(gain !== null && gain < 0) || undefined} data-color={color || undefined}>
       <div className="bars-head">
         <span>{bar ? `${title} de ${bar.name}` : title}</span>
         <strong>{money(bar ? bar.value : total)}</strong>

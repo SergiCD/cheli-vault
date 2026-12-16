@@ -4,6 +4,9 @@
    The touched bar is the only one in ink; the rest stay grey. */
 .bars {
   --ink: var(--cv-good, #14784a);
+  /* the bars at rest and the touched one: greys, or one hue in colour */
+  --bar: color-mix(in srgb, var(--cv-faint, #5a636d) 24%, transparent);
+  --bar-on: var(--cv-text, #14181d);
   box-sizing: border-box;
   width: 320px;
   padding: 22px 20px 18px;
@@ -17,6 +20,11 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+.bars[data-color] {
+  --bar: color-mix(in srgb, var(--cv-series-1, #2f6bd8) 42%, transparent);
+  --bar-on: var(--cv-series-1, #2f6bd8);
 }
 
 .bars[data-down] {
@@ -104,7 +112,7 @@
   left: 0;
   min-height: 0;
   border-radius: 99px;
-  background: color-mix(in srgb, var(--cv-faint, #5a636d) 24%, transparent);
+  background: var(--bar);
   transition: background-color 220ms;
 }
 
@@ -123,7 +131,7 @@
 }
 
 .bars-column[data-on] i {
-  background: var(--cv-text, #14181d);
+  background: var(--bar-on);
 }
 
 .bars-column[data-on] span {
