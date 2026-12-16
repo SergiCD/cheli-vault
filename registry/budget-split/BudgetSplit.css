@@ -1,7 +1,8 @@
 /* ══ Budget split ══════════════════════════════════════════
-   BudgetSplit.tsx places every part and every edge of the bar.
-   The parts are greys, darkest first; the one you are resizing
-   is the only one in colour, in the bar and in the list. */
+   BudgetSplit.tsx paints every mark of the meter: its part, and
+   how tall it stands. The parts are greys, darkest first; the
+   one you are resizing is the only one in colour, in the meter
+   and in the list. */
 .split {
   box-sizing: border-box;
   width: 340px;
@@ -35,7 +36,7 @@
 }
 
 /* the greys, darkest first; the part being resized turns to colour */
-.split-part,
+.split-marks i,
 .split-list li {
   --grey: 78%;
   --tone: color-mix(in srgb, var(--cv-text, #14181d) var(--grey), var(--cv-well, #e3e6e9));
@@ -56,52 +57,71 @@
   --on-tone: var(--cv-text, #14181d);
 }
 
-.split-part[data-on],
+.split-marks i[data-on],
 .split-list li[data-on] {
   --tone: var(--cv-accent, #c8321a);
   --on-tone: #fff;
 }
 
-.split-bar {
+.split-meter {
   position: relative;
-  height: 40px;
-  margin: 18px 0 16px;
+  margin: 20px 0 14px;
 }
 
-.split-part {
+/* the share of each part, over where it starts */
+.split-tags {
+  position: relative;
+  height: 16px;
+  margin-bottom: 10px;
+}
+
+.split-tag {
   position: absolute;
-  inset: 0 auto 0 0;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border-radius: 11px;
-  background: var(--tone);
-  color: var(--on-tone);
-  transition:
-    background-color 220ms,
-    color 220ms;
-}
-
-.split-part span {
-  font-size: 13px;
+  top: 0;
+  left: 1px;
+  color: var(--cv-faint, #5a636d);
+  font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  line-height: 16px;
   white-space: nowrap;
   transition:
-    opacity 160ms,
-    scale 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    color 220ms,
+    opacity 180ms,
+    filter 220ms;
 }
 
-.split-part[data-thin] span {
+.split-tag[data-on] {
+  color: var(--cv-accent, #c8321a);
+}
+
+.split-tag[data-thin] {
   opacity: 0;
-  scale: 0.6;
+  filter: blur(3px);
 }
 
-/* the edge between two parts: a knob you can grab */
+.split-marks {
+  position: relative;
+  height: 36px;
+}
+
+/* a mark: thin, round-ended, standing from its middle */
+.split-marks i {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--tone);
+  transition: background-color 200ms;
+  will-change: transform;
+}
+
+/* the edge between two parts: the valley in the marks is the place to grab */
 .split-edge {
   position: absolute;
-  top: -10px;
-  bottom: -10px;
+  top: 14px;
+  bottom: -12px;
   left: -14px;
   display: grid;
   place-items: center;
@@ -112,30 +132,31 @@
 }
 
 .split-edge i {
-  width: 4px;
-  height: 22px;
+  width: 2px;
+  height: 52px;
   border-radius: 99px;
-  background: var(--cv-raised, #fff);
-  box-shadow:
-    0 0 0 1.5px color-mix(in srgb, var(--cv-text, #14181d) 18%, transparent),
-    0 1px 5px color-mix(in srgb, var(--cv-shade, #14181d) 30%, transparent);
+  background: var(--cv-text, #14181d);
+  opacity: 0;
+  scale: 1 0.4;
   transition:
-    height 380ms cubic-bezier(0.34, 1.7, 0.64, 1),
-    width 380ms cubic-bezier(0.34, 1.7, 0.64, 1);
+    opacity 200ms,
+    scale 420ms cubic-bezier(0.34, 1.6, 0.64, 1);
 }
 
-.split-edge:hover i,
-.split-edge:focus-visible i {
-  height: 30px;
+.split-meter:hover .split-edge i {
+  opacity: 0.22;
+  scale: 1 0.6;
 }
 
+.split-meter .split-edge:hover i,
+.split-edge:focus-visible i,
 .split-edge[data-held] i {
-  width: 5px;
-  height: 54px;
+  opacity: 1;
+  scale: 1;
 }
 
 .split-edge:focus-visible i {
-  box-shadow: 0 0 0 2px var(--cv-accent, #c8321a);
+  background: var(--cv-accent, #c8321a);
 }
 
 .split-list {
@@ -191,8 +212,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .split-part,
-  .split-part span,
+  .split-tag,
+  .split-marks i,
   .split-edge i,
   .split-list li,
   .split-list i {

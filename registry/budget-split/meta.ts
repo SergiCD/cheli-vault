@@ -4,7 +4,7 @@ export const meta: ComponentMeta = {
   slug: 'budget-split',
   name: 'Budget split',
   description:
-    'Un presupuesto en una sola barra. Arrastra el borde de una parte y las que vienen detrás se reparten lo que queda, cada una un poco más tarde, como eslabones.',
+    'Un presupuesto en un medidor de marcas finas. Arrastra el borde de una parte: las marcas se levantan bajo tu mano y las partes de detrás se reparten lo que queda, cada una un poco más tarde, como eslabones.',
   tags: ['presupuesto', 'reparto', 'porcentaje', 'finanzas', 'barra', 'slider', 'datos'],
   license: 'own',
   author: { name: 'SergiCD', url: 'https://github.com/SergiCD' },

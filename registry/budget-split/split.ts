@@ -67,3 +67,21 @@ export function rubber(to: number, low: number, high: number) {
   if (to > high) return high + (to - high) * 0.22
   return to
 }
+
+/** Which part a point of the bar belongs to, from where each part ends (0 to 1). */
+export function partAt(at: number, ends: readonly number[]) {
+  const i = ends.findIndex((end) => at < end)
+  return i < 0 ? ends.length - 1 : i
+}
+
+/**
+ * How tall a mark stands, `far` pixels from the nearest edge: the ones right
+ * at an edge sink almost to a dot, so the edge reads as a soft valley.
+ */
+export function valley(far: number) {
+  const t = Math.max(0, Math.min(1, (far - 1.5) / 7.5))
+  return 0.14 + 0.86 * t * t * (3 - 2 * t)
+}
+
+/** How much a mark rises, `off` pixels from the hand: most under it, fading to the sides. */
+export const bump = (off: number, height: number, reach = 16) => height * Math.exp(-(off * off) / (2 * reach * reach))

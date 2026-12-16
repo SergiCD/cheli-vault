@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { edges, limits, percents, pull, resize, rubber } from './split'
+import { bump, edges, limits, partAt, percents, pull, resize, rubber, valley } from './split'
 
 const sum = (list: readonly number[]) => list.reduce((a, b) => a + b, 0)
 
@@ -46,5 +46,22 @@ describe('budget split', () => {
     let steps = 0
     while (pull(spring, 1, 1 / 240, 520, 23) && steps++ < 2400);
     expect(spring.at).toBe(1)
+  })
+
+  it('tells which part a point belongs to', () => {
+    const ends = [0.4, 0.62, 0.75, 1]
+    expect([0, 0.39, 0.41, 0.7, 0.99, 1].map((at) => partAt(at, ends))).toEqual([0, 0, 1, 2, 3, 3])
+  })
+
+  it('sinks the marks at an edge and leaves the rest standing', () => {
+    expect(valley(0)).toBeCloseTo(0.14)
+    expect(valley(4)).toBeGreaterThan(valley(2))
+    expect(valley(20)).toBe(1)
+  })
+
+  it('lifts the marks under the hand the most', () => {
+    expect(bump(0, 0.5)).toBe(0.5)
+    expect(bump(16, 0.5)).toBeLessThan(0.5)
+    expect(bump(80, 0.5)).toBeLessThan(0.01)
   })
 })

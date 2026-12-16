@@ -1,15 +1,18 @@
 import { type KeyboardEvent, type PointerEvent, useLayoutEffect, useRef, useState } from 'react'
-import { edges, limits, percents, pull, resize, rubber, type Spring } from './split'
+import { bump, edges, limits, partAt, percents, pull, resize, rubber, type Spring, valley } from './split'
 
 /*
- * Budget split: one bar shared by every part of a budget. Drag the edge
- * after a part and the parts after it share what is left, each following a
- * little later than the one before, like links of a chain.
+ * Budget split: one meter of fine marks shared by every part of a budget.
+ * Where two parts meet, the marks sink into a soft valley. Drag that edge and
+ * the marks under your hand rise to meet it, the part you hold turns to
+ * colour, and the parts after it share what is left, each following a little
+ * later than the one before, like links of a chain.
  */
 
 const W = 300
-/** The space between two parts. */
-const GAP = 6
+/** From one mark to the next, and how many there are. */
+const PITCH = 4
+const MARKS = W / PITCH
 
 export interface BudgetPart {
   name: string
@@ -35,6 +38,9 @@ const normal = (parts: readonly BudgetPart[]) => {
   return parts.map((part) => part.share / sum)
 }
 
+/** The middle of each mark, in pixels from the left. */
+const middle = (k: number) => k * PITCH + PITCH / 2
+
 export function BudgetSplit({
   title = 'Presupuesto',
   total = 2400,
@@ -55,7 +61,14 @@ export function BudgetSplit({
     held: null as number | null,
     /** Where the held edge is drawn: past its limit it stretches. */
     raw: 0,
+    /** Where the pointer hovers over the meter, in pixels, while nothing is held. */
+    near: null as number | null,
+    still: false,
     shown: edges(shares).map((at): Spring => ({ at, speed: 0 })),
+    /** How much each mark is lifted towards the hand. */
+    lift: Array.from({ length: MARKS }, (): Spring => ({ at: 0, speed: 0 })),
+    /** What each mark was painted as last time, so its colour is only touched when it changes. */
+    was: [] as string[],
   })
   const money = (value: number) =>
     value.toLocaleString('es-ES', {
@@ -69,17 +82,27 @@ export function BudgetSplit({
     const s = m.current
     if (!bar.current) return
     const ends = s.shown.map((spring) => spring.at)
-    const pieces = bar.current.querySelectorAll<HTMLElement>('.split-part')
-    const handles = bar.current.querySelectorAll<HTMLElement>('.split-edge')
-    pieces.forEach((piece, i) => {
-      const from = i ? ends[i - 1] * W + GAP / 2 : 0
-      const to = i < ends.length - 1 ? ends[i] * W - GAP / 2 : W
-      piece.style.transform = `translateX(${from.toFixed(2)}px)`
-      piece.style.width = `${Math.max(0, to - from).toFixed(2)}px`
-      piece.toggleAttribute('data-thin', to - from < 36)
+    const inner = ends.slice(0, -1).map((end) => end * W)
+    const marks = bar.current.querySelectorAll<HTMLElement>('.split-marks i')
+    marks.forEach((mark, k) => {
+      const x = middle(k)
+      const part = partAt(x / W, ends)
+      const far = Math.min(...inner.map((edge) => Math.abs(x - edge)), 99)
+      mark.style.transform = `scaleY(${(valley(far) * (1 + s.lift[k].at)).toFixed(4)})`
+      const now = `${part}${part === s.held ? '*' : ''}`
+      if (s.was[k] === now) return
+      s.was[k] = now
+      mark.dataset.tone = String(part % 4)
+      mark.toggleAttribute('data-on', part === s.held)
     })
-    handles.forEach((handle, i) => {
-      handle.style.transform = `translateX(${(ends[i] * W).toFixed(2)}px)`
+    bar.current.querySelectorAll<HTMLElement>('.split-tag').forEach((tag, i) => {
+      const from = i ? ends[i - 1] * W : 0
+      const to = ends[i] * W
+      tag.style.transform = `translateX(${from.toFixed(2)}px)`
+      tag.toggleAttribute('data-thin', to - from < 34)
+    })
+    bar.current.querySelectorAll<HTMLElement>('.split-edge').forEach((handle, i) => {
+      handle.style.transform = `translateX(${inner[i].toFixed(2)}px)`
     })
   }
 
@@ -98,12 +121,19 @@ export function BudgetSplit({
       const far = s.held === null ? 0 : Math.max(0, i - s.held)
       if (pull(spring, goal[i], dt, 520 / (1 + far * 0.9), 34 - springy * 22)) moving = true
     })
+    // the marks rise towards the hand: a lot under a held edge, a little under a passing pointer
+    const hand = s.held !== null ? s.shown[s.held].at * W : s.near
+    const height = s.held !== null ? 0.45 : 0.2
+    s.lift.forEach((spring, k) => {
+      const to = hand === null ? 0 : bump(middle(k) - hand, height)
+      if (pull(spring, to, dt, 420, 20 - springy * 8)) moving = true
+    })
     return moving
   }
 
   function run() {
     const s = m.current
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (s.still) {
       const goal = edges(s.shares)
       s.shown.forEach((spring, i) => {
         spring.at = i === s.held ? s.raw : goal[i]
@@ -150,6 +180,7 @@ export function BudgetSplit({
 
   useLayoutEffect(() => {
     const s = m.current
+    s.still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     paint()
     return () => {
       cancelAnimationFrame(s.raf)
@@ -175,6 +206,13 @@ export function BudgetSplit({
 
   const drag = (i: number) => (event: PointerEvent<HTMLDivElement>) => {
     if (m.current.held === i) move(i, along(event))
+  }
+
+  const hover = (event: PointerEvent) => {
+    const s = m.current
+    if (event.pointerType !== 'mouse') return
+    s.near = event.type === 'pointerleave' ? null : along(event) * W
+    run()
   }
 
   const onKeyDown = (i: number) => (event: KeyboardEvent) => {
@@ -203,16 +241,24 @@ export function BudgetSplit({
         <span>{title}</span>
         <strong>{money(total)}</strong>
       </div>
-      <div ref={bar} className="split-bar" style={{ width: W }}>
-        {parts.map((part, i) => (
-          <div key={part.name} className="split-part" data-tone={i % 4} data-on={i === held || undefined}>
-            <span>{shown[i]} %</span>
-          </div>
-        ))}
+      <div ref={bar} className="split-meter" style={{ width: W }} onPointerMove={hover} onPointerLeave={hover}>
+        <div className="split-tags" aria-hidden="true">
+          {parts.map((part, i) => (
+            <span key={part.name} className="split-tag" data-on={i === held || undefined}>
+              {shown[i]} %
+            </span>
+          ))}
+        </div>
+        <div className="split-marks" aria-hidden="true">
+          {Array.from({ length: MARKS }, (_, k) => (
+            <i key={k} style={{ left: k * PITCH + 1 }} />
+          ))}
+        </div>
         {parts.slice(0, -1).map((part, i) => (
           <div
             key={part.name}
             className="split-edge"
+            data-edge={i}
             role="slider"
             tabIndex={0}
             aria-label={`Borde entre ${part.name} y ${parts[i + 1].name}`}
