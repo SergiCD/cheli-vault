@@ -33,6 +33,12 @@ export const meta: ComponentMeta = {
       max: 100,
       description: 'Cuánto aletean las bandas al abrirse.',
     },
-    { name: 'color', type: 'boolean', default: true, description: 'La previsión en color. Sin él, en blanco y negro.' },
+    {
+      name: 'color',
+      type: 'select',
+      options: ['Grises', 'Vivos', 'Pastel'],
+      default: 'Vivos',
+      description: 'La previsión en tonos vivos o pastel. En grises, en tinta como el resto.',
+    },
   ],
 }

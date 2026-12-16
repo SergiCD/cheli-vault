@@ -1,10 +1,27 @@
 /* ══ Forecast bands ════════════════════════════════════════
    ForecastBands.tsx opens the bands point by point behind the
    finger. What is known is in ink; the guess is the only part
-   in colour, and it fades as it goes further. In black and
-   white, the guess is in ink too. */
+   in colour, vivid or pastel, and it fades as it goes further.
+   In greys, the guess is in ink too. */
+/* the five hues of the chart: vivid, unless it asks for pastel */
 .fan {
-  --guess: var(--cv-accent, #c8321a);
+  --c1: var(--cv-vivid-1, #2b5bff);
+  --c2: var(--cv-vivid-2, #00b86b);
+  --c3: var(--cv-vivid-3, #ff6a00);
+  --c4: var(--cv-vivid-4, #ff2e88);
+  --c5: var(--cv-vivid-5, #e5a800);
+}
+
+.fan[data-color='pastel'] {
+  --c1: var(--cv-pastel-1, #7f9cff);
+  --c2: var(--cv-pastel-2, #ff9568);
+  --c3: var(--cv-pastel-3, #4fcf9f);
+  --c4: var(--cv-pastel-4, #e8b64a);
+  --c5: var(--cv-pastel-5, #f283c9);
+}
+
+.fan {
+  --guess: var(--c1);
   box-sizing: border-box;
   width: 320px;
   padding: 22px 20px 16px;
