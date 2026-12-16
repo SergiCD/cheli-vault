@@ -26,6 +26,17 @@
   --cv-accent: light-dark(#c8321a, #ff7a5c);
   --cv-good: light-dark(#14784a, #43c98a);
 
+  /*
+   * The charts in colour: one hue per series, always in this order (the order
+   * keeps neighbours apart for colour-blind eyes, checked in both modes).
+   * Blue, orange, teal, amber and rose; never violet.
+   */
+  --cv-series-1: light-dark(#2f6bd8, #5a8ef0);
+  --cv-series-2: light-dark(#e5673a, #e8703f);
+  --cv-series-3: light-dark(#12a08a, #22a88f);
+  --cv-series-4: light-dark(#e3a11b, #c98d24);
+  --cv-series-5: light-dark(#db5e8e, #de6c97);
+
   color-scheme: light;
 }
 
