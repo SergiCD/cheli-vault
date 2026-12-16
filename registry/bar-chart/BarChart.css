@@ -1,0 +1,193 @@
+/* ══ Bar chart ═════════════════════════════════════════════
+   BarChart.tsx places every column and sets the height of its
+   bar, and puts the value above the touched one (--x, --y).
+   The touched bar is the only one in ink; the rest stay grey. */
+/* the five hues of the chart, all of the same weight */
+.bars {
+  --c1: var(--cv-chart-1, #90ca00);
+  --c2: var(--cv-chart-2, #df4e92);
+  --c3: var(--cv-chart-3, #3e71e9);
+  --c4: var(--cv-chart-4, #e8721c);
+  --c5: var(--cv-chart-5, #a365d4);
+}
+
+.bars {
+  --ink: var(--cv-good, #14784a);
+  /* the bars at rest and the touched one: greys, or one hue in colour */
+  --bar: color-mix(in srgb, var(--cv-faint, #5a636d) 24%, transparent);
+  --bar-on: var(--cv-text, #14181d);
+  box-sizing: border-box;
+  width: 320px;
+  padding: 22px 20px 18px;
+  border-radius: 32px;
+  background: var(--cv-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--cv-edge, rgb(20 24 29 / 0.08)),
+    0 22px 44px -22px color-mix(in srgb, var(--cv-shade, #14181d) 36%, transparent);
+  font-family: var(--cv-font, sans-serif);
+  color: var(--cv-text, #14181d);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bars[data-color] {
+  --bar: color-mix(in srgb, var(--c1) 42%, transparent);
+  --bar-on: var(--c1);
+}
+
+.bars[data-down] {
+  --ink: var(--cv-accent, #c8321a);
+}
+
+.bars-head > span {
+  color: var(--cv-faint, #5a636d);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.bars-head strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 38px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+
+.bars-head p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 22px;
+  margin: 7px 0 0;
+  color: var(--cv-faint, #5a636d);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bars-change {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px 3px 7px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--ink) 11%, transparent);
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+  animation: bars-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bars-change svg {
+  transition: transform 460ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bars[data-down] .bars-change svg {
+  transform: scaleY(-1);
+}
+
+@keyframes bars-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+    filter: blur(3px);
+  }
+}
+
+.bars-chart {
+  position: relative;
+  margin: 12px 0 0;
+  border-radius: 12px;
+  cursor: pointer;
+  outline: none;
+  touch-action: pan-y;
+}
+
+.bars-chart:focus-visible {
+  box-shadow: 0 0 0 2px var(--cv-accent, #c8321a);
+}
+
+.bars-column {
+  position: absolute;
+  inset: 0 auto 0 0;
+}
+
+.bars-column i {
+  position: absolute;
+  right: 0;
+  bottom: 22px;
+  left: 0;
+  min-height: 0;
+  border-radius: 99px;
+  background: var(--bar);
+  transition: background-color 220ms;
+}
+
+.bars-column span {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  color: var(--cv-faint, #5a636d);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 14px;
+  transition:
+    color 220ms,
+    scale 360ms cubic-bezier(0.34, 1.7, 0.64, 1);
+}
+
+.bars-column[data-on] i {
+  background: var(--bar-on);
+}
+
+.bars-column[data-on] span {
+  color: var(--cv-text, #14181d);
+  font-weight: 700;
+  scale: 1.15;
+}
+
+/* the value, floating above the touched bar */
+.bars-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: var(--cv-text, #14181d);
+  color: var(--cv-page, #fff);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  translate: calc(var(--x, 0px) - 50%) calc(var(--y, 0px) - 100% - 8px);
+  opacity: 0;
+  scale: 0.5;
+  transform-origin: 50% 100%;
+  transition:
+    opacity 160ms,
+    scale 160ms;
+}
+
+.bars-chart[data-touched] .bars-tag {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 200ms,
+    scale 420ms cubic-bezier(0.34, 1.7, 0.64, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bars-change,
+  .bars-change svg,
+  .bars-column span,
+  .bars-tag,
+  .bars-chart[data-touched] .bars-tag {
+    animation: none;
+    transition: none;
+  }
+}
