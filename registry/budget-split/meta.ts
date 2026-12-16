@@ -34,5 +34,6 @@ export const meta: ComponentMeta = {
       max: 100,
       description: 'Cuánto rebotan las partes al seguir el borde.',
     },
+    { name: 'color', type: 'boolean', default: false, description: 'Un color por parte en vez de grises.' },
   ],
 }

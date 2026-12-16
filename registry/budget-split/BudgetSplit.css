@@ -63,6 +63,40 @@
   --on-tone: #fff;
 }
 
+/* in colour: one hue per part, by its place, never by its size. The part
+   you resize keeps its hue and the rest step back. */
+.split[data-color] [data-series='0'] {
+  --tone: var(--cv-series-1, #2f6bd8);
+}
+
+.split[data-color] [data-series='1'] {
+  --tone: var(--cv-series-2, #e5673a);
+}
+
+.split[data-color] [data-series='2'] {
+  --tone: var(--cv-series-3, #12a08a);
+}
+
+.split[data-color] [data-series='3'] {
+  --tone: var(--cv-series-4, #e3a11b);
+}
+
+.split[data-color] [data-series='4'] {
+  --tone: var(--cv-series-5, #db5e8e);
+}
+
+.split[data-color][data-held] .split-marks i:not([data-on]) {
+  opacity: 0.35;
+}
+
+.split[data-color] .split-tag[data-on] {
+  color: var(--cv-text, #14181d);
+}
+
+.split[data-color] .split-list li[data-on] {
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+}
+
 .split-meter {
   position: relative;
   margin: 20px 0 14px;
@@ -113,7 +147,9 @@
   height: 100%;
   border-radius: 99px;
   background: var(--tone);
-  transition: background-color 200ms;
+  transition:
+    background-color 200ms,
+    opacity 200ms;
   will-change: transform;
 }
 

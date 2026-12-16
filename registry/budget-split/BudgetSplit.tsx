@@ -30,6 +30,8 @@ interface BudgetSplitProps {
   least?: number
   /** How springy the parts are when they follow, 0 to 100. */
   bounce?: number
+  /** One hue per part instead of greys. There are five hues: from the sixth on, they stay grey. */
+  color?: boolean
   onChange?: (shares: readonly number[]) => void
 }
 
@@ -48,6 +50,7 @@ export function BudgetSplit({
   currency = 'EUR',
   least = 5,
   bounce = 50,
+  color = false,
   onChange,
 }: BudgetSplitProps) {
   const [shares, setShares] = useState(() => normal(parts))
@@ -93,6 +96,8 @@ export function BudgetSplit({
       if (s.was[k] === now) return
       s.was[k] = now
       mark.dataset.tone = String(part % 4)
+      if (part < 5) mark.dataset.series = String(part)
+      else delete mark.dataset.series
       mark.toggleAttribute('data-on', part === s.held)
     })
     bar.current.querySelectorAll<HTMLElement>('.split-tag').forEach((tag, i) => {
@@ -236,7 +241,7 @@ export function BudgetSplit({
   const shown = percents(shares)
 
   return (
-    <div className="split" data-held={held !== null || undefined}>
+    <div className="split" data-held={held !== null || undefined} data-color={color || undefined}>
       <div className="split-head">
         <span>{title}</span>
         <strong>{money(total)}</strong>
@@ -279,7 +284,7 @@ export function BudgetSplit({
       </div>
       <ul className="split-list">
         {parts.map((part, i) => (
-          <li key={part.name} data-tone={i % 4} data-on={i === held || undefined}>
+          <li key={part.name} data-tone={i % 4} data-series={i < 5 ? i : undefined} data-on={i === held || undefined}>
             <i aria-hidden="true" />
             <span>{part.name}</span>
             <b>{shown[i]} %</b>
