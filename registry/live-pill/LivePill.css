@@ -1,0 +1,261 @@
+/* ══ Live pill ═════════════════════════════════════════════
+   LivePill.tsx sizes the pill (width, height, corners) and
+   presses it (transform). Each face is laid out at its own
+   final size and only fades in, through a blur, once shown. */
+.live {
+  position: relative;
+  width: 320px;
+  height: 190px;
+  font-family: var(--cv-font, sans-serif);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* the pill is always night black, like the screen around it */
+.live-pill {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  overflow: hidden;
+  width: 96px;
+  height: 32px;
+  border-radius: 16px;
+  background: #0b0c0e;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.06),
+    0 14px 30px -14px rgb(0 0 0 / 0.55);
+  color: #f2f4f6;
+  transform: translateX(-50%);
+  transform-origin: 50% 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.live-pill[data-open] {
+  cursor: default;
+}
+
+.live-face {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  opacity: 0;
+  filter: blur(6px);
+  translate: -50% 0;
+  scale: 0.92;
+  pointer-events: none;
+  transition:
+    opacity 120ms,
+    filter 120ms,
+    scale 120ms;
+}
+
+.live-face[data-on] {
+  opacity: 1;
+  filter: none;
+  scale: 1;
+  pointer-events: auto;
+  transition:
+    opacity 240ms 110ms,
+    filter 240ms 110ms,
+    scale 460ms 80ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.live-small {
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 14px 0 13px;
+  cursor: pointer;
+  outline: none;
+}
+
+.live-small span {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.live-small span[data-kind='record'] {
+  color: #ff7a6e;
+}
+
+.live-small:focus-visible {
+  box-shadow: inset 0 0 0 2px #ff7a5c;
+  border-radius: 18px;
+}
+
+.live-done {
+  justify-content: center;
+  gap: 7px;
+  cursor: default;
+}
+
+.live-done span {
+  font-size: 13.5px;
+}
+
+.live-big {
+  gap: 10px;
+  height: 88px;
+  padding: 0 14px 0 18px;
+}
+
+.live-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.live-words span {
+  overflow: hidden;
+  color: #929aa2;
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-words strong {
+  font-size: 30px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.live-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #3a4048, #24282d);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.live-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #24282d;
+  color: #f2f4f6;
+  cursor: pointer;
+  transition: scale 280ms cubic-bezier(0.34, 1.7, 0.64, 1);
+}
+
+.live-button:active {
+  scale: 0.9;
+}
+
+.live-button[aria-pressed='true'] {
+  background: #f2f4f6;
+  color: #0b0c0e;
+}
+
+.live-button[data-tone='orange'] {
+  background: rgb(249 137 66 / 0.22);
+  color: #f98942;
+}
+
+.live-button[data-tone='red'] {
+  background: #ff5a4f;
+  color: #fff;
+}
+
+.live-button:focus-visible {
+  outline: 2px solid #f2f4f6;
+  outline-offset: 2px;
+}
+
+.live-orange {
+  color: #f98942;
+}
+
+.live-green {
+  color: #43c98a;
+}
+
+.live-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff5a4f;
+  box-shadow: 0 0 0 4px rgb(255 90 79 / 0.18);
+}
+
+.live-big .live-dot {
+  width: 12px;
+  height: 12px;
+  margin-right: 4px;
+}
+
+/* the buttons that start something */
+.live-start {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  display: flex;
+  gap: 6px;
+  translate: -50% 0;
+}
+
+.live-start button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px 8px 11px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--cv-raised, #fff);
+  box-shadow: 0 0 0 1px var(--cv-edge, rgb(20 24 29 / 0.08));
+  color: var(--cv-text, #14181d);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 200ms,
+    color 200ms,
+    scale 300ms cubic-bezier(0.34, 1.7, 0.64, 1);
+}
+
+.live-start button:active {
+  scale: 0.94;
+}
+
+.live-start button[data-on] {
+  background: var(--cv-text, #14181d);
+  color: var(--cv-page, #fff);
+}
+
+.live-start button:focus-visible {
+  outline: 2px solid var(--cv-accent, #c8321a);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-face,
+  .live-face[data-on],
+  .live-button,
+  .live-start button {
+    transition: none;
+  }
+}
