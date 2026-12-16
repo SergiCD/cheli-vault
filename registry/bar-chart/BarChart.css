@@ -2,6 +2,23 @@
    BarChart.tsx places every column and sets the height of its
    bar, and puts the value above the touched one (--x, --y).
    The touched bar is the only one in ink; the rest stay grey. */
+/* the five hues of the chart: vivid, unless it asks for pastel */
+.bars {
+  --c1: var(--cv-vivid-1, #2b5bff);
+  --c2: var(--cv-vivid-2, #00b86b);
+  --c3: var(--cv-vivid-3, #ff6a00);
+  --c4: var(--cv-vivid-4, #ff2e88);
+  --c5: var(--cv-vivid-5, #e5a800);
+}
+
+.bars[data-color='pastel'] {
+  --c1: var(--cv-pastel-1, #7f9cff);
+  --c2: var(--cv-pastel-2, #ff9568);
+  --c3: var(--cv-pastel-3, #4fcf9f);
+  --c4: var(--cv-pastel-4, #e8b64a);
+  --c5: var(--cv-pastel-5, #f283c9);
+}
+
 .bars {
   --ink: var(--cv-good, #14784a);
   /* the bars at rest and the touched one: greys, or one hue in colour */
@@ -23,8 +40,8 @@
 }
 
 .bars[data-color] {
-  --bar: color-mix(in srgb, var(--cv-series-1, #2f6bd8) 42%, transparent);
-  --bar-on: var(--cv-series-1, #2f6bd8);
+  --bar: color-mix(in srgb, var(--c1) 42%, transparent);
+  --bar-on: var(--c1);
 }
 
 .bars[data-down] {

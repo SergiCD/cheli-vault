@@ -25,6 +25,12 @@ export const meta: ComponentMeta = {
       max: 100,
       description: 'Cuánto engorda la barra que tocas.',
     },
-    { name: 'color', type: 'boolean', default: false, description: 'Las barras en azul en vez de en grises.' },
+    {
+      name: 'color',
+      type: 'select',
+      options: ['Grises', 'Vivos', 'Pastel'],
+      default: 'Grises',
+      description: 'Las barras en grises, o en tonos vivos o pastel.',
+    },
   ],
 }
