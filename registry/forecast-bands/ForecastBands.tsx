@@ -32,8 +32,8 @@ interface ForecastBandsProps {
   doubt?: number
   /** How much the bands flutter as they open, 0 to 100. */
   bounce?: number
-  /** The guess in vivid or pastel colour; in greys, in ink like the rest. */
-  color?: 'Grises' | 'Vivos' | 'Pastel'
+  /** The guess; in greys, in ink like the rest. */
+  color?: 'Grises' | 'Color'
 }
 
 export function ForecastBands({
@@ -43,7 +43,7 @@ export function ForecastBands({
   currency = 'EUR',
   doubt = 5,
   bounce = 50,
-  color = 'Vivos',
+  color = 'Color',
 }: ForecastBandsProps) {
   const [month, setMonth] = useState<number | null>(null)
   const id = useId()
@@ -191,12 +191,7 @@ export function ForecastBands({
   const bead = month === null ? null : { x: xOf(month), y: yOf(value) }
 
   return (
-    <div
-      className="fan"
-      data-ahead={ahead1 > 0 || undefined}
-      data-mono={color === 'Grises' || undefined}
-      data-color={color === 'Pastel' ? 'pastel' : undefined}
-    >
+    <div className="fan" data-ahead={ahead1 > 0 || undefined} data-mono={color === 'Grises' || undefined}>
       <div className="fan-head">
         <span>{month === null ? title : `${title} · ${shown.name}`}</span>
         <strong>{money(value)}</strong>

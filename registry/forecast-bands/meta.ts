@@ -36,9 +36,9 @@ export const meta: ComponentMeta = {
     {
       name: 'color',
       type: 'select',
-      options: ['Grises', 'Vivos', 'Pastel'],
-      default: 'Vivos',
-      description: 'La previsión en tonos vivos o pastel. En grises, en tinta como el resto.',
+      options: ['Grises', 'Color'],
+      default: 'Color',
+      description: 'La previsión en lima. En grises, en tinta como el resto.',
     },
   ],
 }
