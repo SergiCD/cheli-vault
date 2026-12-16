@@ -31,7 +31,7 @@ interface BarChartProps {
   /** How much the touched bar swells, 0 to 100. */
   swell?: number
   /** The bars in one hue instead of greys. */
-  color?: 'Grises' | 'Vivos' | 'Pastel'
+  color?: 'Grises' | 'Color'
   onTouch?: (index: number | null) => void
 }
 
@@ -204,7 +204,7 @@ export function BarChart({
     <div
       className="bars"
       data-down={(gain !== null && gain < 0) || undefined}
-      data-color={{ Grises: undefined, Vivos: 'vivid', Pastel: 'pastel' }[color]}
+      data-color={color === 'Color' || undefined}
     >
       <div className="bars-head">
         <span>{bar ? `${title} de ${bar.name}` : title}</span>

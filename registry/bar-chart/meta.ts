@@ -28,9 +28,9 @@ export const meta: ComponentMeta = {
     {
       name: 'color',
       type: 'select',
-      options: ['Grises', 'Vivos', 'Pastel'],
+      options: ['Grises', 'Color'],
       default: 'Grises',
-      description: 'Las barras en grises, o en tonos vivos o pastel.',
+      description: 'Las barras en grises o en lima.',
     },
   ],
 }
