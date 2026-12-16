@@ -1,0 +1,204 @@
+/* ══ Expense ring ══════════════════════════════════════════
+   ExpenseRing.tsx moves every piece out along its own
+   direction and flies the chosen amount into the middle.
+   The pieces are greys, darker the bigger; the chosen one is
+   the only one in colour. */
+/* the five hues of the chart, all of the same weight */
+.ring {
+  --c1: var(--cv-chart-1, #90ca00);
+  --c2: var(--cv-chart-2, #df4e92);
+  --c3: var(--cv-chart-3, #3e71e9);
+  --c4: var(--cv-chart-4, #e8721c);
+  --c5: var(--cv-chart-5, #a365d4);
+}
+
+.ring {
+  box-sizing: border-box;
+  padding: 22px;
+  border-radius: 36px;
+  background: var(--cv-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--cv-edge, rgb(20 24 29 / 0.08)),
+    0 22px 44px -22px color-mix(in srgb, var(--cv-shade, #14181d) 36%, transparent);
+  font-family: var(--cv-font, sans-serif);
+  color: var(--cv-text, #14181d);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ring-stage {
+  position: relative;
+  border-radius: 999px;
+  cursor: grab;
+  outline: none;
+  touch-action: none;
+}
+
+.ring-stage:active {
+  cursor: grabbing;
+}
+
+.ring-stage:focus-visible {
+  box-shadow: 0 0 0 2px var(--cv-accent, #c8321a);
+}
+
+.ring-stage svg {
+  display: block;
+  overflow: visible;
+}
+
+.ring-piece {
+  --grey: 72%;
+  fill: none;
+  stroke: color-mix(in srgb, var(--cv-text, #14181d) var(--grey), var(--cv-well, #e3e6e9));
+  stroke-linecap: round;
+  transition: stroke 260ms;
+}
+
+.ring-piece[data-rank='1'] {
+  --grey: 52%;
+}
+
+.ring-piece[data-rank='2'] {
+  --grey: 36%;
+}
+
+.ring-piece[data-rank='3'] {
+  --grey: 22%;
+}
+
+.ring-piece[data-rank='4'] {
+  --grey: 10%;
+}
+
+.ring-piece[data-on] {
+  stroke: var(--cv-accent, #c8321a);
+}
+
+/* in colour: one hue per expense, by its place in the list, never by its size;
+   picking one keeps its hue and lets the rest step back */
+.ring[data-color] .ring-piece[data-series] {
+  stroke: var(--series);
+}
+
+.ring[data-color] .ring-piece {
+  transition:
+    stroke 260ms,
+    opacity 260ms;
+}
+
+.ring-piece[data-series='0'] {
+  --series: var(--c1);
+}
+
+.ring-piece[data-series='1'] {
+  --series: var(--c2);
+}
+
+.ring-piece[data-series='2'] {
+  --series: var(--c3);
+}
+
+.ring-piece[data-series='3'] {
+  --series: var(--c4);
+}
+
+.ring-piece[data-series='4'] {
+  --series: var(--c5);
+}
+
+.ring[data-color][data-picked] .ring-piece:not([data-on]) {
+  opacity: 0.32;
+}
+
+/* the middle: the total at rest, the chosen piece when there is one */
+.ring-rest,
+.ring-pick {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition:
+    opacity 260ms,
+    filter 260ms,
+    scale 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ring-rest span,
+.ring-pick span {
+  color: var(--cv-faint, #5a636d);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.ring-rest strong,
+.ring-fly {
+  font-size: 32px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+
+.ring-pick {
+  gap: 40px;
+  opacity: 0;
+  filter: blur(4px);
+  scale: 0.9;
+}
+
+.ring-pick span:first-child {
+  color: var(--cv-text, #14181d);
+  font-weight: 600;
+}
+
+.ring-pick span {
+  animation: ring-in 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes ring-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+    filter: blur(3px);
+  }
+}
+
+.ring[data-picked] .ring-rest {
+  opacity: 0;
+  filter: blur(4px);
+  scale: 0.85;
+}
+
+.ring[data-picked] .ring-pick {
+  opacity: 1;
+  filter: none;
+  scale: 1;
+}
+
+/* the amount on its way: ExpenseRing.tsx moves, scales and blurs it */
+.ring-fly {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: -19px 0 0;
+  translate: -50% 0;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring-piece,
+  .ring-rest,
+  .ring-pick,
+  .ring-pick span {
+    animation: none;
+    transition: none;
+  }
+}
