@@ -58,8 +58,9 @@
   --guess: var(--cv-text, #14181d);
 }
 
+/* words in the guess's hue, deepened towards the ink so they stay readable */
 .fan[data-ahead] .fan-head strong {
-  color: var(--guess);
+  color: color-mix(in srgb, var(--guess) 62%, var(--cv-text, #14181d));
 }
 
 .fan-head p {
@@ -77,8 +78,8 @@
 .fan-spread {
   padding: 3px 9px;
   border-radius: 99px;
-  background: color-mix(in srgb, var(--guess) 11%, transparent);
-  color: var(--guess);
+  background: color-mix(in srgb, var(--guess) 14%, transparent);
+  color: color-mix(in srgb, var(--guess) 62%, var(--cv-text, #14181d));
   font-weight: 600;
   animation: fan-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
