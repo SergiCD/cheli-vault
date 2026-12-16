@@ -1,5 +1,5 @@
 /* ══ Join call ═════════════════════════════════════════════
-   JoinCall.tsx moves the bubbles and says how loud each one
+   JoinCall.tsx seats the bubbles in a row and says how loud each one
    is (--loud). Here: the card, the faces, and the button
    that splits into three. */
 .call {

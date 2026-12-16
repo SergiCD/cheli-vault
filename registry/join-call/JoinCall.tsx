@@ -1,11 +1,12 @@
 import { type PointerEvent, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Hand, Mic, MicOff, Phone } from 'lucide-react'
-import { bubble, DOOR, gather, jostle, loudest, MIDDLE, SIZE } from './bubbles'
+import { bubble, DOOR, gather, jostle, loudest, places, SIZE } from './bubbles'
 
 /*
- * Join call: the people in the call are bubbles that jostle for room, and
- * whoever talks swells with their voice. Press the button and you come out of
- * it: the others move over, and the button itself becomes the one to hang up.
+ * Join call: the people in the call sit in a row, and whoever talks swells with
+ * their voice, nudging the ones beside them. Press the button and you come out
+ * of it into the middle: the others move over, and the button itself becomes
+ * the one to hang up.
  */
 
 export interface Caller {
@@ -75,7 +76,7 @@ export function JoinCall({
       const quiet = i === mine && (set.current.muted || !s.joined)
       const loud = quiet ? 0 : (set.current.voice?.(i, s.time) ?? 0)
       s.levels[i] = (s.levels[i] ?? 0) + (loud - (s.levels[i] ?? 0)) * Math.min(1, dt * 18)
-      if (i !== mine || s.joined) b.size = SIZE * (1 + (s.still ? 0 : s.levels[i] * set.current.swell * 0.007))
+      if (i !== mine || s.joined) b.size = SIZE * (1 + (s.still ? 0 : s.levels[i] * set.current.swell * 0.005))
       if (s.hand?.i === i) {
         b.vx += ((s.hand.x - b.x) * 900 - b.vx * 50) * dt
         b.vy += ((s.hand.y - b.y) * 900 - b.vy * 50) * dt
@@ -111,11 +112,21 @@ export function JoinCall({
     if (s.still) for (let i = 0; i < 900; i++) advance(1 / 120)
   }
 
+  /** Everyone to their chair: the others make room or close the gap. */
+  function seat(joined: boolean) {
+    const s = m.current
+    const chairs = places(people.length, joined)
+    s.all.forEach((b, i) => {
+      if (i < people.length) b.home = chairs.others[i]
+    })
+    return chairs.you
+  }
+
   function join() {
     const s = m.current
     const you = s.all[people.length] ?? bubble(DOOR.x, DOOR.y, 8)
     you.free = true
-    you.home = MIDDLE
+    you.home = seat(true)
     you.vy = -820
     s.all[people.length] = you
     s.joined = true
@@ -129,7 +140,7 @@ export function JoinCall({
     const you = s.all[people.length]
     if (you) {
       you.free = true
-      you.home = DOOR
+      you.home = seat(false)
       you.size = 0
     }
     s.joined = false
@@ -247,8 +258,9 @@ export function JoinCall({
             const you = m.current.all[people.length]
             // up you go, above the rest
             if (you) {
-              you.home = raised ? MIDDLE : { x: MIDDLE.x, y: MIDDLE.y - 150 }
-              you.vy -= raised ? 0 : 420
+              const chair = places(people.length, true).you
+              you.home = raised ? chair : { x: chair.x, y: chair.y - 46 }
+              you.vy -= raised ? 0 : 300
             }
             setRaised(!raised)
           }}

@@ -5,12 +5,11 @@ import './JoinCall.css'
 const PEOPLE: readonly Caller[] = [
   { name: 'Nora', photo: '/img/art-folds.jpg' },
   { name: 'Marc', photo: '/img/art-terraces.jpg' },
-  { name: 'Lía', photo: '/img/art-bloom.jpg' },
 ]
 const ME: Caller = { name: 'Sergi', photo: '/img/art-ice.jpg' }
 
-/** Who has the word in each stretch of the made-up conversation. 3 is you. */
-const TURNS = [0, 0, 2, -1, 1, 1, 0, 3, -1, 2, 2, 1]
+/** Who has the word in each stretch of the made-up conversation. 2 is you. */
+const TURNS = [0, 0, 1, -1, 1, 0, 2, -1, 0, 1, 1, -1]
 
 /** A made-up conversation. In a real call, the level of each microphone. */
 function chatter(person: number, seconds: number) {

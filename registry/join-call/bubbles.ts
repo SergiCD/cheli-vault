@@ -22,6 +22,23 @@ export interface Bubble {
 
 export const MIDDLE = { x: ROOM.x + ROOM.w / 2, y: ROOM.y + ROOM.h / 2 }
 
+/** The chairs in the row, from left to right: a little closer when there are more. */
+export function seats(count: number) {
+  const step = count > 2 ? 86 : 100
+  return Array.from({ length: count }, (_, i) => ({ x: MIDDLE.x + (i - (count - 1) / 2) * step, y: MIDDLE.y }))
+}
+
+/**
+ * Who sits where. Without you, the others fill the row; with you, you take the
+ * chair in the middle, the one right above the button you came out of.
+ */
+export function places(others: number, joined: boolean) {
+  const all = seats(others + +joined)
+  if (!joined) return { others: all, you: DOOR }
+  const middle = Math.floor(all.length / 2)
+  return { others: all.filter((_, i) => i !== middle), you: all[middle] }
+}
+
 export const bubble = (x: number, y: number, r = SIZE): Bubble => ({
   x,
   y,
@@ -34,14 +51,15 @@ export const bubble = (x: number, y: number, r = SIZE): Bubble => ({
   free: false,
 })
 
-/** One step of all of them: everyone wants the middle, and nobody gives up their place for free. */
+/** One step of all of them: each one wants their own chair, and nobody gives it up for free. */
 export function jostle(all: readonly Bubble[], dt: number) {
   for (const b of all) {
     b.vr += ((b.size - b.r) * 260 - b.vr * 17) * dt
     b.r = Math.max(0, b.r + b.vr * dt)
-    const [kx, ky] = b.free ? [90, 90] : [13, 30]
-    b.vx += ((b.home.x - b.x) * kx - b.vx * 6) * dt
-    b.vy += ((b.home.y - b.y) * ky - b.vy * 6) * dt
+    // on the way in it bounces; in its chair it settles after one small sway
+    const [k, drag] = b.free ? [90, 6] : [60, 11]
+    b.vx += ((b.home.x - b.x) * k - b.vx * drag) * dt
+    b.vy += ((b.home.y - b.y) * k - b.vy * drag) * dt
   }
   for (let i = 0; i < all.length; i++)
     for (let j = i + 1; j < all.length; j++) {
@@ -69,12 +87,7 @@ export function jostle(all: readonly Bubble[], dt: number) {
 
 /** The first places, already settled. */
 export function gather(count: number) {
-  const all = Array.from({ length: count }, (_, i) => {
-    const angle = (i / count) * Math.PI * 2 + 0.5
-    return bubble(MIDDLE.x + Math.cos(angle) * 60, MIDDLE.y + Math.sin(angle) * 36)
-  })
-  for (let i = 0; i < 900; i++) jostle(all, 1 / 120)
-  return all
+  return places(count, false).others.map(({ x, y }) => ({ ...bubble(x, y), home: { x, y } }))
 }
 
 /** The one talking now, or -1 if nobody stands out. */
