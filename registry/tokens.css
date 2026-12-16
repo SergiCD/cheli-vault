@@ -26,6 +26,18 @@
   --cv-accent: light-dark(#c8321a, #ff7a5c);
   --cv-good: light-dark(#14784a, #43c98a);
 
+  /*
+   * The charts in colour: five hues of the same weight, so none shouts over
+   * the others, with the lime a little brighter as the lead. Always in this
+   * order: it keeps neighbours apart for colour-blind eyes, in both modes.
+   * Lime, pink, blue, orange and lilac.
+   */
+  --cv-chart-1: light-dark(#90ca00, #bfff4f);
+  --cv-chart-2: light-dark(#df4e92, #f471aa);
+  --cv-chart-3: light-dark(#3e71e9, #588cff);
+  --cv-chart-4: light-dark(#e8721c, #f98942);
+  --cv-chart-5: light-dark(#a365d4, #bf89ec);
+
   color-scheme: light;
 }
 
