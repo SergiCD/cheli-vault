@@ -67,6 +67,42 @@
   stroke: var(--cv-accent, #c8321a);
 }
 
+/* in colour: one hue per expense, by its place in the list, never by its size;
+   picking one keeps its hue and lets the rest step back */
+.ring[data-color] .ring-piece[data-series] {
+  stroke: var(--series);
+}
+
+.ring[data-color] .ring-piece {
+  transition:
+    stroke 260ms,
+    opacity 260ms;
+}
+
+.ring-piece[data-series='0'] {
+  --series: var(--cv-series-1, #2f6bd8);
+}
+
+.ring-piece[data-series='1'] {
+  --series: var(--cv-series-2, #e5673a);
+}
+
+.ring-piece[data-series='2'] {
+  --series: var(--cv-series-3, #12a08a);
+}
+
+.ring-piece[data-series='3'] {
+  --series: var(--cv-series-4, #e3a11b);
+}
+
+.ring-piece[data-series='4'] {
+  --series: var(--cv-series-5, #db5e8e);
+}
+
+.ring[data-color][data-picked] .ring-piece:not([data-on]) {
+  opacity: 0.32;
+}
+
 /* the middle: the total at rest, the chosen piece when there is one */
 .ring-rest,
 .ring-pick {
