@@ -27,19 +27,25 @@ const TICK = [
   [-2.5, 6.5, 8.5, -5.5],
 ]
 
+/** The arrow that says which way: its lower barb, its shaft and its upper barb. */
+const ARROW = [
+  [2, 6, 8, 0],
+  [-8, 0, 8, 0],
+  [2, -6, 8, 0],
+]
+
 /**
- * The spokes: three bars across the wheel, turned by `turn`. As `tick` goes to
- * 1, two of them become the legs of a tick and the third one is gone.
+ * The arrow on the wheel. As `tick` goes to 1 it folds into a tick: the lower
+ * barb becomes the short leg, the shaft tips over into the long one and the
+ * upper barb draws back into the tip.
  */
-export function spokes(turn: number, tick: number) {
-  return [0, 1, 2].map((i) => {
-    const angle = turn + (i * Math.PI) / 3
-    const [x, y] = [Math.cos(angle) * 14, Math.sin(angle) * 14]
-    const to = TICK[i] ?? [0, 0, 0, 0]
-    const bar = [-x, -y, x, y]
-    // whichever end is nearer to the leg's start, so no bar crosses over
-    if (TICK[i] && Math.hypot(x - to[0], y - to[1]) < Math.hypot(-x - to[0], -y - to[1])) bar.reverse()
-    const ends = bar[0] === -x ? bar : [x, y, -x, -y]
-    return ends.map((v, k) => v + (to[k] - v) * tick)
-  })
+export function arrow(tick: number) {
+  const goals = [TICK[0], TICK[1], [8.5, -5.5, 8.5, -5.5]]
+  return ARROW.map((from, i) => from.map((v, k) => v + (goals[i][k] - v) * tick))
+}
+
+/** A mark near the rim: the arrow stays upright, so this is what shows it rolls. */
+export function notch(turn: number) {
+  const angle = turn - Math.PI / 2
+  return { x: Math.cos(angle) * 17.5, y: Math.sin(angle) * 17.5 }
 }

@@ -117,16 +117,16 @@
   stroke-width: 3.4;
 }
 
-.roll-rim {
-  stroke-width: 3;
-  transition:
-    opacity 120ms,
-    scale 260ms;
+/* the mark that goes round, so the ball is seen to roll */
+.roll-mark {
+  fill: currentColor;
+  stroke: none;
+  opacity: 0.45;
+  transition: opacity 160ms;
 }
 
-.roll[data-done] .roll-rim {
+.roll[data-done] .roll-mark {
   opacity: 0;
-  scale: 1.7;
 }
 
 .roll-live {
@@ -141,7 +141,7 @@
 @media (prefers-reduced-motion: reduce) {
   .roll-flood span,
   .roll[data-done] .roll-flood span,
-  .roll-rim {
+  .roll-mark {
     filter: none;
     transform: none;
     transition: none;

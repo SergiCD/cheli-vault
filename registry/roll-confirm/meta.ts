@@ -4,7 +4,7 @@ export const meta: ComponentMeta = {
   slug: 'roll-confirm',
   name: 'Roll to confirm',
   description:
-    'Desliza para confirmar con la rueda de una caja fuerte: rueda de verdad, aplasta las letras a su paso y al llegar sus radios forman el tic.',
+    'Desliza para confirmar con una bola que rueda de verdad: aplasta las letras a su paso y al llegar su flecha se dobla en un tic.',
   tags: ['deslizar', 'confirmar', 'pagar', 'botón', 'slide', 'formulario'],
   license: 'own',
   author: { name: 'SergiCD', url: 'https://github.com/SergiCD' },

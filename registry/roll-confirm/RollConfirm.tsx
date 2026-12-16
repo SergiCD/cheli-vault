@@ -1,11 +1,11 @@
 import { type MouseEvent, type PointerEvent, useLayoutEffect, useRef, useState } from 'react'
-import { arrives, PAD, RADIUS, RUN, spokes, squash, TRACK, turnAt } from './roll'
+import { arrives, arrow, notch, PAD, RADIUS, RUN, squash, TRACK, turnAt } from './roll'
 
 /*
- * Roll to confirm: the knob is the wheel of a safe, and it really rolls. It
- * flattens the words as it goes over them, and if you let go too soon it rolls
- * back and they stand up again. At the end it hits the wall, its spokes turn
- * into a tick and the colour runs back along the track.
+ * Roll to confirm: the knob is a ball that really rolls, a mark near its rim
+ * going round. It flattens the words as it goes over them, and if you let go
+ * too soon it rolls back and they stand up again. At the end it hits the wall,
+ * its arrow folds into a tick and the colour runs back along the track.
  */
 
 interface RollConfirmProps {
@@ -32,6 +32,7 @@ export function RollConfirm({
   const wheel = useRef<HTMLButtonElement>(null)
   const words = useRef<HTMLSpanElement>(null)
   const lines = useRef<(SVGLineElement | null)[]>([])
+  const mark = useRef<SVGCircleElement>(null)
   const set = useRef({ weight })
   const m = useRef({
     raf: 0,
@@ -58,12 +59,15 @@ export function RollConfirm({
     root.current.style.setProperty('--x', `${(s.x + PAD + RADIUS).toFixed(2)}px`)
     root.current.style.setProperty('--flood', s.flood.at.toFixed(4))
     wheel.current.style.transform = `translateX(${s.x.toFixed(2)}px)`
-    spokes(turnAt(s.x), s.tick.at).forEach((ends, i) => {
+    arrow(s.tick.at).forEach((ends, i) => {
       const el = lines.current[i]
       if (!el) return
       ;['x1', 'y1', 'x2', 'y2'].forEach((name, k) => el.setAttribute(name, ends[k].toFixed(2)))
-      if (i === 2) el.style.opacity = String(Math.max(0, 1 - s.tick.at * 1.6))
+      if (i === 2) el.style.opacity = String(Math.max(0, 1 - s.tick.at * 1.4))
     })
+    const dot = notch(turnAt(s.x))
+    mark.current?.setAttribute('cx', dot.x.toFixed(2))
+    mark.current?.setAttribute('cy', dot.y.toFixed(2))
     const front = s.x + PAD + RADIUS * 2
     for (const letter of words.current.children as HTMLCollectionOf<HTMLElement>) {
       const { lean, push, tall, seen } = squash(words.current.offsetLeft + letter.offsetLeft + 4 - front)
@@ -236,7 +240,7 @@ export function RollConfirm({
         onClick={onClick}
       >
         <svg viewBox="-26 -26 52 52" width={52} height={52} aria-hidden="true">
-          <circle className="roll-rim" r={9} />
+          <circle ref={mark} className="roll-mark" r={2.4} />
           {[0, 1, 2].map((i) => (
             <line
               key={i}

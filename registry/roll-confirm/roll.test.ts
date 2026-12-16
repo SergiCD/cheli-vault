@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { arrives, RADIUS, RUN, spokes, squash, turnAt } from './roll'
+import { arrives, arrow, notch, RADIUS, RUN, squash, turnAt } from './roll'
 
 describe('roll to confirm', () => {
   it('turns once for every time round the rim', () => {
@@ -16,13 +16,17 @@ describe('roll to confirm', () => {
     expect([arrives(RUN * 0.9, 0), arrives(RUN * 0.5, 0), arrives(RUN * 0.5, 900)]).toEqual([true, false, true])
   })
 
-  it('turns the spokes into a tick from any position', () => {
-    for (const turn of [0, 1.3, 9.1]) {
-      const [short, long, gone] = spokes(turn, 1)
-      short.slice(2).forEach((v, i) => expect(v).toBeCloseTo(long[i]))
-      gone.forEach((v) => expect(v).toBeCloseTo(0))
-    }
-    const [bar] = spokes(0, 0)
-    expect(Math.hypot(bar[0] - bar[2], bar[1] - bar[3])).toBeCloseTo(28)
+  it('folds the arrow into a tick', () => {
+    const [short, long, gone] = arrow(1)
+    short.slice(2).forEach((v, i) => expect(v).toBeCloseTo(long[i]))
+    expect(Math.hypot(gone[0] - gone[2], gone[1] - gone[3])).toBeCloseTo(0)
+    const [, shaft] = arrow(0)
+    expect(Math.hypot(shaft[0] - shaft[2], shaft[1] - shaft[3])).toBeCloseTo(16)
+  })
+
+  it('carries the mark round with the wheel', () => {
+    expect(notch(0).y).toBeLessThan(0)
+    expect(notch(Math.PI).y).toBeGreaterThan(0)
+    expect(Math.hypot(notch(1.2).x, notch(1.2).y)).toBeCloseTo(17.5)
   })
 })
