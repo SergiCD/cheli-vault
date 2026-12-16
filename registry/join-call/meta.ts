@@ -4,7 +4,7 @@ export const meta: ComponentMeta = {
   slug: 'join-call',
   name: 'Join call',
   description:
-    'Únete a una llamada: sales del botón, los demás te hacen sitio y quien habla se hincha con su voz. Puedes cogerlos y empujarlos.',
+    'Únete a una llamada: sales del botón y los demás te hacen sitio en la fila. Quien habla se hincha con su voz, y puedes cogerlos y soltarlos.',
   tags: ['llamada', 'reunión', 'videollamada', 'avatares', 'voz', 'burbujas', 'equipo'],
   license: 'own',
   author: { name: 'SergiCD', url: 'https://github.com/SergiCD' },
