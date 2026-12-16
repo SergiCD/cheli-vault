@@ -64,7 +64,7 @@
 
 .split-bar {
   position: relative;
-  height: 64px;
+  height: 40px;
   margin: 18px 0 16px;
 }
 
@@ -74,7 +74,7 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 11px;
   background: var(--tone);
   color: var(--on-tone);
   transition:
@@ -83,7 +83,7 @@
 }
 
 .split-part span {
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -100,8 +100,8 @@
 /* the edge between two parts: a knob you can grab */
 .split-edge {
   position: absolute;
-  top: -6px;
-  bottom: -6px;
+  top: -10px;
+  bottom: -10px;
   left: -14px;
   display: grid;
   place-items: center;
@@ -112,8 +112,8 @@
 }
 
 .split-edge i {
-  width: 10px;
-  height: 30px;
+  width: 4px;
+  height: 22px;
   border-radius: 99px;
   background: var(--cv-raised, #fff);
   box-shadow:
@@ -126,12 +126,12 @@
 
 .split-edge:hover i,
 .split-edge:focus-visible i {
-  height: 40px;
+  height: 30px;
 }
 
 .split-edge[data-held] i {
-  width: 12px;
-  height: 76px;
+  width: 5px;
+  height: 54px;
 }
 
 .split-edge:focus-visible i {

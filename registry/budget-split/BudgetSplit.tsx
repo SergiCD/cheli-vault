@@ -9,7 +9,7 @@ import { edges, limits, percents, pull, resize, rubber, type Spring } from './sp
 
 const W = 300
 /** The space between two parts. */
-const GAP = 4
+const GAP = 6
 
 export interface BudgetPart {
   name: string
@@ -76,7 +76,7 @@ export function BudgetSplit({
       const to = i < ends.length - 1 ? ends[i] * W - GAP / 2 : W
       piece.style.transform = `translateX(${from.toFixed(2)}px)`
       piece.style.width = `${Math.max(0, to - from).toFixed(2)}px`
-      piece.toggleAttribute('data-thin', to - from < 40)
+      piece.toggleAttribute('data-thin', to - from < 36)
     })
     handles.forEach((handle, i) => {
       handle.style.transform = `translateX(${(ends[i] * W).toFixed(2)}px)`
