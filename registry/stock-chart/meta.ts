@@ -28,9 +28,9 @@ export const meta: ComponentMeta = {
     {
       name: 'color',
       type: 'select',
-      options: ['Grises', 'Vivos', 'Pastel'],
-      default: 'Vivos',
-      description: 'Verde si sube y rosa si baja, en tonos vivos o pastel. En grises, solo tinta.',
+      options: ['Grises', 'Color'],
+      default: 'Color',
+      description: 'Lima si sube y rosa si baja. En grises, solo tinta.',
     },
   ],
 }

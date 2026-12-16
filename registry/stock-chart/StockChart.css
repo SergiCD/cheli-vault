@@ -1,7 +1,7 @@
 /* ══ Stock chart ═══════════════════════════════════════════
    StockChart.tsx draws the cord and moves the reading point
-   (--x, --y). The colour is the data: green when it rises,
-   pink when it falls, vivid or pastel; in greys, only ink. */
+   (--x, --y). The colour is the data: lime when it rises,
+   pink when it falls; in greys, only ink. */
 .stock {
   --ink: var(--cv-text, #14181d);
   box-sizing: border-box;
@@ -19,20 +19,12 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.stock[data-color='vivid'] {
-  --ink: var(--cv-vivid-2, #00b86b);
+.stock[data-color] {
+  --ink: var(--cv-chart-1, #90ca00);
 }
 
-.stock[data-color='vivid'][data-down] {
-  --ink: var(--cv-vivid-4, #ff2e88);
-}
-
-.stock[data-color='pastel'] {
-  --ink: var(--cv-pastel-3, #4fcf9f);
-}
-
-.stock[data-color='pastel'][data-down] {
-  --ink: var(--cv-pastel-5, #f283c9);
+.stock[data-color][data-down] {
+  --ink: var(--cv-chart-2, #df4e92);
 }
 
 .stock-head > span {

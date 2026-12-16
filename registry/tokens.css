@@ -27,21 +27,16 @@
   --cv-good: light-dark(#14784a, #43c98a);
 
   /*
-   * The charts in colour, in two moods: vivid and pastel. One hue per series,
-   * always in this order: it keeps neighbours apart for colour-blind eyes,
-   * checked in both modes. Never violet.
+   * The charts in colour: five hues of the same weight, so none shouts over
+   * the others, with the lime a little brighter as the lead. Always in this
+   * order: it keeps neighbours apart for colour-blind eyes, in both modes.
+   * Lime, pink, blue, orange and lilac.
    */
-  --cv-vivid-1: light-dark(#2b5bff, #5c7fff);
-  --cv-vivid-2: light-dark(#00b86b, #1fc77d);
-  --cv-vivid-3: light-dark(#ff6a00, #ff7a1a);
-  --cv-vivid-4: light-dark(#ff2e88, #ff4f9b);
-  --cv-vivid-5: light-dark(#e5a800, #d9a300);
-
-  --cv-pastel-1: light-dark(#7f9cff, #8fa9ff);
-  --cv-pastel-2: light-dark(#ff9568, #ffa27a);
-  --cv-pastel-3: light-dark(#4fcf9f, #5fd6a8);
-  --cv-pastel-4: light-dark(#e8b64a, #e9bd5c);
-  --cv-pastel-5: light-dark(#f283c9, #f591d2);
+  --cv-chart-1: light-dark(#90ca00, #bfff4f);
+  --cv-chart-2: light-dark(#df4e92, #f471aa);
+  --cv-chart-3: light-dark(#3e71e9, #588cff);
+  --cv-chart-4: light-dark(#e8721c, #f98942);
+  --cv-chart-5: light-dark(#a365d4, #bf89ec);
 
   color-scheme: light;
 }
