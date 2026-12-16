@@ -3,6 +3,23 @@
    direction and flies the chosen amount into the middle.
    The pieces are greys, darker the bigger; the chosen one is
    the only one in colour. */
+/* the five hues of the chart: vivid, unless it asks for pastel */
+.ring {
+  --c1: var(--cv-vivid-1, #2b5bff);
+  --c2: var(--cv-vivid-2, #00b86b);
+  --c3: var(--cv-vivid-3, #ff6a00);
+  --c4: var(--cv-vivid-4, #ff2e88);
+  --c5: var(--cv-vivid-5, #e5a800);
+}
+
+.ring[data-color='pastel'] {
+  --c1: var(--cv-pastel-1, #7f9cff);
+  --c2: var(--cv-pastel-2, #ff9568);
+  --c3: var(--cv-pastel-3, #4fcf9f);
+  --c4: var(--cv-pastel-4, #e8b64a);
+  --c5: var(--cv-pastel-5, #f283c9);
+}
+
 .ring {
   box-sizing: border-box;
   padding: 22px;
@@ -80,23 +97,23 @@
 }
 
 .ring-piece[data-series='0'] {
-  --series: var(--cv-series-1, #2f6bd8);
+  --series: var(--c1);
 }
 
 .ring-piece[data-series='1'] {
-  --series: var(--cv-series-2, #e5673a);
+  --series: var(--c2);
 }
 
 .ring-piece[data-series='2'] {
-  --series: var(--cv-series-3, #12a08a);
+  --series: var(--c3);
 }
 
 .ring-piece[data-series='3'] {
-  --series: var(--cv-series-4, #e3a11b);
+  --series: var(--c4);
 }
 
 .ring-piece[data-series='4'] {
-  --series: var(--cv-series-5, #db5e8e);
+  --series: var(--c5);
 }
 
 .ring[data-color][data-picked] .ring-piece:not([data-on]) {

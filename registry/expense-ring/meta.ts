@@ -25,6 +25,12 @@ export const meta: ComponentMeta = {
       max: 100,
       description: 'Cuánto rebotan los trozos al salir y al volver.',
     },
-    { name: 'color', type: 'boolean', default: false, description: 'Un color por gasto en vez de grises.' },
+    {
+      name: 'color',
+      type: 'select',
+      options: ['Grises', 'Vivos', 'Pastel'],
+      default: 'Grises',
+      description: 'Un color por gasto, vivo o pastel, en vez de grises.',
+    },
   ],
 }

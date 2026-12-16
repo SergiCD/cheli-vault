@@ -28,7 +28,7 @@ interface ExpenseRingProps {
   /** How springy the pieces are, 0 to 100. */
   bounce?: number
   /** One hue per expense instead of greys. There are five hues: from the sixth on, they stay grey. */
-  color?: boolean
+  color?: 'Grises' | 'Vivos' | 'Pastel'
   onPick?: (index: number | null) => void
 }
 
@@ -38,7 +38,7 @@ export function ExpenseRing({
   expenses,
   currency = 'EUR',
   bounce = 50,
-  color = false,
+  color = 'Grises',
   onPick,
 }: ExpenseRingProps) {
   const [picked, setPicked] = useState<number | null>(null)
@@ -234,7 +234,11 @@ export function ExpenseRing({
   const share = (expense: Expense) => `${Math.round((expense.amount / (total || 1)) * 100)} %`
 
   return (
-    <div className="ring" data-picked={picked !== null || undefined} data-color={color || undefined}>
+    <div
+      className="ring"
+      data-picked={picked !== null || undefined}
+      data-color={{ Grises: undefined, Vivos: 'vivid', Pastel: 'pastel' }[color]}
+    >
       <div
         ref={stage}
         className="ring-stage"

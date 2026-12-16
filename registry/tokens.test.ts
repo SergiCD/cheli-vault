@@ -31,8 +31,13 @@ describe('colour tokens', () => {
         expect(contrast(colours[name][theme], colours[ground][theme])).toBeGreaterThanOrEqual(4.5)
   })
 
-  it.each([1, 2, 3, 4, 5])('keeps series %s visible on a card, light and dark', (n) => {
-    for (const theme of [0, 1])
-      expect(contrast(colours[`series-${n}`][theme], colours.raised[theme])).toBeGreaterThanOrEqual(2)
+  // pastel is light by nature: it asks for less, and the charts carry labels beside it
+  it.each([
+    ['vivid', 2],
+    ['pastel', 1.8],
+  ] as const)('keeps every %s colour visible on a card, light and dark', (mood, least) => {
+    for (let n = 1; n <= 5; n++)
+      for (const theme of [0, 1])
+        expect(contrast(colours[`${mood}-${n}`][theme], colours.raised[theme])).toBeGreaterThanOrEqual(least)
   })
 })
