@@ -29,8 +29,8 @@ interface StockChartProps {
   currency?: string
   /** How long it trembles, 0 to 100. */
   tremble?: number
-  /** Green when it rises and vermilion when it falls; without it, only ink. */
-  color?: boolean
+  /** Green when it rises and pink when it falls, vivid or pastel; in greys, only ink. */
+  color?: 'Grises' | 'Vivos' | 'Pastel'
   onRange?: (index: number) => void
 }
 
@@ -41,7 +41,7 @@ export function StockChart({
   ranges,
   currency = 'EUR',
   tremble = 50,
-  color = true,
+  color = 'Vivos',
   onRange,
 }: StockChartProps) {
   const [pick, setPick] = useState(0)
@@ -211,7 +211,12 @@ export function StockChart({
   }
 
   return (
-    <div ref={root} className="stock" data-down={!rises || undefined} data-mono={!color || undefined}>
+    <div
+      ref={root}
+      className="stock"
+      data-down={!rises || undefined}
+      data-color={{ Grises: undefined, Vivos: 'vivid', Pastel: 'pastel' }[color]}
+    >
       <div className="stock-head">
         <span>{name}</span>
         <strong ref={price} />

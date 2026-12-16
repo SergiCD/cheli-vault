@@ -27,9 +27,10 @@ export const meta: ComponentMeta = {
     },
     {
       name: 'color',
-      type: 'boolean',
-      default: true,
-      description: 'En color: verde si sube y bermellón si baja. Sin él, en blanco y negro.',
+      type: 'select',
+      options: ['Grises', 'Vivos', 'Pastel'],
+      default: 'Vivos',
+      description: 'Verde si sube y rosa si baja, en tonos vivos o pastel. En grises, solo tinta.',
     },
   ],
 }
