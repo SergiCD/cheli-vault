@@ -1,0 +1,179 @@
+/* ══ Year heat map ═════════════════════════════════════════
+   YearHeatmap.tsx sizes every day (transform) and fades the
+   months that are not touched (opacity). The shade of a day
+   is its level, 0 to 4: greys, or the lime in colour. */
+/* the five hues of the chart, all of the same weight */
+.heat {
+  --c1: var(--cv-chart-1, #90ca00);
+  --c2: var(--cv-chart-2, #df4e92);
+  --c3: var(--cv-chart-3, #3e71e9);
+  --c4: var(--cv-chart-4, #e8721c);
+  --c5: var(--cv-chart-5, #a365d4);
+}
+
+.heat {
+  --hue: var(--cv-text, #14181d);
+  --l0: color-mix(in srgb, var(--cv-faint, #5a636d) 16%, transparent);
+  --l1: color-mix(in srgb, var(--hue) 26%, var(--cv-raised, #fff));
+  --l2: color-mix(in srgb, var(--hue) 48%, var(--cv-raised, #fff));
+  --l3: color-mix(in srgb, var(--hue) 72%, var(--cv-raised, #fff));
+  --l4: var(--hue);
+  box-sizing: border-box;
+  width: 320px;
+  padding: 22px 20px 16px;
+  border-radius: 32px;
+  background: var(--cv-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--cv-edge, rgb(20 24 29 / 0.08)),
+    0 22px 44px -22px color-mix(in srgb, var(--cv-shade, #14181d) 36%, transparent);
+  font-family: var(--cv-font, sans-serif);
+  color: var(--cv-text, #14181d);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.heat[data-color] {
+  --hue: var(--c1);
+}
+
+.heat-head > span {
+  display: block;
+  color: var(--cv-faint, #5a636d);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.heat-head > span::first-letter {
+  text-transform: uppercase;
+}
+
+.heat-head strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 34px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+
+.heat-head p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 22px;
+  margin: 7px 0 0;
+  color: var(--cv-faint, #5a636d);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.heat-head p > span::first-letter {
+  text-transform: uppercase;
+}
+
+.heat-streak {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px 3px 7px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--hue) 14%, transparent);
+  color: color-mix(in srgb, var(--hue) 62%, var(--cv-text, #14181d));
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.heat-grid {
+  position: relative;
+  margin: 18px 0 0;
+  border-radius: 6px;
+  cursor: crosshair;
+  outline: none;
+  touch-action: pan-y;
+}
+
+.heat-grid:focus-visible {
+  box-shadow:
+    0 0 0 6px var(--cv-raised, #fff),
+    0 0 0 8px var(--cv-accent, #c8321a);
+}
+
+.heat-month {
+  position: absolute;
+  color: var(--cv-faint, #5a636d);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 11px;
+}
+
+.heat-day {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--l0);
+  will-change: transform;
+}
+
+.heat-day[data-on] {
+  z-index: 1;
+  box-shadow:
+    0 0 0 0.75px var(--cv-raised, #fff),
+    0 0 0 1.25px var(--cv-text, #14181d);
+}
+
+[data-level='1'] {
+  background: var(--l1);
+}
+
+[data-level='2'] {
+  background: var(--l2);
+}
+
+[data-level='3'] {
+  background: var(--l3);
+}
+
+[data-level='4'] {
+  background: var(--l4);
+}
+
+.heat-key {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  margin-top: 14px;
+  color: var(--cv-faint, #5a636d);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.heat-key i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--l0);
+}
+
+.heat-key span {
+  margin: 0 3px;
+}
+
+.heat-key [data-level='1'] {
+  background: var(--l1);
+}
+
+.heat-key [data-level='2'] {
+  background: var(--l2);
+}
+
+.heat-key [data-level='3'] {
+  background: var(--l3);
+}
+
+.heat-key [data-level='4'] {
+  background: var(--l4);
+}
