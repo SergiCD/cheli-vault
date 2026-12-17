@@ -62,8 +62,8 @@
     /* glued along the top: the shadow lives under the loose bottom */
     1px calc(3px + var(--lift, 0) * 16px) calc(3px + var(--lift, 0) * 26px) calc(-1px - var(--lift, 0) * 6px)
       rgb(0 0 0 / calc(0.2 + var(--lift, 0) * 0.08)),
-    /* the curled corner stands off the board and throws its own shadow */ calc(var(--peel) * 4px)
-      calc(var(--peel) * 6px) calc(var(--peel) * 9px) calc(var(--peel) * -4px) rgb(0 0 0 / calc(var(--peel) * 0.24));
+    /* the curled corner stands off the board and throws its own shadow */ calc(var(--peel) * 6px)
+      calc(var(--peel) * 8px) calc(var(--peel) * 5px) calc(var(--peel) * -3px) rgb(0 0 0 / calc(var(--peel) * 0.5));
   color: color-mix(in srgb, #14181d 88%, var(--paper));
   cursor: grab;
   outline: none;
@@ -87,9 +87,10 @@
   border-bottom-right-radius: inherit;
   background: linear-gradient(
     to top left,
-    rgb(255 255 255 / 0.5) 0%,
-    rgb(255 255 255 / 0.16) 22%,
-    rgb(0 0 0 / 0.07) 40%,
+    rgb(255 255 255 / 0.55) 0%,
+    rgb(255 255 255 / 0.12) 20%,
+    rgb(0 0 0 / 0.16) 36%,
+    rgb(0 0 0 / 0.06) 48%,
     transparent 64%
   );
   pointer-events: none;
