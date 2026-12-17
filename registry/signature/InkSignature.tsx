@@ -5,7 +5,8 @@ import { boundsOf, type Dot, draw, lift, nibOf, type Pen, touch } from './ink'
  * Ink signature: a slip of paper to sign with a finger or a mouse. The ink
  * goes down wet, with a shine on it, and dries as you watch. Stop for a moment
  * and the slip closes round your signature into a "Firmado" pill. To repeat
- * it, the line runs back the way it came and gathers into a drop.
+ * it, the line runs back the way it came and gathers into a drop. The slip
+ * is paper with a tooth and fibres, and a printed rule marked with a cross.
  */
 
 const W = 300

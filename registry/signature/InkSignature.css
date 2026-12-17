@@ -1,6 +1,8 @@
 /* ══ Ink signature ═════════════════════════════════════════
    InkSignature.tsx lays the ink and sizes the paper; --fold
-   goes from 0, the open paper, to 1, the pill. */
+   goes from 0, the open paper, to 1, the pill. The paper's
+   grain and fibres are noise masks over a tint of the text
+   colour, so they follow the light and dark themes. */
 .slip {
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   display: grid;
@@ -29,6 +31,28 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* the paper: a fine tooth, and a few long fibres lying across it */
+.slip-paper::before,
+.slip-paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.slip-paper::before {
+  background: color-mix(in srgb, var(--cv-text, #14181d) 9%, transparent);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -0.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  mask-size: 160px;
+}
+
+.slip-paper::after {
+  background: color-mix(in srgb, var(--cv-text, #14181d) 7%, transparent);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='184'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.32' numOctaves='3' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4 -2.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  mask-size: 300px 184px;
+  opacity: calc(1 - var(--fold));
+}
+
 /* the line to sign on, with its words until there is ink */
 .slip-line {
   position: absolute;
@@ -36,14 +60,46 @@
   left: 28px;
   width: 244px;
   padding-top: 11px;
-  border-top: 2px solid color-mix(in srgb, var(--cv-text, #14181d) 13%, transparent);
+  /* a printed rule: a firm line with a hairline under it, like on a form */
+  border-top: 1.5px solid color-mix(in srgb, var(--cv-text, #14181d) 22%, transparent);
+  background: linear-gradient(color-mix(in srgb, var(--cv-text, #14181d) 10%, transparent) 0 0) 0 3px / 100% 1px
+    no-repeat;
   color: color-mix(in srgb, var(--cv-text, #14181d) 62%, transparent);
   font-size: 13px;
   font-weight: 500;
   line-height: 1;
   opacity: calc(1 - var(--fold) * 3);
   pointer-events: none;
-  transition: color 250ms;
+  transition:
+    color 250ms,
+    border-color 250ms;
+}
+
+/* the cross that marks where to start */
+.slip-line::before {
+  content: '×';
+  position: absolute;
+  bottom: calc(100% + 3px);
+  left: -1px;
+  color: color-mix(in srgb, var(--cv-text, #14181d) 45%, transparent);
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1;
+  transition:
+    color 250ms,
+    translate 380ms var(--spring);
+}
+
+/* under the pen, before it touches, the line firms up and the cross leans in */
+@media (hover: hover) {
+  .slip-paper[data-phase='blank']:hover .slip-line {
+    border-color: color-mix(in srgb, var(--cv-text, #14181d) 40%, transparent);
+  }
+
+  .slip-paper[data-phase='blank']:hover .slip-line::before {
+    color: var(--cv-text, #14181d);
+    translate: 3px 0;
+  }
 }
 
 .slip-paper:not([data-phase='blank']) .slip-line {
