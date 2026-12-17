@@ -5,7 +5,8 @@ import { handleAt, LENS, pull, ROUND, search, type SearchItem, type Spring, TEXT
 /*
  * Search bar: a round button that stretches into the bar. The magnifier lets
  * go of its handle, which stands up and becomes the text cursor. Close it and
- * the lens swallows what you wrote, letter by letter.
+ * the lens swallows what you wrote, letter by letter. Under the pointer the
+ * button already stretches a little and the handle works loose, ready to go.
  */
 
 const W = 300
@@ -52,6 +53,8 @@ export function SearchBar({ items, placeholder = 'Buscar', most = 3, bounce = 50
     cursor: spring(0),
     grip: spring(0),
     lens: spring(1),
+    /** The pointer is over the closed button. */
+    near: false,
   })
 
   function paint() {
@@ -89,11 +92,13 @@ export function SearchBar({ items, placeholder = 'Buscar', most = 3, bounce = 50
       for (let left = time; left > 0; left -= 1 / 120) {
         const dt = 1 / 120
         const open = s.open || s.eating
-        moving = pull(s.wide, open ? W : ROUND, open ? 230 : 300, 30 - s.bounce * 0.18, dt, 0.05)
+        const near = !open && s.near
+        moving = pull(s.wide, open ? W : near ? ROUND + 10 : ROUND, open ? 230 : 300, 30 - s.bounce * 0.18, dt, 0.05)
         // it opens first, then drops the list
         const ready = !open || s.wide.at > W * 0.8
         if (pull(s.high, ready ? s.tall : s.high.at, 260, 25, dt, 0.05) || !ready) moving = true
-        if (pull(s.cursor, +open, open ? 130 : 260, open ? 21 : 28, dt, 0.004)) moving = true
+        if (pull(s.cursor, open ? 1 : near ? 0.14 : 0, open ? 130 : 260, open ? 21 : near ? 12 : 28, dt, 0.004))
+          moving = true
         // a new handle grows once the old one has gone
         if (pull(s.grip, open && s.cursor.at > 0.92 ? 1 : 0, open ? 380 : 900, open ? 17 : 60, dt)) moving = true
         if (pull(s.lens, 1, 520, 17, dt)) moving = true
@@ -104,10 +109,19 @@ export function SearchBar({ items, placeholder = 'Buscar', most = 3, bounce = 50
     s.raf = requestAnimationFrame(tick)
   }
 
+  /** Over the closed button: it stretches a little and the handle loosens. */
+  function lean(on: boolean) {
+    const s = m.current
+    if (s.near === on) return
+    s.near = on
+    run()
+  }
+
   function unfold() {
     const s = m.current
     if (s.open || !input.current) return
     s.open = true
+    s.near = false
     setOpen(true)
     // inside the press, or phones keep the keyboard away
     input.current.inert = false
@@ -204,7 +218,18 @@ export function SearchBar({ items, placeholder = 'Buscar', most = 3, bounce = 50
           <line x1={0.6} y1={0.6} x2={6.5} y2={6.5} />
           <line className="find-cursor" />
         </svg>
-        <button ref={button} type="button" className="find-open" aria-label="Buscar" inert={open} onClick={unfold} />
+        <button
+          ref={button}
+          type="button"
+          className="find-open"
+          aria-label="Buscar"
+          inert={open}
+          onClick={unfold}
+          onPointerEnter={(event) => event.pointerType === 'mouse' && lean(true)}
+          onPointerLeave={() => lean(false)}
+          onFocus={(event) => event.currentTarget.matches(':focus-visible') && lean(true)}
+          onBlur={() => lean(false)}
+        />
         <input
           ref={input}
           type="text"
