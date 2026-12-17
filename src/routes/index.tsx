@@ -35,7 +35,7 @@ function Home() {
         <Blueprint />
         <Brand />
 
-        <div className="mx-auto flex max-w-6xl flex-col items-center pt-16 text-center sm:pt-24">
+        <div className="flex flex-col items-center pt-16 text-center sm:pt-24">
           <div className="w-full overflow-x-clip">
             <Headline />
           </div>
