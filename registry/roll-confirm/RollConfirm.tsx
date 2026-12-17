@@ -6,6 +6,8 @@ import { arrives, arrow, notch, PAD, RADIUS, RUN, squash, TRACK, turnAt } from '
  * going round. It flattens the words as it goes over them, and if you let go
  * too soon it rolls back and they stand up again. At the end it hits the wall,
  * its arrow folds into a tick and the colour runs back along the track.
+ * With the pointer on the track it already rolls a little way forward, leaning into the
+ * words, to show which way to go.
  */
 
 interface RollConfirmProps {
@@ -19,6 +21,8 @@ interface RollConfirmProps {
 }
 
 const spring = () => ({ at: 0, speed: 0 })
+/** How far the ball rolls out on its own when the pointer is over it, in pixels. */
+const PEEK = 14
 
 export function RollConfirm({
   label = 'Desliza para pagar',
@@ -199,6 +203,14 @@ export function RollConfirm({
     run()
   }
 
+  /** Over it, the ball rolls out a little; away, it rolls home. */
+  const peek = (on: boolean) => {
+    const s = m.current
+    if (s.done || s.hand || (s.goal !== 0 && s.goal !== PEEK)) return
+    s.goal = on ? PEEK : 0
+    run()
+  }
+
   const letGo = () => {
     const s = m.current
     if (!s.hand) return
@@ -218,7 +230,14 @@ export function RollConfirm({
   }
 
   return (
-    <div ref={root} className="roll" data-done={confirmed || undefined} style={{ width: TRACK.w, height: TRACK.h }}>
+    <div
+      ref={root}
+      className="roll"
+      data-done={confirmed || undefined}
+      style={{ width: TRACK.w, height: TRACK.h }}
+      onPointerEnter={(event) => event.pointerType === 'mouse' && peek(true)}
+      onPointerLeave={() => peek(false)}
+    >
       <span className="roll-trail" />
       <span ref={words} className="roll-words" aria-hidden="true">
         {[...label].map((letter, i) => (
@@ -237,6 +256,8 @@ export function RollConfirm({
         onPointerMove={onPointerMove}
         onPointerUp={letGo}
         onPointerCancel={letGo}
+        onFocus={(event) => event.currentTarget.matches(':focus-visible') && peek(true)}
+        onBlur={() => peek(false)}
         onClick={onClick}
       >
         <svg viewBox="-26 -26 52 52" width={52} height={52} aria-hidden="true">

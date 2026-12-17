@@ -1,0 +1,212 @@
+/* ══ Toast stack ═══════════════════════════════════════════
+   ToastStack.tsx places every toast (transform, opacity,
+   z-index): closed, the older ones peek out behind the front
+   one; open, they line up above the button. */
+.toasts {
+  position: relative;
+  font-family: var(--cv-font, sans-serif);
+  color: var(--cv-text, #14181d);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.toasts-list {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 60px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* while open, the room the list takes still counts as the stack */
+.toasts-list[data-open]::before {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 210px;
+  content: '';
+}
+
+.toast {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 12px;
+  border-radius: 20px;
+  background: var(--cv-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--cv-edge, rgb(20 24 29 / 0.08)),
+    0 14px 30px -16px color-mix(in srgb, var(--cv-shade, #14181d) 42%, transparent);
+  cursor: grab;
+  outline: none;
+  touch-action: pan-y;
+  transform-origin: 50% 0;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform, opacity;
+}
+
+.toast:active {
+  cursor: grabbing;
+}
+
+.toast:focus-visible {
+  box-shadow:
+    0 0 0 1px var(--cv-edge, rgb(20 24 29 / 0.08)),
+    0 0 0 3px var(--cv-accent, #c8321a);
+}
+
+.toast-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--cv-well, #e3e6e9);
+  color: var(--cv-text, #14181d);
+}
+
+.toast-icon[data-good] {
+  background: color-mix(in srgb, var(--cv-good, #14784a) 16%, transparent);
+  color: var(--cv-good, #14784a);
+}
+
+.toast-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.toast-words strong,
+.toast-words span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toast-words strong {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.toast-words span {
+  color: var(--cv-faint, #5a636d);
+  font-size: 12.5px;
+}
+
+.toast-action {
+  flex: none;
+  padding: 6px 11px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--cv-text, #14181d);
+  color: var(--cv-page, #fff);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: scale 260ms cubic-bezier(0.34, 1.7, 0.64, 1);
+}
+
+.toast-action:active {
+  scale: 0.92;
+}
+
+.toast > * {
+  transition: opacity 220ms;
+}
+
+.toast[data-behind] > * {
+  opacity: 0;
+}
+
+/* a small round close button on the corner */
+.toast-close {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cv-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--cv-edge, rgb(20 24 29 / 0.08)),
+    0 4px 10px -4px color-mix(in srgb, var(--cv-shade, #14181d) 40%, transparent);
+  color: var(--cv-faint, #5a636d);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 160ms;
+}
+
+.toast:hover .toast-close,
+.toast:focus-within .toast-close {
+  opacity: 1;
+}
+
+.toast-close:hover {
+  color: var(--cv-text, #14181d);
+}
+
+@media (hover: none) {
+  .toast-close {
+    opacity: 1;
+  }
+}
+
+.toast-action:focus-visible,
+.toast-close:focus-visible,
+.toasts-add:focus-visible {
+  outline: 2px solid var(--cv-accent, #c8321a);
+  outline-offset: 2px;
+}
+
+.toasts-add {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px 10px 13px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--cv-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--cv-edge, rgb(20 24 29 / 0.08)),
+    0 8px 18px -10px color-mix(in srgb, var(--cv-shade, #14181d) 40%, transparent);
+  color: var(--cv-text, #14181d);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  translate: -50% 0;
+  transition: scale 300ms cubic-bezier(0.34, 1.7, 0.64, 1);
+}
+
+.toasts-add:active {
+  scale: 0.94;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast > *,
+  .toast-action,
+  .toasts-add,
+  .toast-close {
+    transition: none;
+  }
+}
