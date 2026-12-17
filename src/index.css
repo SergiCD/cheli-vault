@@ -18,9 +18,62 @@
   --color-ink: var(--cv-text);
   --color-muted: var(--cv-faint);
   --color-tile: var(--cv-tile);
+  --color-accent: var(--cv-accent);
   --radius-tile: 28px;
 }
 
 body {
   @apply bg-canvas font-sans text-ink antialiased;
+}
+
+/*
+ * The blueprint behind the hero: a 24px grid with a heavier line every 120px,
+ * centred, fading out at the edges. The lamp is the same grid in the accent
+ * colour, seen only through a circle around the pointer.
+ */
+.blueprint {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image:
+    radial-gradient(ellipse 72% 90% at 50% 30%, #000 35%, transparent 100%),
+    linear-gradient(to bottom, #000 55%, transparent);
+  mask-composite: intersect;
+}
+
+.blueprint-grid {
+  --minor: color-mix(in oklab, var(--cv-text) 7%, transparent);
+  --major: color-mix(in oklab, var(--cv-text) 14%, transparent);
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--major) 1px, transparent 1px),
+    linear-gradient(to right, var(--minor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--minor) 1px, transparent 1px);
+  background-size:
+    120px 120px,
+    120px 120px,
+    24px 24px,
+    24px 24px;
+  background-position: center top;
+}
+
+.blueprint-lamp {
+  --minor: color-mix(in oklab, var(--cv-accent) 50%, transparent);
+  --major: var(--cv-accent);
+  opacity: 0;
+  transition: opacity 500ms ease;
+  mask-image: radial-gradient(
+    circle var(--lamp-reach) at var(--lamp-x, 50%) var(--lamp-y, 50%),
+    #000 15%,
+    rgb(0 0 0 / 0.45) 50%,
+    transparent 100%
+  );
+}
+
+.blueprint[data-lit] .blueprint-lamp {
+  opacity: 1;
 }
