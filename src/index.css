@@ -24,3 +24,85 @@
 body {
   @apply bg-canvas font-sans text-ink antialiased;
 }
+
+/*
+ * The theme button. Its icon turns between a sun and a moon on a spring that
+ * overshoots a little; the button leans up on hover and gives under the finger.
+ */
+.theme-toggle {
+  transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (hover: hover) {
+  .theme-toggle:hover {
+    transform: translateY(-2px);
+  }
+
+  .theme-toggle:hover .theme-icon {
+    rotate: 20deg;
+  }
+}
+
+.theme-toggle:active {
+  transform: scale(0.9);
+  transition-duration: 120ms;
+}
+
+.theme-icon,
+.theme-disc,
+.theme-shadow,
+.theme-rays {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 650ms cubic-bezier(0.34, 1.5, 0.5, 1),
+    rotate 500ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 300ms ease;
+}
+
+.theme-icon {
+  transform-box: view-box;
+  transform: rotate(90deg);
+}
+
+.theme-disc {
+  transform: scale(0.5);
+}
+
+.theme-shadow {
+  transform: translate(14px, -12px);
+}
+
+.theme-icon[data-moon] {
+  transform: rotate(0deg);
+}
+
+.theme-icon[data-moon] .theme-disc {
+  transform: scale(0.85);
+}
+
+.theme-icon[data-moon] .theme-shadow {
+  transform: translate(6px, -5px);
+}
+
+.theme-icon[data-moon] .theme-rays {
+  transform: scale(0.4) rotate(-60deg);
+  opacity: 0;
+}
+
+/* The page under the spreading circle stays as it was, with no crossfade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle,
+  .theme-icon,
+  .theme-disc,
+  .theme-shadow,
+  .theme-rays {
+    transition: none;
+  }
+}
