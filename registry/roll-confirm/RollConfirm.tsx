@@ -6,7 +6,7 @@ import { arrives, arrow, notch, PAD, RADIUS, RUN, squash, TRACK, turnAt } from '
  * going round. It flattens the words as it goes over them, and if you let go
  * too soon it rolls back and they stand up again. At the end it hits the wall,
  * its arrow folds into a tick and the colour runs back along the track.
- * Under the pointer it already rolls a little way forward, leaning into the
+ * With the pointer on the track it already rolls a little way forward, leaning into the
  * words, to show which way to go.
  */
 
@@ -230,7 +230,14 @@ export function RollConfirm({
   }
 
   return (
-    <div ref={root} className="roll" data-done={confirmed || undefined} style={{ width: TRACK.w, height: TRACK.h }}>
+    <div
+      ref={root}
+      className="roll"
+      data-done={confirmed || undefined}
+      style={{ width: TRACK.w, height: TRACK.h }}
+      onPointerEnter={(event) => event.pointerType === 'mouse' && peek(true)}
+      onPointerLeave={() => peek(false)}
+    >
       <span className="roll-trail" />
       <span ref={words} className="roll-words" aria-hidden="true">
         {[...label].map((letter, i) => (
@@ -249,8 +256,6 @@ export function RollConfirm({
         onPointerMove={onPointerMove}
         onPointerUp={letGo}
         onPointerCancel={letGo}
-        onPointerEnter={(event) => event.pointerType === 'mouse' && peek(true)}
-        onPointerLeave={() => peek(false)}
         onFocus={(event) => event.currentTarget.matches(':focus-visible') && peek(true)}
         onBlur={() => peek(false)}
         onClick={onClick}
