@@ -13,13 +13,16 @@ import { drumsFor, holdPace, shorten, standAt } from './drum'
  * Drum counter: a number printed on drums, like the mileage of an old car,
  * between a minus and a plus. Press, or hold to speed up. Or put a finger on
  * any digit and roll its drum: the tens count in tens, the hundreds in
- * hundreds, and the rest carry. The whole thing rocks when you push a button.
+ * hundreds, and the rest carry. The whole thing rocks when you push a button,
+ * and resting on one it already leans that way, the next digit peeking in.
  */
 
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 /** Angle between two digits, and how far a finger moves to roll one past. */
 const FACE = 36
 const REACH = 44
+/** How much of the next digit peeks in when the pointer rests on a button, in faces. */
+const PEEK = 0.16
 
 interface DrumCounterProps {
   /** The number it starts on. */
@@ -86,6 +89,8 @@ export function DrumCounter({
     /** A held button: its timer, and whether the press already counted. */
     timer: 0,
     pressed: false,
+    /** The pointer rests on a button: the last drum shows a sliver of the next digit. */
+    lean: 0 as -1 | 0 | 1,
   })
 
   function paint() {
@@ -106,7 +111,7 @@ export function DrumCounter({
     const s = m.current
     // a fast, heavy wheel: 0 stops on its digit, 100 rocks over it
     const drag = 34 - set.current.bounce * 0.24
-    let moving = pull(s.rock, 0, 320, 13, dt)
+    let moving = pull(s.rock, s.lean * 0.6, 320, 13, dt)
     s.all.forEach((drum, place) => {
       if (s.held?.place === place) {
         pull(drum, s.held.at, 2200, 88, dt)
@@ -122,7 +127,9 @@ export function DrumCounter({
         drum.shown = drum.goal
         drum.at = shorten(drum.at, drum.goal)
       }
-      if (pull(drum, drum.goal, 300, drag, dt)) moving = true
+      const room = s.value + s.lean >= set.current.min && s.value + s.lean <= set.current.max
+      const peek = place === 0 && room && drum.goal === drum.shown ? s.lean * PEEK : 0
+      if (pull(drum, drum.goal + peek, 300, drag, dt)) moving = true
     })
     return moving
   }
@@ -231,6 +238,12 @@ export function DrumCounter({
 
   const letGo = () => window.clearTimeout(m.current.timer)
 
+  /** Resting on a button, the case leans that way and the next digit peeks in. */
+  const lean = (by: -1 | 0 | 1) => {
+    m.current.lean = by
+    wake()
+  }
+
   const click = (by: 1 | -1) => {
     // the press already counted on its way down; this is the keyboard
     if (m.current.pressed) m.current.pressed = false
@@ -301,7 +314,11 @@ export function DrumCounter({
         aria-label="Uno menos"
         data-sign="minus"
         onPointerDown={(event) => press(event, -1)}
-        onPointerLeave={letGo}
+        onPointerEnter={(event) => event.pointerType === 'mouse' && lean(-1)}
+        onPointerLeave={() => {
+          letGo()
+          lean(0)
+        }}
         onPointerCancel={letGo}
         onClick={() => click(-1)}
       />
@@ -349,7 +366,11 @@ export function DrumCounter({
         aria-label="Uno más"
         data-sign="plus"
         onPointerDown={(event) => press(event, 1)}
-        onPointerLeave={letGo}
+        onPointerEnter={(event) => event.pointerType === 'mouse' && lean(1)}
+        onPointerLeave={() => {
+          letGo()
+          lean(0)
+        }}
         onPointerCancel={letGo}
         onClick={() => click(1)}
       />
