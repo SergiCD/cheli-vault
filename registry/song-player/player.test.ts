@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cardAt, clock, coverAt, facing, glyph, partsAt, STAGE, wrap } from './player'
+import { BARS, cardAt, clock, coverAt, facing, glyph, partsAt, STAGE, waveform, wrap } from './player'
 
 describe('song player', () => {
   it.each([0, 0.5, 1])('keeps everything inside the card (open: %s)', (open) => {
@@ -10,6 +10,17 @@ describe('song player', () => {
     expect(cover.y + cover.size).toBeLessThan(card.h)
     expect(parts.line.x + parts.line.w).toBeLessThan(card.w)
     expect(parts.keys.x + parts.keys.apart + 15 * parts.keys.scale).toBeLessThan(card.w)
+  })
+
+  it('draws each song with its own steady waveform', () => {
+    const first = waveform(0)
+    expect(first).toHaveLength(BARS)
+    expect(waveform(0)).toEqual(first)
+    expect(waveform(1)).not.toEqual(first)
+    for (const bar of first) {
+      expect(bar).toBeGreaterThanOrEqual(0.3)
+      expect(bar).toBeLessThanOrEqual(1)
+    }
   })
 
   it('turns the cover one song every half turn', () => {
