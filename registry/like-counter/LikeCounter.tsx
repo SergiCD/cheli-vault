@@ -5,7 +5,8 @@ import { type CSSProperties, useEffect, useId, useRef, useState } from 'react'
  * more and leaves it sloshing; the presses add up in a little "+3" that floats
  * above and, when you stop, drops into the number and sends it rolling. Full,
  * the heart beats. Hold it (or press it when full) and it drains, taking back
- * what you gave.
+ * what you gave. Under the pointer it tips a little towards you and the ink
+ * sways and creeps up, as if the next pour were already on its way.
  */
 
 const HEART =
@@ -74,6 +75,8 @@ export function LikeCounter({ count = 1284, max = 5, label = 'Me gusta', onChang
     drops: Array.from({ length: DROPS }, () => ({ x: 0, y: 0, vx: 0, vy: 0, r: 0 })),
     next: 0,
     pressed: false,
+    /** The pointer is over it: it tips, and the ink creeps up a little. */
+    near: false,
     /** hidden → up (floating over the heart) → in (falling into the number) */
     badge: 'hidden' as 'hidden' | 'up' | 'in',
   })
@@ -150,9 +153,10 @@ export function LikeCounter({ count = 1284, max = 5, label = 'Me gusta', onChang
     // pressed, it squashes flat and wide; let go, it springs tall and settles
     let moving = run(s.wide, s.pressed ? 1.14 : 1, 420, 13)
     moving = run(s.tall, s.pressed ? 0.8 : 1, 420, 11) || moving
-    moving = run(s.turn, 0, 260, 9, 0.02) || moving
+    moving = run(s.turn, s.near ? -6 : 0, 260, 9, 0.02) || moving
     // the tip is narrow: the first pours rise a little more, so they show
-    moving = run(s.level, (given / max) ** 0.7, 120, 13) || moving
+    const hint = s.near && given < max ? 0.3 : 0
+    moving = run(s.level, ((given + hint) / max) ** 0.7, 120, 13) || moving
     moving = run(s.slosh, 0, 150, 4.2, 0.02) || moving
     moving = run(s.bump, 1, 380, 12) || moving
     s.time += dt
@@ -254,6 +258,18 @@ export function LikeCounter({ count = 1284, max = 5, label = 'Me gusta', onChang
     wake()
   }
 
+  /** Over it: it tips and sways; away, it settles back. */
+  const lean = (on: boolean) => {
+    const s = m.current
+    if (s.near === on) return
+    s.near = on
+    if (on && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      s.slosh.speed -= 22
+      s.ripple = Math.min(1.5, s.ripple + 0.4)
+    }
+    wake()
+  }
+
   const press = (down: boolean) => {
     if (m.current.pressed === down) return
     m.current.pressed = down
@@ -311,7 +327,13 @@ export function LikeCounter({ count = 1284, max = 5, label = 'Me gusta', onChang
       style={{ '--row': `${ROW}px` } as CSSProperties}
       onPointerDown={onPointerDown}
       onPointerUp={letGo}
-      onPointerLeave={letGo}
+      onPointerEnter={(event) => event.pointerType === 'mouse' && lean(true)}
+      onPointerLeave={() => {
+        letGo()
+        lean(false)
+      }}
+      onFocus={(event) => event.currentTarget.matches(':focus-visible') && lean(true)}
+      onBlur={() => lean(false)}
       onPointerCancel={letGo}
       onContextMenu={(event) => event.preventDefault()}
       onClick={() => {
