@@ -198,6 +198,29 @@
   border-radius: 50%;
   background: #ff5a4f;
   box-shadow: 0 0 0 4px rgb(255 90 79 / 0.18);
+  /* it beats while it records: the one thing here that moves on its own */
+  animation: live-beat 1.4s cubic-bezier(0.3, 0, 0.3, 1) infinite;
+}
+
+@keyframes live-beat {
+  0% {
+    scale: 1;
+    box-shadow:
+      0 0 0 0 rgb(255 90 79 / 0.5),
+      0 0 0 4px rgb(255 90 79 / 0.18);
+  }
+  14% {
+    scale: 1.16;
+  }
+  32% {
+    scale: 1;
+  }
+  70%,
+  100% {
+    box-shadow:
+      0 0 0 9px rgb(255 90 79 / 0),
+      0 0 0 4px rgb(255 90 79 / 0.18);
+  }
 }
 
 .live-big .live-dot {
@@ -257,5 +280,9 @@
   .live-button,
   .live-start button {
     transition: none;
+  }
+
+  .live-dot {
+    animation: none;
   }
 }
