@@ -2,6 +2,9 @@ import { type PointerEvent, useEffect, useLayoutEffect, useRef, useState } from 
 import { Hand, Mic, MicOff, Phone } from 'lucide-react'
 import { bubble, DOOR, gather, jostle, loudest, places, SIZE } from './bubbles'
 
+/** How far the others lean apart before you join, from 0 (not at all) to 1 (your seat). */
+const PEEK = 0.3
+
 /*
  * Join call: the people in the call sit in a row, and whoever talks swells with
  * their voice, nudging the ones beside them. Press the button and you come out
@@ -120,6 +123,20 @@ export function JoinCall({
       if (i < people.length) b.home = chairs.others[i]
     })
     return chairs.you
+  }
+
+  /** About to join: the others lean apart a little, where you will sit. */
+  function peek(on: boolean) {
+    const s = m.current
+    if (s.joined) return
+    const from = places(people.length, false).others
+    const to = places(people.length, true).others
+    s.all.forEach((b, i) => {
+      if (i >= people.length) return
+      const k = on ? PEEK : 0
+      b.home = { x: from[i].x + (to[i].x - from[i].x) * k, y: from[i].y }
+    })
+    settle()
   }
 
   function join() {
@@ -272,6 +289,10 @@ export function JoinCall({
           className="call-main"
           aria-label={joined ? 'Salir' : 'Unirse'}
           onClick={joined ? leave : join}
+          onPointerEnter={(event) => event.pointerType !== 'touch' && peek(true)}
+          onPointerLeave={() => peek(false)}
+          onFocus={(event) => event.currentTarget.matches(':focus-visible') && peek(true)}
+          onBlur={() => peek(false)}
         >
           <Phone size={21} fill="currentColor" strokeWidth={0} />
           <span>Unirse</span>
