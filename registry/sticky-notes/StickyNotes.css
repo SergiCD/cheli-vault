@@ -1,7 +1,16 @@
 /* ══ Sticky notes ══════════════════════════════════════════
    StickyNotes.tsx places, tilts and lifts every note
    (transform) and sets how high it is (--lift, 0 to 1): the
-   higher, the softer and wider its shadow. */
+   higher, the softer and wider its shadow. Here: the paper.
+   It is glued along the top, so the bottom corner is free and
+   curls (--peel); under the pointer it peels up a little more,
+   ready to be taken. The light comes from above, on the left. */
+
+@property --peel {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0.35;
+}
 /* the five hues of the chart, all of the same weight */
 .notes {
   --c1: var(--cv-chart-1, #90ca00);
@@ -38,14 +47,22 @@
   top: 0;
   left: 0;
   box-sizing: border-box;
-  padding: 14px 14px 12px;
-  border-radius: 4px 4px 14px 4px;
-  background: linear-gradient(160deg, transparent 62%, rgb(0 0 0 / 0.045)), var(--paper);
+  --peel: 0.35;
+  --curl: calc(var(--peel) * 22px);
+  padding: 16px 14px 12px;
+  border-radius: 2px;
+  background:
+    /* the glue line: a flat, slightly duller band along the top */
+    linear-gradient(to bottom, rgb(0 0 0 / 0.035) 0 20px, transparent 21px),
+    /* the free part bends a little towards the light */
+    linear-gradient(168deg, transparent 40%, rgb(0 0 0 / 0.05) 100%),
+    /* the corner that curled up leaves the board showing */
+    linear-gradient(-45deg, transparent var(--curl), var(--paper) calc(var(--curl) + 0.6px));
   box-shadow:
-    0 0 0 0.5px rgb(0 0 0 / 0.06),
-    0 calc(2px + var(--lift, 0) * 16px) calc(4px + var(--lift, 0) * 26px) calc(var(--lift, 0) * -6px)
-      rgb(0 0 0 / calc(0.18 + var(--lift, 0) * 0.08));
-  color: #14181d;
+    /* glued along the top: the shadow lives under the loose bottom */ 1px
+    calc(3px + var(--lift, 0) * 16px) calc(3px + var(--lift, 0) * 26px) calc(-1px - var(--lift, 0) * 6px)
+    rgb(0 0 0 / calc(0.2 + var(--lift, 0) * 0.08));
+  color: color-mix(in srgb, #14181d 88%, var(--paper));
   cursor: grab;
   outline: none;
   touch-action: none;
@@ -53,13 +70,47 @@
 }
 
 .note[data-held] {
+  --peel: 0.75;
   cursor: grabbing;
+}
+
+/* the curled corner: the back of the paper, folded over */
+.note::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--curl);
+  height: var(--curl);
+  border-top-left-radius: 3px;
+  background: linear-gradient(
+    to bottom right,
+    color-mix(in srgb, var(--paper) 84%, #fff) 0%,
+    color-mix(in srgb, var(--paper) 90%, #000) 50%,
+    transparent 50%
+  );
+  filter: drop-shadow(-1px -1px 1.5px rgb(0 0 0 / 0.16));
+  pointer-events: none;
+}
+
+.note {
+  transition: --peel 460ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* under the pointer the corner peels up, ready to be taken */
+@media (hover: hover) {
+  .note:hover {
+    --peel: 1;
+  }
+}
+
+.note:focus-visible {
+  --peel: 1;
 }
 
 .note:focus-visible {
   box-shadow:
-    0 0 0 0.5px rgb(0 0 0 / 0.06),
-    0 2px 4px rgb(0 0 0 / 0.18),
+    1px 3px 3px -1px rgb(0 0 0 / 0.2),
     0 0 0 3px var(--cv-accent, #c8321a);
 }
 
@@ -72,30 +123,36 @@
 }
 
 .notes[data-color] .note[data-hue='1'] {
-  --paper: color-mix(in srgb, var(--c1) 42%, #fffef6);
+  --paper: color-mix(in srgb, var(--c1) 30%, #fffef6);
 }
 
 .notes[data-color] .note[data-hue='2'] {
-  --paper: color-mix(in srgb, var(--c2) 30%, #fffef6);
+  --paper: color-mix(in srgb, var(--c2) 22%, #fffef6);
 }
 
 .notes[data-color] .note[data-hue='3'] {
-  --paper: color-mix(in srgb, var(--c3) 26%, #fffef6);
+  --paper: color-mix(in srgb, var(--c3) 20%, #fffef6);
 }
 
 .notes[data-color] .note[data-hue='4'] {
-  --paper: color-mix(in srgb, var(--c4) 30%, #fffef6);
+  --paper: color-mix(in srgb, var(--c4) 24%, #fffef6);
 }
 
 .notes[data-color] .note[data-hue='5'] {
-  --paper: color-mix(in srgb, var(--c5) 28%, #fffef6);
+  --paper: color-mix(in srgb, var(--c5) 22%, #fffef6);
 }
 
 .note p {
   margin: 0;
   font-size: 14.5px;
-  font-weight: 500;
+  font-weight: 450;
   line-height: 1.32;
   letter-spacing: -0.01em;
   text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note {
+    transition: none;
+  }
 }
