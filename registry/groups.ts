@@ -51,6 +51,7 @@ export const GROUPS = [
       'dock',
       'live-pill',
       'toast-stack',
+      'sticky-notes',
       'color-palette',
       'crumple-delete',
       'pill-accordion',
