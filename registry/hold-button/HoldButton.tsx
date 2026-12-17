@@ -7,7 +7,8 @@ import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from
  * plays a small sequence: the words blur away, the pill collapses into a
  * circle, a check draws itself with a pop, then the pill opens again with
  * the done message beside the check. After a moment it all unwinds. Space
- * and Enter hold it too.
+ * and Enter hold it too. Under the mouse, a drop of the colour already
+ * waits beneath the pointer, to say where the bloom will start.
  */
 
 type Tone = 'ink' | 'danger'
@@ -170,6 +171,12 @@ export function HoldButton({
         }
         const box = event.currentTarget.getBoundingClientRect()
         start(event.clientX - box.left, event.clientY - box.top)
+      }}
+      onPointerMove={(event) => {
+        if (event.pointerType !== 'mouse' || state.current.holding) return
+        const box = event.currentTarget.getBoundingClientRect()
+        event.currentTarget.style.setProperty('--ox', `${event.clientX - box.left}px`)
+        event.currentTarget.style.setProperty('--oy', `${event.clientY - box.top}px`)
       }}
       onPointerUp={stop}
       onPointerCancel={stop}
