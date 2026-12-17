@@ -49,6 +49,7 @@ export const GROUPS = [
       'song-player',
       'join-call',
       'dock',
+      'live-pill',
       'color-palette',
       'crumple-delete',
       'pill-accordion',
