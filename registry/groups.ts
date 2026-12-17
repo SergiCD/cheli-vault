@@ -50,6 +50,7 @@ export const GROUPS = [
       'join-call',
       'dock',
       'live-pill',
+      'toast-stack',
       'color-palette',
       'crumple-delete',
       'pill-accordion',
