@@ -1,5 +1,6 @@
 import { Link, createFileRoute, useRouter } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
+import { Blueprint } from '@/components/Blueprint'
 import { Brand } from '@/components/Brand'
 import { ComponentCard } from '@/components/ComponentCard'
 import { Headline } from '@/components/Headline'
@@ -29,20 +30,22 @@ function Home() {
   useEffect(() => router.subscribe('onBeforeNavigate', () => setQuery('')), [router])
 
   return (
-    <main className="px-3 pt-4 pb-3 sm:px-5 sm:pt-6 sm:pb-5">
-      <header className="px-2 pb-12 sm:pb-16">
+    <main>
+      <header className="relative isolate px-5 pt-4 pb-14 sm:px-7 sm:pt-6 sm:pb-20">
+        <Blueprint />
         <Brand />
-        <div className="-mx-2 overflow-x-clip px-2 pt-12 sm:pt-20">
-          <Headline />
-        </div>
 
-        <div className="mt-8 flex flex-col gap-8 sm:mt-10 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
-          <p className="max-w-[34rem] text-lg text-pretty text-muted">
+        <div className="mx-auto flex max-w-6xl flex-col items-center pt-16 text-center sm:pt-24">
+          <div className="w-full overflow-x-clip">
+            <Headline />
+          </div>
+
+          <p className="mt-8 max-w-[36rem] text-lg text-pretty text-muted sm:mt-10">
             Piezas hechas a mano con React y TypeScript. Pruébalas aquí mismo, ajústalas a tu gusto y copia el código.
             Sin librerías de animación, en claro y oscuro, con ratón, táctil y teclado.
           </p>
 
-          <div role="search" className="w-full shrink-0 lg:max-w-sm">
+          <div role="search" className="mt-8 w-full max-w-md sm:mt-10">
             <label htmlFor="component-search" className="sr-only">
               Buscar componentes
             </label>
@@ -54,56 +57,58 @@ function Home() {
               placeholder={`Buscar entre ${components.length} componentes…`}
               autoComplete="off"
               spellCheck={false}
-              className="w-full rounded-full bg-tile px-6 py-4 placeholder:text-muted focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:outline-none"
+              className="w-full rounded-full bg-tile px-6 py-4 text-center placeholder:text-muted focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:outline-none"
             />
           </div>
-        </div>
 
-        {/* The sections while you browse; how many match while you search. */}
-        <div className="mt-8 flex min-h-10 items-center sm:mt-10">
-          <p className={searching ? 'text-muted' : 'sr-only'} aria-live="polite">
-            {searching && resultsLabel(results.length, query)}
-          </p>
-          {!searching && (
-            <nav aria-label="Secciones">
-              <ul className="flex flex-wrap gap-2">
-                {groups.map((group) => (
-                  <li key={group.id}>
-                    <Link
-                      to="/"
-                      hash={`group-${group.id}`}
-                      hashScrollIntoView={glide}
-                      className="flex items-baseline gap-2 rounded-full bg-tile px-4 py-2 font-medium transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:outline-none"
-                    >
-                      {group.title}
-                      <span className="text-sm font-normal text-muted tabular-nums">{group.components.length}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
+          {/* The sections while you browse; how many match while you search. */}
+          <div className="mt-6 flex min-h-10 items-center justify-center">
+            <p className={searching ? 'text-muted' : 'sr-only'} aria-live="polite">
+              {searching && resultsLabel(results.length, query)}
+            </p>
+            {!searching && (
+              <nav aria-label="Secciones">
+                <ul className="flex flex-wrap justify-center gap-2">
+                  {groups.map((group) => (
+                    <li key={group.id}>
+                      <Link
+                        to="/"
+                        hash={`group-${group.id}`}
+                        hashScrollIntoView={glide}
+                        className="flex items-baseline gap-2 rounded-full bg-tile px-4 py-2 font-medium transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:outline-none"
+                      >
+                        {group.title}
+                        <span className="text-sm font-normal text-muted tabular-nums">{group.components.length}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+          </div>
         </div>
       </header>
 
-      {searching ? (
-        results.length > 0 && <Wall items={results} />
-      ) : (
-        <div className="flex flex-col gap-12 sm:gap-16">
-          {groups.map((group) => (
-            <section key={group.id} aria-labelledby={`group-${group.id}`}>
-              <h2
-                id={`group-${group.id}`}
-                className="flex scroll-mt-5 items-baseline gap-3 px-2 pb-4 text-xl font-semibold tracking-tight"
-              >
-                {group.title}
-                <span className="text-sm font-normal text-muted tabular-nums">{group.components.length}</span>
-              </h2>
-              <Wall items={group.components} />
-            </section>
-          ))}
-        </div>
-      )}
+      <div className="px-3 pb-3 sm:px-5 sm:pb-5">
+        {searching ? (
+          results.length > 0 && <Wall items={results} />
+        ) : (
+          <div className="flex flex-col gap-12 sm:gap-16">
+            {groups.map((group) => (
+              <section key={group.id} aria-labelledby={`group-${group.id}`}>
+                <h2
+                  id={`group-${group.id}`}
+                  className="flex scroll-mt-5 items-baseline gap-3 px-2 pb-4 text-xl font-semibold tracking-tight"
+                >
+                  {group.title}
+                  <span className="text-sm font-normal text-muted tabular-nums">{group.components.length}</span>
+                </h2>
+                <Wall items={group.components} />
+              </section>
+            ))}
+          </div>
+        )}
+      </div>
     </main>
   )
 }

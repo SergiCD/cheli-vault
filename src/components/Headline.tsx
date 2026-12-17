@@ -44,7 +44,7 @@ export function Headline() {
   }, [])
 
   return (
-    <h1 className="max-w-[14em] text-[clamp(2.5rem,6.4vw,6rem)] leading-[1.02] font-semibold tracking-[-0.045em] text-balance">
+    <h1 className="mx-auto max-w-[11em] text-[clamp(2.75rem,8.6vw,8.75rem)] leading-[0.98] font-semibold tracking-[-0.05em] text-balance">
       <span className="sr-only">Componentes de React que pesan, rebotan y se estiran.</span>
       <span ref={line} aria-hidden="true" className="select-none">
         {WORDS.map((word) => (
