@@ -45,8 +45,12 @@
   height: 64px;
   overflow: hidden;
   border-radius: var(--corner);
+  /* a well pressed into the surface: shade under the top edge, a lit lip below */
   background: var(--cv-well, #e3e6e9);
-  box-shadow: inset 0 0 0 1px var(--cv-edge, rgb(20 24 29 / 0.08));
+  box-shadow:
+    inset 0 2px 4px -1px rgb(0 0 0 / 0.16),
+    inset 0 0 0 1px var(--cv-edge, rgb(20 24 29 / 0.08)),
+    0 1px 0 color-mix(in srgb, var(--cv-raised, #fff) 55%, transparent);
   color: var(--cv-text, #14181d);
   font-size: 28px;
   font-weight: 600;
@@ -63,8 +67,20 @@
 .otp-box[data-active] {
   background: var(--cv-page, #fff);
   box-shadow:
+    inset 0 3px 6px -2px rgb(0 0 0 / 0.2),
     inset 0 0 0 1.5px var(--cv-text, #14181d),
-    0 6px 18px -8px color-mix(in srgb, var(--cv-shade, #14181d) 35%, transparent);
+    0 1px 0 color-mix(in srgb, var(--cv-raised, #fff) 55%, transparent);
+}
+
+/* before the click, the next well deepens a little under the mouse */
+@media (hover: hover) {
+  .otp[data-phase='typing']:not([data-focused]):hover .otp-box[data-next] {
+    background: color-mix(in srgb, var(--cv-well, #e3e6e9) 70%, var(--cv-page, #fff));
+    box-shadow:
+      inset 0 3px 6px -2px rgb(0 0 0 / 0.2),
+      inset 0 0 0 1px color-mix(in srgb, var(--cv-text, #14181d) 30%, transparent),
+      0 1px 0 color-mix(in srgb, var(--cv-raised, #fff) 55%, transparent);
+  }
 }
 
 .otp-digit {
@@ -85,6 +101,19 @@
   border-radius: 1px;
   background: var(--cv-text, #14181d);
   animation: otp-blink 1s steps(1) infinite;
+  transition: opacity 200ms;
+}
+
+/* unfocused, the caret only shows faintly, and steady, under the mouse */
+.otp:not([data-focused]) .otp-caret {
+  opacity: 0;
+  animation: none;
+}
+
+@media (hover: hover) {
+  .otp:not([data-focused]):hover .otp-caret {
+    opacity: 0.35;
+  }
 }
 
 @keyframes otp-blink {

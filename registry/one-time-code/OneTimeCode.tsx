@@ -2,7 +2,8 @@ import { type CSSProperties, useEffect, useRef, useState } from 'react'
 
 /*
  * One-time code: a row of boxes for a code sent by SMS or email. Digits pop
- * into place and a caret blinks in the next box. When the row is full a light
+ * into small wells pressed into the surface and a caret blinks in the next
+ * one; under the mouse, before you click, a faint caret already waits there. When the row is full a light
  * sweeps across while it checks; a right code folds the boxes into the middle
  * and they melt into a small "Verificado" pill, which then lets go again; a
  * wrong one shakes and wipes itself from the end.
@@ -77,12 +78,14 @@ export function OneTimeCode({ length = 4, code = '2468', corner = 14, onAccept, 
   }
 
   const slots = Array.from({ length }, (_, i) => value[i] ?? '')
-  const active = focused && phase === 'typing' ? Math.min(value.length, length - 1) : -1
+  const next = phase === 'typing' ? Math.min(value.length, length - 1) : -1
+  const active = focused ? next : -1
 
   return (
     <div
       className={['otp', className].filter(Boolean).join(' ')}
       data-phase={phase}
+      data-focused={focused || undefined}
       style={{ '--corner': `${corner}px`, '--count': length } as CSSProperties}
       onClick={() => (phase === 'right' ? reset() : input.current?.focus())}
     >
@@ -108,6 +111,7 @@ export function OneTimeCode({ length = 4, code = '2468', corner = 14, onAccept, 
             className="otp-box"
             data-filled={digit !== '' || undefined}
             data-active={i === active || undefined}
+            data-next={i === next || undefined}
             style={{ '--i': i, '--from-mid': i - (length - 1) / 2 } as CSSProperties}
           >
             {digit !== '' && (
@@ -116,7 +120,7 @@ export function OneTimeCode({ length = 4, code = '2468', corner = 14, onAccept, 
                 {digit}
               </span>
             )}
-            {i === active && digit === '' && <span className="otp-caret" />}
+            {i === next && digit === '' && <span className="otp-caret" />}
           </span>
         ))}
       </div>
