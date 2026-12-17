@@ -6,7 +6,8 @@ import { goo, swell } from './goo'
  * next step it shrinks to a bead, its front leaps ahead and its tail lets go
  * late, like honey, and it swells again where it lands. The line fills behind
  * it, every step it crosses takes a knock, and its icon wakes up and does its
- * little thing. At the last one, all of it turns green.
+ * little thing. At the last one, all of it turns green. Point at another
+ * step and the drop already stretches towards it, its tail still at home.
  */
 
 const W = 312
@@ -17,6 +18,8 @@ const EDGE = 30
 const DROP = 27
 const LEFT = 20
 const BEAD = 9
+/** How far the drop reaches towards a step the pointer is on, in pixels. */
+const LEAN = 12
 
 export interface TrackerStep {
   title: string
@@ -124,6 +127,8 @@ export function ProgressTracker({ steps = ORDER, step = 1, interactive = true, o
     /** Per step: how much of the drop is resting there. */
     home: steps.map((_, i) => spring(i === at ? 1 : 0)),
     on: steps.map((_, i) => i <= at),
+    /** Which way the drop leans: towards the step under the pointer. */
+    lean: 0,
   })
 
   function paint() {
@@ -186,10 +191,10 @@ export function ProgressTracker({ steps = ORDER, step = 1, interactive = true, o
       p.speed = 0
       return false
     }
-    let moving = run(s.head, x, 150, 14.5, 0.04)
-    // the tail is held a moment, then snaps after the front
+    let moving = run(s.head, x + s.lean * LEAN, s.lean ? 260 : 150, s.lean ? 16 : 14.5, 0.04)
+    // the tail is held a moment, then snaps after the front; leaning, it stays home
     const hold = clamp(1 - (Math.abs(s.head.at - s.tail.at) - 30) / 60)
-    moving = run(s.tail, s.head.at, 210 - hold * 130, 21, 0.04) || moving
+    moving = run(s.tail, s.lean ? x : s.head.at, 210 - hold * 130, 21, 0.04) || moving
     for (let i = 0; i < s.on.length; i++) {
       // the first step never goes out, however far the drop bounces back
       const reached = i === 0 || s.head.at > xOf(i) - 22
@@ -221,8 +226,15 @@ export function ProgressTracker({ steps = ORDER, step = 1, interactive = true, o
     }
   }, [])
 
+  /** Towards step `i`, or back home with null. */
+  const lean = (i: number | null) => {
+    m.current.lean = i === null ? 0 : Math.sign(i - goal.current.at)
+    wake()
+  }
+
   const go = (to: number) => {
     const next = clamp(to, 0, last)
+    m.current.lean = 0
     if (next === at) return
     setAt(next)
     onStep?.(next + 1)
@@ -282,6 +294,8 @@ export function ProgressTracker({ steps = ORDER, step = 1, interactive = true, o
                 aria-current={i === at ? 'step' : undefined}
                 disabled={!interactive}
                 onClick={() => go(i)}
+                onPointerEnter={(event) => event.pointerType === 'mouse' && lean(i)}
+                onPointerLeave={() => lean(null)}
               >
                 <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
                   {item.icon}
