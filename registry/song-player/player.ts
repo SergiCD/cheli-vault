@@ -18,6 +18,24 @@ export function pull(s: Spring, goal: number, stiff: number, drag: number, dt: n
 
 const mix = (small: number, big: number, open: number) => small + (big - small) * open
 
+/** How many bars the line turns into while the song plays. */
+export const BARS = 32
+
+/**
+ * The shape of a song as bars from 0.3 to 1: always the same for the same
+ * song, quieter at the start and the end like a real track.
+ */
+export function waveform(song: number, count = BARS) {
+  return Array.from({ length: count }, (_, k) => {
+    const noise = Math.sin((k + 1) * 12.9898 + (song + 1) * 78.233) * 43758.5453
+    const fade = Math.sin(((k + 0.5) / count) * Math.PI) ** 0.4
+    return 0.3 + 0.7 * (noise - Math.floor(noise)) * fade
+  })
+}
+
+/** How tall the bars may grow, in pixels: modest in the small player. */
+export const waveHeight = (open: number) => mix(13, 22, open)
+
 /** The card, centred on the stage. */
 export function cardAt(open: number) {
   const [w, h] = [mix(320, 264, open), mix(84, 412, open)]

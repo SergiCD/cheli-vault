@@ -1,11 +1,27 @@
 import { type KeyboardEvent, type PointerEvent, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { SkipBack, SkipForward } from 'lucide-react'
-import { cardAt, clock, coverAt, facing, glyph, partsAt, pull, type Spring, STAGE, wrap } from './player'
+import {
+  BARS,
+  cardAt,
+  clock,
+  coverAt,
+  facing,
+  glyph,
+  partsAt,
+  pull,
+  type Spring,
+  STAGE,
+  waveform,
+  waveHeight,
+  wrap,
+} from './player'
 
 /*
  * Song player: a small player with everything at hand. Press the cover and it
  * grows until it is the player, and the rest moves out of its way. The songs
- * live on the sides of the cover: changing song turns it over.
+ * live on the sides of the cover: changing song turns it over. While it
+ * plays, the line under the title opens into the song's waveform, and the bars
+ * move with it; paused, they close back into a plain line.
  */
 
 export interface Song {
@@ -37,6 +53,7 @@ export function SongPlayer({ songs, big = false, volume = 70, onChange }: SongPl
   const cover = useRef<HTMLButtonElement>(null)
   const words = useRef<HTMLDivElement>(null)
   const line = useRef<HTMLDivElement>(null)
+  const wave = useRef<HTMLElement>(null)
   const times = useRef<HTMLSpanElement>(null)
   const keys = useRef<HTMLDivElement>(null)
   const icon = useRef<SVGPathElement>(null)
@@ -60,6 +77,9 @@ export function SongPlayer({ songs, big = false, volume = 70, onChange }: SongPl
     lift: spring(0),
     icon: spring(0),
     nudge: spring(0),
+    /** 0 is the plain line, 1 the full waveform. */
+    wave: spring(0),
+    still: false,
   })
 
   function paint() {
@@ -79,6 +99,18 @@ export function SongPlayer({ songs, big = false, volume = 70, onChange }: SongPl
     line.current.style.width = `${at.line.w.toFixed(2)}px`
     line.current.style.setProperty('--done', (s.time / length).toFixed(4))
     line.current.style.setProperty('--open', Math.max(0, Math.min(1, s.parts.at * 2 - 1)).toFixed(3))
+    line.current.style.setProperty('--wave', Math.max(0, s.wave.at).toFixed(3))
+    if (wave.current) {
+      const shape = waveform(s.index)
+      const tall = waveHeight(s.parts.at) - 6
+      const done = s.time / length
+      Array.from(wave.current.children as HTMLCollectionOf<HTMLElement>).forEach((bar, k) => {
+        // each bar breathes at its own pace while the song plays
+        const live = s.still ? 1 : 0.62 + 0.38 * Math.sin(s.time * (6.3 + (k % 5) * 1.1) + k * 1.7)
+        bar.style.height = `${(6 + Math.max(0, s.wave.at) * tall * shape[k] * live).toFixed(2)}px`
+        bar.toggleAttribute('data-on', (k + 0.5) / BARS <= done)
+      })
+    }
     if (times.current && times.current.textContent !== clock(s.time)) {
       times.current.textContent = clock(s.time)
       line.current.setAttribute('aria-valuenow', String(Math.round(s.time)))
@@ -98,6 +130,7 @@ export function SongPlayer({ songs, big = false, volume = 70, onChange }: SongPl
     const s = m.current
     if (s.raf) return
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    s.still = still
     s.last = 0
     const tick = (now: number) => {
       const step = s.last ? Math.min(0.05, (now - s.last) / 1000) : 1 / 60
@@ -117,6 +150,7 @@ export function SongPlayer({ songs, big = false, volume = 70, onChange }: SongPl
           [s.lift, +s.playing, 260, 15],
           [s.icon, +s.playing, 420, 30],
           [s.nudge, 0, 520, 20],
+          [s.wave, +s.playing, 150, 13],
         ] as const
         moving = pull(s.turn, s.side * 180, 95, 14, dt, 0.1)
         for (const [it, goal, stiff, drag] of goals) {
@@ -270,7 +304,11 @@ export function SongPlayer({ songs, big = false, volume = 70, onChange }: SongPl
           onPointerCancel={letGo}
           onKeyDown={onKeyDown}
         >
-          <i />
+          <i ref={wave}>
+            {Array.from({ length: BARS }, (_, k) => (
+              <b key={k} />
+            ))}
+          </i>
           <span ref={times}>0:00</span>
           <span>{clock(song.length)}</span>
         </div>
