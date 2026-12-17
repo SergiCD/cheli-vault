@@ -40,6 +40,5 @@ Imports use `@/…` for `src/` and `@registry/…` for the library.
 
 ## Components from other authors
 
-A component adapted from someone else's work (for example a free block from
-bencho.dev) keeps its original licence, and its `meta.ts` names the author,
+A component adapted from someone else's work keeps its original licence, and its `meta.ts` names the author,
 the source and the licence. Paid or unclear-licence components are not added.
