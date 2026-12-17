@@ -95,18 +95,51 @@
   }
 }
 
+/* one caret for the whole row: it glides to the next well on a spring */
 .otp-caret {
+  position: absolute;
+  top: 18px;
+  left: calc(var(--box-w) / 2 - 1px);
   width: 2px;
   height: 28px;
+  transform: translateX(calc(var(--at) * (var(--box-w) + var(--gap))));
+  transition:
+    transform 340ms cubic-bezier(0.34, 1.4, 0.64, 1),
+    opacity 200ms;
+}
+
+/* it ducks to a dot as it leaves, stretches past its height as it lands,
+   and only starts blinking once it has settled */
+.otp-caret-bar {
+  display: block;
+  height: 100%;
   border-radius: 1px;
   background: var(--cv-text, #14181d);
-  animation: otp-blink 1s steps(1) infinite;
-  transition: opacity 200ms;
+  animation:
+    otp-hop 380ms cubic-bezier(0.3, 0, 0.2, 1),
+    otp-blink 1s steps(1) 600ms infinite;
+}
+
+@keyframes otp-hop {
+  0% {
+    scale: 1 0.2;
+    opacity: 0.5;
+  }
+  55% {
+    scale: 1 1.25;
+    opacity: 1;
+  }
+  100% {
+    scale: 1 1;
+  }
 }
 
 /* unfocused, the caret only shows faintly, and steady, under the mouse */
 .otp:not([data-focused]) .otp-caret {
   opacity: 0;
+}
+
+.otp:not([data-focused]) .otp-caret-bar {
   animation: none;
 }
 

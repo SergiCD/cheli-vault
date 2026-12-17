@@ -3,7 +3,9 @@ import { type CSSProperties, useEffect, useRef, useState } from 'react'
 /*
  * One-time code: a row of boxes for a code sent by SMS or email. Digits pop
  * into small wells pressed into the surface and a caret blinks in the next
- * one; under the mouse, before you click, a faint caret already waits there. When the row is full a light
+ * one. The caret is a single bar that hops from well to well as you type,
+ * ducking as it leaves and stretching as it lands; under the mouse, before you
+ * click, it already waits faintly in the next well. When the row is full a light
  * sweeps across while it checks; a right code folds the boxes into the middle
  * and they melt into a small "Verificado" pill, which then lets go again; a
  * wrong one shakes and wipes itself from the end.
@@ -120,9 +122,14 @@ export function OneTimeCode({ length = 4, code = '2468', corner = 14, onAccept, 
                 {digit}
               </span>
             )}
-            {i === next && digit === '' && <span className="otp-caret" />}
           </span>
         ))}
+        {next >= 0 && slots[next] === '' && (
+          <span className="otp-caret" style={{ '--at': next } as CSSProperties}>
+            {/* keyed by the well, so every hop plays the landing again */}
+            <span key={next} className="otp-caret-bar" />
+          </span>
+        )}
       </div>
       <span className="otp-pill" aria-hidden="true">
         <svg viewBox="0 0 24 24">
