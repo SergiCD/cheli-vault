@@ -1,5 +1,6 @@
 // What the ghost offers: the rest of a known address that starts with what
-// you typed, and once there is an "@", the rest of a common domain.
+// you typed, and once there is an "@", the rest of a common domain. With
+// nothing typed yet, every contact, whole: the drum starts full.
 
 export const CONTACTS = [
   'yolanda@cheli.studio',
@@ -7,6 +8,14 @@ export const CONTACTS = [
   'samuel.ortiz@estudio.es',
   'sergi@cheli.studio',
 ]
+
+/** Who is behind each known address, for the drum under the field. */
+export const NAMES: Readonly<Record<string, string>> = {
+  'yolanda@cheli.studio': 'Yolanda Ruiz',
+  'sara.molina@gmail.com': 'Sara Molina',
+  'samuel.ortiz@estudio.es': 'Samuel Ortiz',
+  'sergi@cheli.studio': 'Sergi Cantero',
+}
 
 export const DOMAINS = ['gmail.com', 'hotmail.com', 'outlook.com', 'icloud.com', 'yahoo.es']
 
@@ -16,6 +25,7 @@ export const DOMAINS = ['gmail.com', 'hotmail.com', 'outlook.com', 'icloud.com',
  * empty, and never twice.
  */
 export function endings(typed: string, contacts = CONTACTS, domains = DOMAINS): string[] {
+  if (!typed) return [...contacts]
   if (!typed.trim()) return []
   const lower = typed.toLowerCase()
   const out = contacts.filter((c) => c.toLowerCase().startsWith(lower)).map((c) => c.slice(typed.length))
@@ -27,10 +37,14 @@ export function endings(typed: string, contacts = CONTACTS, domains = DOMAINS): 
   return [...new Set(out)].filter(Boolean)
 }
 
-/** The next ending after `index` in either direction, going round. */
-export function cycle(index: number, count: number, step: 1 | -1): number {
-  if (count === 0) return 0
-  return (index + step + count) % count
+/** The next ending in either direction; the drum stops at both ends. */
+export function step(index: number, count: number, by: 1 | -1): number {
+  return Math.min(Math.max(0, count - 1), Math.max(0, index + by))
+}
+
+/** "Sara Molina" for a known address; for any other, the part before the "@". */
+export function nameOf(address: string, names: Readonly<Record<string, string>> = NAMES): string {
+  return names[address.toLowerCase()] ?? address.split('@')[0]
 }
 
 /**
