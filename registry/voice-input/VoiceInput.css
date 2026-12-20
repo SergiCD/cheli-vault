@@ -1,8 +1,8 @@
 /* ══ Voice input ═══════════════════════════════════════════
-   Colours come from registry/tokens.css, so it follows the
-   light and dark themes. The recording is the field inverted:
-   ink ground, page-coloured bars. The flood's clip-path, the
-   strip's drag and --away (how far the words have gone) are
+   A chat card. Colours come from registry/tokens.css, so it
+   follows the light and dark themes. The recording is a dark
+   strip with lime bars in both themes. The flood's clip-path,
+   the strip's drag and --away (how far the words have gone) are
    painted from the TSX. */
 @property --p {
   syntax: '<number>';
@@ -11,34 +11,166 @@
 }
 
 .voice {
+  --strip: #121518;
+  --lime: var(--cv-chart-1, #90ca00);
+  box-sizing: border-box;
+  width: 340px;
+  /* the preview tile sizes itself to its content, so cap against the screen */
+  max-width: calc(100vw - 56px);
+  padding: 14px 14px 14px;
+  border-radius: 28px;
+  background: var(--cv-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--cv-edge, rgb(20 24 29 / 0.08)),
+    0 22px 44px -24px color-mix(in srgb, var(--cv-shade, #14181d) 34%, transparent);
+  color: var(--cv-text, #14181d);
+  font-family: var(--cv-font, sans-serif);
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* who the chat is with */
+.voice-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 4px 12px;
+}
+
+.voice-face {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--cv-tile, #eef0f2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.voice-who {
+  display: grid;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.voice-who small {
+  color: var(--cv-faint, #5a636d);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.voice[data-phase='recording'] .voice-who small {
+  color: var(--cv-accent, #c8321a);
+}
+
+/* the thread: what they said, and the notes sent back, newest at the bottom */
+.voice-thread {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  max-height: 104px;
+  margin-bottom: 10px;
+  padding: 0 2px;
+  overflow: hidden;
+}
+
+/* once the older messages run off the top, they fade out there */
+.voice-thread[data-full] {
+  mask-image: linear-gradient(transparent, #000 28%);
+}
+
+.voice-said {
+  align-self: flex-start;
+  max-width: 82%;
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 16px 16px 16px 6px;
+  background: var(--cv-tile, #eef0f2);
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+
+.voice-bubble {
+  display: flex;
+  flex: none;
+  align-self: flex-end;
+  align-items: center;
+  gap: 8px;
+  width: 200px;
+  height: 40px;
+  padding: 0 12px 0 5px;
+  border-radius: 18px 18px 6px 18px;
+  background: var(--cv-text, #14181d);
+  color: var(--cv-page, #fff);
+}
+
+.voice-bubble .voice-bars span {
+  background: color-mix(
+    in srgb,
+    var(--cv-page, #fff) calc(35% + clamp(0%, (var(--p) * var(--count) - var(--i)) * 100%, 65%)),
+    transparent
+  );
+}
+
+.voice-bubble .voice-length {
+  color: color-mix(in srgb, var(--cv-page, #fff) 70%, transparent);
+  font-size: 12px;
+}
+
+.voice-bubble-play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cv-page, #fff);
+  color: var(--cv-text, #14181d);
+  cursor: pointer;
+  transition: scale 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.voice-bubble-play:active {
+  scale: 0.9;
+}
+
+.voice-bubble-play svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.voice-bubble-play path[d^='M5 3.2'] {
+  fill: currentColor;
+}
+
+/* the composer: a flat step down from the card, and the recorder when it floods */
+.voice-box {
   --away: 0;
   position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
-  width: 360px;
-  /* the preview tile sizes itself to its content, so cap against the screen */
-  max-width: calc(100vw - 56px);
-  height: 56px;
-  padding: 0 8px 0 20px;
-  border-radius: 999px;
+  height: 50px;
+  padding: 0 6px 0 16px;
+  border-radius: 18px;
   overflow: hidden;
   isolation: isolate;
-  background: var(--cv-well, #e3e6e9);
-  box-shadow:
-    inset 0 2px 4px -1px rgb(0 0 0 / 0.14),
-    inset 0 0 0 1px var(--cv-edge, rgb(20 24 29 / 0.08)),
-    0 1px 0 color-mix(in srgb, var(--cv-raised, #fff) 55%, transparent);
-  text-align: left;
-  font-family: var(--cv-font, sans-serif);
-  -webkit-tap-highlight-color: transparent;
+  background: var(--cv-tile, #eef0f2);
+  transition: box-shadow 200ms;
 }
 
-.voice:has(.voice-text:focus-visible) {
-  box-shadow:
-    inset 0 2px 4px -1px rgb(0 0 0 / 0.14),
-    inset 0 0 0 1.5px var(--cv-text, #14181d),
-    0 1px 0 color-mix(in srgb, var(--cv-raised, #fff) 55%, transparent);
+.voice-box:has(.voice-text:focus-visible) {
+  box-shadow: inset 0 0 0 1.5px var(--cv-text, #14181d);
 }
 
 /* the words slide away as the recording floods in */
@@ -50,7 +182,7 @@
   background: none;
   color: var(--cv-text, #14181d);
   font: inherit;
-  font-size: 16px;
+  font-size: 15px;
   outline: none;
   opacity: calc(1 - var(--away));
   translate: calc(var(--away) * -18px) 0;
@@ -68,15 +200,12 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border: 0;
   border-radius: 999px;
-  background: var(--cv-raised, #fff);
-  color: var(--cv-text, #14181d);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.5),
-    0 2px 4px -1px color-mix(in srgb, var(--cv-shade, #14181d) 22%, transparent);
+  background: var(--cv-text, #14181d);
+  color: var(--cv-page, #fff);
   cursor: pointer;
   touch-action: none;
   transition:
@@ -145,7 +274,7 @@
   width: 3px;
   height: 100%;
   border-radius: 2px;
-  background: var(--cv-faint, #5a636d);
+  background: var(--lime);
   scale: 1 0;
   transition: scale 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -176,14 +305,14 @@
   inset: 0;
   z-index: 1;
   border-radius: inherit;
-  background: var(--cv-text, #14181d);
-  color: var(--cv-page, #fff);
+  background: var(--strip);
+  color: #f2f4f6;
   clip-path: circle(0 at 100% 50%);
 }
 
 .voice-strip {
   position: absolute;
-  inset: 0 56px 0 20px;
+  inset: 0 52px 0 16px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -208,8 +337,8 @@
 .voice-wave {
   flex: 1;
   min-width: 0;
-  height: 28px;
-  color: color-mix(in srgb, var(--cv-page, #fff) 88%, transparent);
+  height: 26px;
+  color: var(--lime);
   transform-origin: left center;
 }
 
@@ -217,8 +346,8 @@
   position: absolute;
   right: 0;
   padding-left: 18px;
-  background: linear-gradient(to right, transparent, var(--cv-text, #14181d) 18px);
-  color: color-mix(in srgb, var(--cv-page, #fff) 55%, transparent);
+  background: linear-gradient(to right, transparent, var(--strip) 18px);
+  color: rgb(242 244 246 / 0.55);
   font-size: 12px;
   white-space: nowrap;
 }
@@ -235,7 +364,7 @@
   height: 32px;
   border: 0;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--cv-page, #fff) 12%, transparent);
+  background: rgb(242 244 246 / 0.12);
   color: inherit;
   cursor: pointer;
 }
@@ -255,7 +384,7 @@
 .voice-bin {
   position: absolute;
   top: 50%;
-  left: 20px;
+  left: 16px;
   display: grid;
   place-items: center;
   width: 28px;
@@ -306,9 +435,9 @@
 }
 
 .voice-play {
-  width: 36px;
-  height: 36px;
-  margin-left: -12px;
+  width: 34px;
+  height: 34px;
+  margin-left: -10px;
   background: var(--cv-text, #14181d);
   color: var(--cv-page, #fff);
 }
@@ -345,7 +474,7 @@
   /* played bars darken from the left as --p runs from 0 to 1 */
   background: color-mix(
     in srgb,
-    var(--cv-text, #14181d) calc(30% + clamp(0%, (var(--p) * 34 - var(--i)) * 100%, 70%)),
+    var(--cv-text, #14181d) calc(30% + clamp(0%, (var(--p) * var(--count) - var(--i)) * 100%, 70%)),
     transparent
   );
   animation: voice-bar 460ms calc(var(--i) * 12ms) cubic-bezier(0.34, 1.56, 0.64, 1) both;
@@ -371,11 +500,10 @@
 }
 
 .voice-send {
-  width: 40px;
-  height: 40px;
-  background: var(--cv-accent, #c8321a);
-  color: #fff;
-  box-shadow: 0 2px 4px -1px color-mix(in srgb, var(--cv-accent, #c8321a) 40%, transparent);
+  width: 38px;
+  height: 38px;
+  background: var(--cv-text, #14181d);
+  color: var(--cv-page, #fff);
 }
 
 @media (hover: hover) {

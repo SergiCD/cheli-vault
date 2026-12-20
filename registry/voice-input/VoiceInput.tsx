@@ -1,16 +1,18 @@
-import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from 'react'
+import { type CSSProperties, type PointerEvent, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { SAMPLE_MS, cancelling, clock, fakeLevel, level, rubber, squeeze } from './wave'
 
 /*
- * Voice input: the whole message field turns into the recorder. Press the
+ * Voice input: a chat card whose whole message field turns into the
+ * recorder. Press the
  * microphone and the recording floods out of it across the field, the words
  * slide away and the field itself draws your voice as bars that scroll in
  * from the right. Hold it and let go to keep the note; tap it and it keeps
  * recording until you stop. While holding, drag to the left and the strip
  * stretches like rubber towards a bin; let go past the bin and the waveform
  * crumples into it. When you stop, the strip settles into a voice note with
- * play, its length, discard and send. Under the pointer the microphone tips
- * and three small bars peek out, as if it were already listening.
+ * play, its length, discard and send. Sent, the note rises into the thread
+ * above as a message bubble. Under the pointer the microphone tips and three
+ * small bars peek out, as if it were already listening.
  */
 
 interface VoiceInputProps {
@@ -19,6 +21,10 @@ interface VoiceInputProps {
   /** Longest note, in seconds. */
   longest?: number
   placeholder?: string
+  /** Who the chat is with. */
+  contact?: string
+  /** The last thing they said. */
+  question?: string
   /** Called with the recording (a real one only) and its length when the note is sent. */
   onSend?: (note: { seconds: number; audio?: Blob }) => void
 }
@@ -42,6 +48,28 @@ function pull(s: Spring, goal: number, stiff: number, drag: number, dt: number) 
 }
 
 const BARS = 34
+/** Bars in a sent bubble, and how many bubbles the thread keeps. */
+const BUBBLE_BARS = 22
+const KEEP = 2
+
+/** A spring from `from` to `to`, sampled every frame of a 60 Hz screen. */
+function springPath(from: number, to: number, stiff: number, drag: number): number[] {
+  const s = { at: from, speed: 0 }
+  const path: number[] = []
+  for (let i = 0; i < 240; i++) {
+    let moving = true
+    for (let k = 0; k < 4; k++) moving = pull(s, to, stiff, drag, 1 / 240)
+    path.push(s.at)
+    if (!moving) break
+  }
+  return path
+}
+
+interface Sent {
+  id: number
+  seconds: number
+  bars: number[]
+}
 /** A press shorter than this is a tap: the recording keeps going on its own. */
 const TAP_MS = 300
 const BAR_STEP = 5
@@ -55,6 +83,8 @@ export function VoiceInput({
   micro = false,
   longest = 60,
   placeholder = 'Escribe un mensaje…',
+  contact = 'Yolanda Ruiz',
+  question = '¿Me mandas lo que te dijo el cliente?',
   onSend,
 }: VoiceInputProps) {
   const [phase, setPhase] = useState<Phase>('idle')
@@ -64,6 +94,10 @@ export function VoiceInput({
   const [seconds, setSeconds] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [news, setNews] = useState('')
+  const [sent, setSent] = useState<Sent[]>([])
+  const [heard, setHeard] = useState<number | null>(null)
+  const thread = useRef<HTMLDivElement>(null)
+  const sentCount = useRef(0)
 
   const root = useRef<HTMLDivElement>(null)
   const flood = useRef<HTMLDivElement>(null)
@@ -383,13 +417,39 @@ export function VoiceInput({
     setNews('Nota descartada')
   }
 
+  // Sent: the note is gone from the field and rises into the thread as a bubble.
   const send = () => {
     const s = m.current
     s.player?.pause()
     onSend?.({ seconds, audio: s.audio ?? undefined })
-    leave('translateY(-28px) scale(0.94)', 340)
+    setSent((list) => [...list, { id: ++sentCount.current, seconds, bars: squeeze(bars, BUBBLE_BARS) }].slice(-KEEP))
+    setPlaying(false)
+    setStage('idle')
     setNews('Nota de voz enviada')
   }
+
+  useLayoutEffect(() => {
+    if (!sentCount.current || calm()) return
+    const bubble = thread.current?.querySelector<HTMLElement>(`[data-id='${sentCount.current}']`)
+    if (!bubble || bubble.dataset.risen) return
+    bubble.dataset.risen = ''
+    const rise = springPath(1, 0, 190, 17)
+    bubble.animate(
+      rise.map((p) => ({
+        transform: `translateY(${p * 64}px) scale(${1 - p * 0.12})`,
+        opacity: Math.min(1, 1.3 - p),
+      })),
+      { duration: (rise.length / 60) * 1000, easing: 'linear' },
+    )
+    // the older bubbles make room on the same spring
+    for (const old of thread.current?.querySelectorAll<HTMLElement>('[data-id]') ?? []) {
+      if (old === bubble) continue
+      old.animate(
+        rise.map((p) => ({ transform: `translateY(${p * (bubble.offsetHeight + 8)}px)` })),
+        { duration: (rise.length / 60) * 1000, easing: 'linear' },
+      )
+    }
+  }, [sent])
 
   // A denied microphone shakes the field, then lets it be.
   useEffect(() => {
@@ -417,138 +477,184 @@ export function VoiceInput({
   const recording = phase === 'recording'
 
   return (
-    <div ref={root} className="voice" data-phase={phase} data-locked={locked || undefined}>
-      {phase === 'note' ? (
-        <div ref={note} className="voice-note">
-          <button
-            type="button"
-            className="voice-play"
-            aria-label={playing ? 'Pausar nota' : 'Escuchar nota'}
-            onClick={play}
-          >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              {playing ? <path d="M5 3.5v9M11 3.5v9" /> : <path d="M5 3.2v9.6L12.6 8Z" />}
-            </svg>
-          </button>
-          <span
-            className="voice-bars"
-            data-playing={playing || undefined}
-            style={{ '--length': `${seconds}s` } as CSSProperties}
-            onAnimationEnd={(event) => event.animationName === 'voice-progress' && setPlaying(false)}
-          >
-            {bars.map((value, i) => (
-              <span key={i} style={{ '--h': value, '--i': i } as CSSProperties} />
-            ))}
-          </span>
-          <span className="voice-length">{clock(seconds)}</span>
-          <button type="button" className="voice-discard" aria-label="Descartar nota" onClick={discard}>
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
-            </svg>
-          </button>
-          <button type="button" className="voice-send" aria-label="Enviar nota de voz" onClick={send}>
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M8 12.5v-9M4 7l4-4 4 4" />
-            </svg>
-          </button>
-        </div>
-      ) : (
-        <>
-          <input
-            className="voice-text"
-            value={text}
-            placeholder={placeholder}
-            aria-label="Mensaje"
-            tabIndex={recording ? -1 : 0}
-            onChange={(event) => setText(event.target.value)}
-          />
+    <div className="voice" data-phase={phase} data-locked={locked || undefined}>
+      <div className="voice-head">
+        <span className="voice-face" aria-hidden="true">
+          {contact.charAt(0)}
+        </span>
+        <span className="voice-who">
+          {contact}
+          <small>{phase === 'recording' ? 'Grabando nota de voz…' : 'En línea'}</small>
+        </span>
+      </div>
 
-          <div ref={flood} className="voice-flood" aria-hidden={!recording} inert={!recording}>
-            <span ref={bin} className="voice-bin">
-              <svg viewBox="0 0 20 20" aria-hidden="true">
-                <path className="voice-lid" d="M4 6h12M8 6V4.5h4V6" />
-                <path d="M5.5 6l.8 10h7.4l.8-10" />
+      <div
+        ref={thread}
+        className="voice-thread"
+        data-full={sent.length >= KEEP || undefined}
+        aria-label={`Conversación con ${contact}`}
+      >
+        <p className="voice-said">{question}</p>
+        {sent.map((bubble) => (
+          <div key={bubble.id} data-id={bubble.id} className="voice-bubble">
+            <button
+              type="button"
+              className="voice-bubble-play"
+              aria-label={heard === bubble.id ? 'Pausar nota' : 'Escuchar nota'}
+              onClick={() => setHeard((now) => (now === bubble.id ? null : bubble.id))}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                {heard === bubble.id ? <path d="M5 3.5v9M11 3.5v9" /> : <path d="M5 3.2v9.6L12.6 8Z" />}
               </svg>
+            </button>
+            <span
+              className="voice-bars"
+              data-playing={heard === bubble.id || undefined}
+              style={{ '--length': `${bubble.seconds}s`, '--count': BUBBLE_BARS } as CSSProperties}
+              onAnimationEnd={(event) => event.animationName === 'voice-progress' && setHeard(null)}
+            >
+              {bubble.bars.map((value, i) => (
+                <span key={i} style={{ '--h': value, '--i': i } as CSSProperties} />
+              ))}
             </span>
-            <div ref={strip} className="voice-strip">
-              <span className="voice-dot" />
-              <span ref={timer} className="voice-clock">
-                0:00
-              </span>
-              <canvas ref={canvas} className="voice-wave" />
-              {locked ? (
-                <button type="button" className="voice-cancel" aria-label="Cancelar grabación" onClick={cancel}>
-                  <svg viewBox="0 0 20 20" aria-hidden="true">
-                    <path d="M4 6h12M8 6V4.5h4V6M5.5 6l.8 10h7.4l.8-10" />
-                  </svg>
-                </button>
-              ) : (
-                <span className="voice-slide">‹ Desliza para cancelar</span>
-              )}
-            </div>
+            <span className="voice-length">{clock(bubble.seconds)}</span>
           </div>
+        ))}
+      </div>
 
-          <button
-            ref={mic}
-            type="button"
-            className="voice-mic"
-            aria-label={recording ? 'Terminar grabación' : 'Grabar nota de voz'}
-            aria-pressed={recording}
-            onPointerDown={locked ? undefined : onDown}
-            onPointerMove={onMove}
-            onPointerUp={onUp}
-            onPointerCancel={onUp}
-            onClick={() => {
-              const s = m.current
-              if (s.pressed) {
-                s.pressed = false
-                return
-              }
-              // Enter, or a tap once the recording runs on its own: start or stop.
-              if (recording) finish()
-              else {
-                setLocked(true)
-                void start()
-              }
-            }}
-            onKeyDown={(event) => {
-              const s = m.current
-              if (event.key === 'Escape') cancel()
-              if (event.key !== ' ') return
-              // Space works like a finger: hold it to record, tap it to keep recording.
-              event.preventDefault()
-              if (event.repeat || recording) return
-              s.holding = true
-              s.dx = 0
-              s.downAt = stamp()
-              void start()
-            }}
-            onKeyUp={(event) => {
-              if (event.key !== ' ') return
-              event.preventDefault()
-              onUp()
-              m.current.pressed = false
-            }}
-          >
-            <span className="voice-peek" aria-hidden="true">
-              <span />
-              <span />
-              <span />
+      <div ref={root} className="voice-box">
+        {phase === 'note' ? (
+          <div ref={note} className="voice-note">
+            <button
+              type="button"
+              className="voice-play"
+              aria-label={playing ? 'Pausar nota' : 'Escuchar nota'}
+              onClick={play}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                {playing ? <path d="M5 3.5v9M11 3.5v9" /> : <path d="M5 3.2v9.6L12.6 8Z" />}
+              </svg>
+            </button>
+            <span
+              className="voice-bars"
+              data-playing={playing || undefined}
+              style={{ '--length': `${seconds}s`, '--count': BARS } as CSSProperties}
+              onAnimationEnd={(event) => event.animationName === 'voice-progress' && setPlaying(false)}
+            >
+              {bars.map((value, i) => (
+                <span key={i} style={{ '--h': value, '--i': i } as CSSProperties} />
+              ))}
             </span>
-            {recording && locked ? (
-              <svg viewBox="0 0 20 20" aria-hidden="true">
-                <rect x="6" y="6" width="8" height="8" rx="2" className="voice-stop" />
+            <span className="voice-length">{clock(seconds)}</span>
+            <button type="button" className="voice-discard" aria-label="Descartar nota" onClick={discard}>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
               </svg>
-            ) : (
-              <svg viewBox="0 0 20 20" aria-hidden="true">
-                <rect x="7" y="2.5" width="6" height="10" rx="3" />
-                <path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5" />
-                <path className="voice-cross" d="M3.5 3.5l13 13" />
+            </button>
+            <button type="button" className="voice-send" aria-label="Enviar nota de voz" onClick={send}>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M8 12.5v-9M4 7l4-4 4 4" />
               </svg>
-            )}
-          </button>
-        </>
-      )}
+            </button>
+          </div>
+        ) : (
+          <>
+            <input
+              className="voice-text"
+              value={text}
+              placeholder={placeholder}
+              aria-label="Mensaje"
+              tabIndex={recording ? -1 : 0}
+              onChange={(event) => setText(event.target.value)}
+            />
+
+            <div ref={flood} className="voice-flood" aria-hidden={!recording} inert={!recording}>
+              <span ref={bin} className="voice-bin">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path className="voice-lid" d="M4 6h12M8 6V4.5h4V6" />
+                  <path d="M5.5 6l.8 10h7.4l.8-10" />
+                </svg>
+              </span>
+              <div ref={strip} className="voice-strip">
+                <span className="voice-dot" />
+                <span ref={timer} className="voice-clock">
+                  0:00
+                </span>
+                <canvas ref={canvas} className="voice-wave" />
+                {locked ? (
+                  <button type="button" className="voice-cancel" aria-label="Cancelar grabación" onClick={cancel}>
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <path d="M4 6h12M8 6V4.5h4V6M5.5 6l.8 10h7.4l.8-10" />
+                    </svg>
+                  </button>
+                ) : (
+                  <span className="voice-slide">‹ Desliza para cancelar</span>
+                )}
+              </div>
+            </div>
+
+            <button
+              ref={mic}
+              type="button"
+              className="voice-mic"
+              aria-label={recording ? 'Terminar grabación' : 'Grabar nota de voz'}
+              aria-pressed={recording}
+              onPointerDown={locked ? undefined : onDown}
+              onPointerMove={onMove}
+              onPointerUp={onUp}
+              onPointerCancel={onUp}
+              onClick={() => {
+                const s = m.current
+                if (s.pressed) {
+                  s.pressed = false
+                  return
+                }
+                // Enter, or a tap once the recording runs on its own: start or stop.
+                if (recording) finish()
+                else {
+                  setLocked(true)
+                  void start()
+                }
+              }}
+              onKeyDown={(event) => {
+                const s = m.current
+                if (event.key === 'Escape') cancel()
+                if (event.key !== ' ') return
+                // Space works like a finger: hold it to record, tap it to keep recording.
+                event.preventDefault()
+                if (event.repeat || recording) return
+                s.holding = true
+                s.dx = 0
+                s.downAt = stamp()
+                void start()
+              }}
+              onKeyUp={(event) => {
+                if (event.key !== ' ') return
+                event.preventDefault()
+                onUp()
+                m.current.pressed = false
+              }}
+            >
+              <span className="voice-peek" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </span>
+              {recording && locked ? (
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <rect x="6" y="6" width="8" height="8" rx="2" className="voice-stop" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <rect x="7" y="2.5" width="6" height="10" rx="3" />
+                  <path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5" />
+                  <path className="voice-cross" d="M3.5 3.5l13 13" />
+                </svg>
+              )}
+            </button>
+          </>
+        )}
+      </div>
       <p className="voice-hidden" role="status">
         {news}
       </p>

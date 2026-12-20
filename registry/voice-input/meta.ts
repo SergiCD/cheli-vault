@@ -4,7 +4,7 @@ export const meta: ComponentMeta = {
   slug: 'voice-input',
   name: 'Voice input',
   description:
-    'El campo entero se vuelve grabadora: la grabación lo inunda desde el micro y dibuja tu voz en barras. Desliza a la izquierda para tirarla a la papelera; al soltar, queda una nota de voz lista para enviar.',
+    'Una tarjeta de chat cuyo campo entero se vuelve grabadora: la grabación lo inunda desde el micro y dibuja tu voz en barras. Desliza a la izquierda para tirarla; al enviarla, la nota sube al hilo como un mensaje.',
   tags: ['voz', 'audio', 'grabar', 'micrófono', 'chat', 'mensaje', 'input'],
   license: 'own',
   author: { name: 'SergiCD', url: 'https://github.com/SergiCD' },
