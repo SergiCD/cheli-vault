@@ -10,7 +10,8 @@
   align-items: center;
   gap: 4px;
   width: 360px;
-  max-width: 100%;
+  /* the preview tile sizes itself to its content, so cap against the screen */
+  max-width: calc(100vw - 56px);
   height: 56px;
   padding: 0 10px 0 20px;
   border-radius: 999px;
