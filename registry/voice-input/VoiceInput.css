@@ -1,0 +1,448 @@
+/* ══ Voice input ═══════════════════════════════════════════
+   Colours come from registry/tokens.css, so it follows the
+   light and dark themes. The recording is the field inverted:
+   ink ground, page-coloured bars. The flood's clip-path, the
+   strip's drag and --away (how far the words have gone) are
+   painted from the TSX. */
+@property --p {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.voice {
+  --away: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 360px;
+  max-width: 100%;
+  height: 56px;
+  padding: 0 8px 0 20px;
+  border-radius: 999px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--cv-well, #e3e6e9);
+  box-shadow:
+    inset 0 2px 4px -1px rgb(0 0 0 / 0.14),
+    inset 0 0 0 1px var(--cv-edge, rgb(20 24 29 / 0.08)),
+    0 1px 0 color-mix(in srgb, var(--cv-raised, #fff) 55%, transparent);
+  text-align: left;
+  font-family: var(--cv-font, sans-serif);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.voice:has(.voice-text:focus-visible) {
+  box-shadow:
+    inset 0 2px 4px -1px rgb(0 0 0 / 0.14),
+    inset 0 0 0 1.5px var(--cv-text, #14181d),
+    0 1px 0 color-mix(in srgb, var(--cv-raised, #fff) 55%, transparent);
+}
+
+/* the words slide away as the recording floods in */
+.voice-text {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cv-text, #14181d);
+  font: inherit;
+  font-size: 16px;
+  outline: none;
+  opacity: calc(1 - var(--away));
+  translate: calc(var(--away) * -18px) 0;
+  filter: blur(calc(var(--away) * 3px));
+}
+
+.voice-text::placeholder {
+  color: var(--cv-faint, #5a636d);
+}
+
+/* the microphone */
+.voice-mic {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cv-raised, #fff);
+  color: var(--cv-text, #14181d);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 2px 4px -1px color-mix(in srgb, var(--cv-shade, #14181d) 22%, transparent);
+  cursor: pointer;
+  touch-action: none;
+  transition:
+    background 250ms,
+    color 250ms,
+    scale 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.voice-mic > svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  transition: rotate 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.voice-mic:active {
+  scale: 0.92;
+}
+
+.voice-mic:focus-visible {
+  outline: 2px solid var(--cv-text, #14181d);
+  outline-offset: 2px;
+}
+
+.voice[data-phase='recording'] .voice-mic {
+  background: var(--cv-accent, #c8321a);
+  color: #fff;
+  scale: 1.08;
+}
+
+.voice-stop {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* a crossed microphone when there is no permission */
+.voice-cross {
+  stroke-dasharray: 19;
+  stroke-dashoffset: 19;
+  transition: stroke-dashoffset 300ms ease-out;
+}
+
+.voice[data-phase='denied'] .voice-mic {
+  color: var(--cv-accent, #c8321a);
+}
+
+.voice[data-phase='denied'] .voice-cross {
+  stroke-dashoffset: 0;
+}
+
+/* three small bars that peek out of the microphone, as if it were listening */
+.voice-peek {
+  position: absolute;
+  right: 44px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 18px;
+  pointer-events: none;
+}
+
+.voice-peek span {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--cv-faint, #5a636d);
+  scale: 1 0;
+  transition: scale 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (hover: hover) {
+  .voice[data-phase='idle'] .voice-mic:hover > svg {
+    rotate: -14deg;
+  }
+
+  .voice[data-phase='idle'] .voice-mic:hover .voice-peek span:nth-child(1) {
+    scale: 1 0.4;
+  }
+
+  .voice[data-phase='idle'] .voice-mic:hover .voice-peek span:nth-child(2) {
+    scale: 1 0.85;
+    transition-delay: 40ms;
+  }
+
+  .voice[data-phase='idle'] .voice-mic:hover .voice-peek span:nth-child(3) {
+    scale: 1 0.55;
+    transition-delay: 80ms;
+  }
+}
+
+/* the recording, flooding out of the microphone */
+.voice-flood {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: var(--cv-text, #14181d);
+  color: var(--cv-page, #fff);
+  clip-path: circle(0 at 100% 50%);
+}
+
+.voice-strip {
+  position: absolute;
+  inset: 0 56px 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.voice-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--cv-accent, #c8321a);
+  animation: voice-live 1.2s ease-in-out infinite;
+}
+
+.voice-clock {
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.voice-wave {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  color: color-mix(in srgb, var(--cv-page, #fff) 88%, transparent);
+  transform-origin: left center;
+}
+
+.voice-slide {
+  position: absolute;
+  right: 0;
+  padding-left: 18px;
+  background: linear-gradient(to right, transparent, var(--cv-text, #14181d) 18px);
+  color: color-mix(in srgb, var(--cv-page, #fff) 55%, transparent);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.voice[data-locked] .voice-slide {
+  display: none;
+}
+
+.voice-cancel {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cv-page, #fff) 12%, transparent);
+  color: inherit;
+  cursor: pointer;
+}
+
+.voice-cancel svg,
+.voice-bin svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* the bin waits at the far left and wakes up as you drag towards it */
+.voice-bin {
+  position: absolute;
+  top: 50%;
+  left: 20px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-top: -14px;
+  opacity: 0;
+  transition: color 200ms;
+}
+
+.voice-bin[data-ready] {
+  color: var(--cv-accent, #c8321a);
+}
+
+.voice-lid {
+  transform-origin: 4px 6px;
+  transition: rotate 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.voice-bin[data-ready] .voice-lid {
+  rotate: -22deg;
+}
+
+/* the note the recording settles into */
+.voice-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  animation: voice-settle 420ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.voice-play,
+.voice-send,
+.voice-discard {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: scale 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.voice-play:active,
+.voice-send:active,
+.voice-discard:active {
+  scale: 0.9;
+}
+
+.voice-play {
+  width: 36px;
+  height: 36px;
+  margin-left: -12px;
+  background: var(--cv-text, #14181d);
+  color: var(--cv-page, #fff);
+}
+
+.voice-play svg,
+.voice-send svg,
+.voice-discard svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.voice-play path[d^='M5 3.2'] {
+  fill: currentColor;
+}
+
+.voice-bars {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+}
+
+.voice-bars span {
+  flex: 1;
+  height: calc(max(0.1, var(--h)) * 100%);
+  border-radius: 2px;
+  /* played bars darken from the left as --p runs from 0 to 1 */
+  background: color-mix(
+    in srgb,
+    var(--cv-text, #14181d) calc(30% + clamp(0%, (var(--p) * 34 - var(--i)) * 100%, 70%)),
+    transparent
+  );
+  animation: voice-bar 460ms calc(var(--i) * 12ms) cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.voice-bars[data-playing] {
+  animation: voice-progress var(--length) linear;
+}
+
+.voice-length {
+  flex: none;
+  color: var(--cv-soft, #4a525b);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.voice-discard {
+  width: 32px;
+  height: 32px;
+  background: none;
+  color: var(--cv-soft, #4a525b);
+}
+
+.voice-send {
+  width: 40px;
+  height: 40px;
+  background: var(--cv-accent, #c8321a);
+  color: #fff;
+  box-shadow: 0 2px 4px -1px color-mix(in srgb, var(--cv-accent, #c8321a) 40%, transparent);
+}
+
+@media (hover: hover) {
+  .voice-discard:hover {
+    background: color-mix(in srgb, var(--cv-text, #14181d) 8%, transparent);
+  }
+
+  /* the arrow leans up before it goes */
+  .voice-send:hover svg {
+    translate: 0 -2px;
+    transition: translate 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .voice-play:hover {
+    scale: 1.06;
+  }
+}
+
+@keyframes voice-live {
+  50% {
+    opacity: 0.35;
+    scale: 0.8;
+  }
+}
+
+@keyframes voice-settle {
+  from {
+    opacity: 0;
+    scale: 1.04 0.9;
+  }
+}
+
+@keyframes voice-bar {
+  from {
+    scale: 1 0.1;
+  }
+}
+
+@keyframes voice-progress {
+  from {
+    --p: 0;
+  }
+  to {
+    --p: 1;
+  }
+}
+
+.voice-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-note,
+  .voice-bars span,
+  .voice-dot {
+    animation: none;
+  }
+
+  .voice-mic,
+  .voice-mic > svg,
+  .voice-peek span,
+  .voice-lid,
+  .voice-cross {
+    transition: none;
+  }
+}
