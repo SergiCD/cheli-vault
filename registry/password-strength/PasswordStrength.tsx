@@ -50,6 +50,7 @@ export function PasswordStrength({ min = 8, label = 'Nueva contraseña', onChang
   const id = useId()
 
   const value = useRef<HTMLElement>(null)
+  const input = useRef<HTMLInputElement>(null)
   const chips = useRef<(HTMLLIElement | null)[]>([])
   const was = useRef({ text: '', met: [false, false, false, false] })
 
@@ -145,8 +146,9 @@ export function PasswordStrength({ min = 8, label = 'Nueva contraseña', onChang
         </span>
       </div>
 
-      <div className="pw-field">
+      <div className="pw-field" onClick={() => input.current?.focus()}>
         <input
+          ref={input}
           id={id}
           className="pw-input"
           type={shown ? 'text' : 'password'}
