@@ -256,7 +256,7 @@ export function GhostSuggestion({
         </span>
       </div>
 
-      <div className="ghost-field">
+      <div className="ghost-field" onClick={() => input.current?.focus()}>
         <label htmlFor={id} className="ghost-label">
           Para
         </label>
