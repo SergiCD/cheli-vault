@@ -2,10 +2,10 @@ import { type ClipboardEvent, type KeyboardEvent, useLayoutEffect, useRef, useSt
 import { clean, shakePath, split, springPath, twinOf } from './tags'
 
 /*
- * Tag input: what you type sets into a soft gum tag when you press Enter or
- * a comma. The word squashes into its pill and bounces like jelly, and the
- * tags around it make room on a spring. Under the mouse, an empty slot waits
- * where the next tag will land; over a tag, it softens and its × shows.
+ * Tag input: a card of tags, for a post or a project. What you type sets into
+ * a thin pill when you press Enter or a comma: the word squashes into it and
+ * bounces, and the tags around it make room on a spring. Under the mouse, a
+ * dashed slot waits where the next tag will land; over a tag, its × shows.
  * Backspace on an empty field marks the last tag, and a second press pops
  * it. A tag you already have does not raise an error: the twin shakes and
  * the new word flies into it and melts. Paste a list with commas and every
@@ -19,6 +19,7 @@ interface TagInputProps {
   max?: number
   /** Gum in greys, or each tag in one of the chart colours. */
   color?: 'Grises' | 'Color'
+  label?: string
   placeholder?: string
   onChange?: (tags: string[]) => void
 }
@@ -45,7 +46,8 @@ export function TagInput({
   tags: start = ['Diseño', 'React', 'Movimiento'],
   max = 8,
   color = 'Grises',
-  placeholder = 'Añade una etiqueta…',
+  label = 'Etiquetas',
+  placeholder = 'Añade una…',
   onChange,
 }: TagInputProps) {
   const next = useRef(start.length)
@@ -177,10 +179,8 @@ export function TagInput({
     }
   }
 
-  const onPaste = (event: ClipboardEvent<HTMLInputElement>) => {
-    const text = event.clipboardData.getData('text')
-    if (!/[,;\n]/.test(text)) return
-    event.preventDefault()
+  /** A list in one go (pasted, or typed faster than a frame): every new word becomes a tag. */
+  const addMany = (text: string) => {
     const have = alive.map((tag) => tag.label)
     const fresh = split(text)
       .filter((label) => twinOf(have, label) === -1)
@@ -189,6 +189,13 @@ export function TagInput({
     const added = fresh.map((label) => ({ id: next.current++, label }))
     born.current.push(...added.map((tag) => tag.id))
     commit([...tags, ...added], `Añadidas ${added.length} etiquetas`)
+  }
+
+  const onPaste = (event: ClipboardEvent<HTMLInputElement>) => {
+    const text = event.clipboardData.getData('text')
+    if (!/[,;\n]/.test(text)) return
+    event.preventDefault()
+    addMany(text)
   }
 
   const focusChip = (index: number) => {
@@ -209,7 +216,13 @@ export function TagInput({
   }
 
   return (
-    <div className="tag" data-color={color === 'Color' || undefined}>
+    <div className="tag" data-color={color === 'Color' || undefined} data-full={full || undefined}>
+      <div className="tag-head">
+        <span>{label}</span>
+        <span className="tag-count" aria-hidden="true">
+          {alive.length}/{max}
+        </span>
+      </div>
       <div ref={field} className="tag-field" onClick={() => input.current?.focus()}>
         {tags.map((tag, index) => {
           const gone = leaving.includes(tag.id)
@@ -226,6 +239,7 @@ export function TagInput({
               data-hue={(tag.id % 5) + 1}
             >
               <span className="tag-gum">
+                <i className="tag-dot" aria-hidden="true" />
                 <span className="tag-label">{tag.label}</span>
                 <button
                   type="button"
@@ -258,7 +272,14 @@ export function TagInput({
             readOnly={full}
             onChange={(event) => {
               const value = event.target.value
-              if (value.includes(',')) return add(value.replace(/,/g, ''))
+              if (value.includes(',')) {
+                const words = value.split(',').slice(0, -1)
+                if (words.length > 1) {
+                  addMany(words.join(','))
+                  return setDraft(value.slice(value.lastIndexOf(',') + 1))
+                }
+                return add(words[0])
+              }
               setDraft(value)
               setMarked(false)
             }}
@@ -295,8 +316,8 @@ export function TagInput({
         </span>
       </div>
 
-      <p className="tag-count" aria-hidden="true">
-        {alive.length}/{max}
+      <p className="tag-hint" aria-hidden="true">
+        {full ? 'Has llegado al máximo' : 'Enter o coma para añadir'}
       </p>
       <p className="tag-news" role="status">
         {news}

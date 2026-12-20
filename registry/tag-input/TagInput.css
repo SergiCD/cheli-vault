@@ -1,69 +1,98 @@
 /* ══ Tag input ═════════════════════════════════════════════
-   Colours come from registry/tokens.css, so it follows the
-   light and dark themes. The tags are soft gum: a lit top
-   edge, a shaded foot and a short shadow; in colour, each one
-   takes a chart hue. The motion runs on springs in the TSX. */
+   A card of tags. Colours come from registry/tokens.css, so it
+   follows the light and dark themes. The glide of the tags, the
+   bounce of a new one and the flight of a twin are played from
+   the TSX. */
 .tag {
-  width: 380px;
+  box-sizing: border-box;
+  width: 340px;
   /* the preview tile sizes itself to its content, so cap against the screen */
   max-width: calc(100vw - 56px);
-  text-align: left;
+  padding: 18px 18px 14px;
+  border-radius: 28px;
+  background: var(--cv-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--cv-edge, rgb(20 24 29 / 0.08)),
+    0 22px 44px -24px color-mix(in srgb, var(--cv-shade, #14181d) 34%, transparent);
+  color: var(--cv-text, #14181d);
   font-family: var(--cv-font, sans-serif);
+  text-align: left;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* the field is a shallow well pressed into the surface */
+.tag-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.tag-count {
+  color: var(--cv-faint, #5a636d);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  transition: color 250ms;
+}
+
+.tag[data-full] .tag-count {
+  color: var(--cv-text, #14181d);
+}
+
+/* the field: a flat step down from the card */
 .tag-field {
   position: relative;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  min-height: 60px;
-  padding: 10px;
-  border-radius: 24px;
-  background: var(--cv-well, #e3e6e9);
-  box-shadow:
-    inset 0 2px 4px -1px rgb(0 0 0 / 0.14),
-    inset 0 0 0 1px var(--cv-edge, rgb(20 24 29 / 0.08)),
-    0 1px 0 color-mix(in srgb, var(--cv-raised, #fff) 55%, transparent);
+  gap: 6px;
+  min-height: 44px;
+  padding: 7px;
+  border-radius: 18px;
+  background: var(--cv-tile, #eef0f2);
   cursor: text;
-  transition: box-shadow 250ms;
+  transition: box-shadow 200ms;
 }
 
 .tag-field:focus-within {
-  box-shadow:
-    inset 0 2px 4px -1px rgb(0 0 0 / 0.14),
-    inset 0 0 0 1.5px var(--cv-text, #14181d),
-    0 1px 0 color-mix(in srgb, var(--cv-raised, #fff) 55%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--cv-text, #14181d);
 }
 
+/* a tag: a thin raised pill */
 .tag-chip {
   display: inline-flex;
 }
 
 .tag-gum {
-  --gum: var(--cv-raised, #fff);
   display: inline-flex;
   align-items: center;
-  height: 36px;
-  padding: 0 14px;
+  height: 30px;
+  padding: 0 4px 0 11px;
   border-radius: 999px;
-  background: var(--gum);
-  color: var(--cv-text, #14181d);
-  font-size: 15px;
-  font-weight: 550;
-  white-space: nowrap;
-  /* gum: light on the top edge, a darker foot, a short soft shadow */
+  background: var(--cv-raised, #fff);
   box-shadow:
-    inset 0 1.5px 0 rgb(255 255 255 / 0.55),
-    inset 0 -2px 3px color-mix(in srgb, var(--cv-shade, #14181d) 10%, transparent),
-    0 2px 4px -1px color-mix(in srgb, var(--cv-shade, #14181d) 22%, transparent);
+    0 0 0 1px var(--cv-edge, rgb(20 24 29 / 0.08)),
+    0 1px 2px color-mix(in srgb, var(--cv-shade, #14181d) 10%, transparent);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
   transition:
-    padding 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
     background 200ms,
-    box-shadow 200ms,
-    scale 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    color 200ms,
+    padding 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* in colour, a dot of the chart hue leads each tag */
+.tag-dot {
+  display: none;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 999px;
+  background: var(--hue);
+}
+
+.tag[data-color] .tag-dot {
+  display: block;
 }
 
 .tag-chip[data-hue='1'] {
@@ -82,29 +111,26 @@
   --hue: var(--cv-chart-5, #a365d4);
 }
 
-.tag[data-color] .tag-gum {
-  --gum: color-mix(in oklab, var(--hue) 34%, var(--cv-raised, #fff));
-}
-
-/* the × hides in the gum until you reach for it */
+/* the ×: tucked away until the tag is pointed at, focused or marked */
 .tag-x {
   display: grid;
   place-items: center;
   width: 0;
   height: 22px;
-  margin-left: 0;
+  margin-left: 4px;
   padding: 0;
+  overflow: hidden;
   border: 0;
   border-radius: 999px;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--cv-text, #14181d) 9%, transparent);
-  color: inherit;
+  background: none;
+  color: var(--cv-faint, #5a636d);
   opacity: 0;
   cursor: pointer;
   transition:
     width 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    margin 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    opacity 160ms;
+    opacity 160ms,
+    background 160ms,
+    color 160ms;
 }
 
 .tag-x svg {
@@ -113,7 +139,7 @@
   flex: none;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.6;
+  stroke-width: 1.8;
   stroke-linecap: round;
 }
 
@@ -125,111 +151,103 @@
 .tag-chip:focus-within .tag-x,
 .tag-chip[data-marked] .tag-x {
   width: 22px;
-  margin-left: 6px;
   opacity: 1;
 }
 
-.tag-chip:focus-within .tag-gum {
-  padding-right: 7px;
+.tag-chip:focus-within .tag-gum,
+.tag-chip[data-marked] .tag-gum {
+  padding-right: 4px;
 }
 
-/* touch has no hover: the × is always there */
 @media (hover: none) {
   .tag-x {
     width: 22px;
-    margin-left: 6px;
     opacity: 1;
-  }
-
-  .tag-gum {
-    padding-right: 7px;
   }
 }
 
-/* over a tag it softens a little and its × comes out */
 @media (hover: hover) {
-  .tag-chip:hover .tag-gum {
-    scale: 1.04;
-    padding-right: 7px;
-  }
-
   .tag-chip:hover .tag-x {
     width: 22px;
-    margin-left: 6px;
     opacity: 1;
   }
 
   .tag-x:hover {
-    background: color-mix(in srgb, var(--cv-text, #14181d) 16%, transparent);
+    background: color-mix(in srgb, var(--cv-accent, #c8321a) 14%, transparent);
+    color: var(--cv-accent, #c8321a);
   }
 
-  /* before you click, an empty slot waits where the next tag will land */
-  .tag-field:not(:focus-within):hover .tag-slot:not([data-filled])::before {
-    opacity: 1;
+  /* pointing at the ×: the tag already leans out of the row */
+  .tag-chip:has(.tag-x:hover) .tag-gum {
+    color: var(--cv-faint, #5a636d);
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, var(--cv-accent, #c8321a) 60%, transparent);
+  }
+
+  /* pointing at the field: the slot where the next tag lands lights up */
+  .tag-field:not(:focus-within):hover .tag-slot::before {
+    border-color: color-mix(in srgb, var(--cv-text, #14181d) 45%, transparent);
   }
 }
 
-/* Backspace once: the last tag blushes, a second press pops it */
+/* Backspace once marks the last tag; the second press pops it */
 .tag-chip[data-marked] .tag-gum {
-  background: color-mix(in oklab, var(--cv-accent, #c8321a) 20%, var(--cv-raised, #fff));
-  box-shadow:
-    inset 0 0 0 1.5px var(--cv-accent, #c8321a),
-    0 2px 4px -1px color-mix(in srgb, var(--cv-shade, #14181d) 22%, transparent);
+  background: color-mix(in srgb, var(--cv-accent, #c8321a) 14%, var(--cv-raised, #fff));
+  color: var(--cv-accent, #c8321a);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--cv-accent, #c8321a) 40%, transparent);
 }
 
 .tag-chip[data-leaving] {
   pointer-events: none;
 }
 
-/* the input sizes itself to its text, and draws the pill it is about to become */
+/* the slot: a dashed pill where the next tag will land */
 .tag-slot {
   position: relative;
   display: inline-grid;
-  flex: 1 0 auto;
+  flex: 0 1 auto;
+  align-items: center;
   min-width: 0;
   max-width: 100%;
-  height: 36px;
-  align-items: center;
+  height: 30px;
+  padding: 0 11px;
 }
 
 .tag-slot::before {
   content: '';
   position: absolute;
-  inset: 0 -14px 0 -14px;
+  inset: 0;
+  border: 1px dashed color-mix(in srgb, var(--cv-text, #14181d) 22%, transparent);
   border-radius: 999px;
-  border: 1.5px dashed color-mix(in srgb, var(--cv-text, #14181d) 22%, transparent);
-  opacity: 0;
   pointer-events: none;
-  transition: opacity 200ms;
+  transition:
+    border-color 200ms,
+    background 200ms;
 }
 
 .tag-slot[data-filled]::before {
-  inset: 0 -14px;
-  opacity: 1;
   border-style: solid;
-  border-color: color-mix(in srgb, var(--cv-text, #14181d) 14%, transparent);
+  border-color: color-mix(in srgb, var(--cv-text, #14181d) 18%, transparent);
+  background: var(--cv-raised, #fff);
+}
+
+.tag[data-full] .tag-slot::before {
+  opacity: 0;
 }
 
 .tag-slot::after,
 .tag-input {
+  position: relative;
   grid-area: 1 / 1;
   font: inherit;
-  font-size: 15px;
-  font-weight: 550;
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .tag-slot::after {
   content: attr(data-value) ' ';
   visibility: hidden;
   white-space: pre;
-}
-
-.tag-slot:not(:first-child) {
-  margin-left: 14px;
-}
-
-.tag-slot:first-child {
-  margin-left: 4px;
 }
 
 .tag-input {
@@ -244,27 +262,24 @@
 
 .tag-input::placeholder {
   color: var(--cv-faint, #5a636d);
-  font-weight: 450;
 }
 
 .tag-flight {
   position: absolute;
-  left: 0;
+  left: 11px;
   top: 50%;
   translate: 0 -50%;
   color: var(--cv-text, #14181d);
-  font-size: 15px;
-  font-weight: 550;
+  font-size: 13px;
+  font-weight: 500;
   white-space: nowrap;
   pointer-events: none;
 }
 
-.tag-count {
-  margin: 10px 4px 0;
+.tag-hint {
+  margin: 10px 2px 0;
   color: var(--cv-faint, #5a636d);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
+  font-size: 12.5px;
 }
 
 .tag-news {
