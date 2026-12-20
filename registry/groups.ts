@@ -63,6 +63,7 @@ export const GROUPS = [
     title: 'Inputs',
     slugs: [
       'search-bar',
+      'ghost-suggestion',
       'like-counter',
       'file-upload',
       'elastic-slider',
