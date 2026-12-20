@@ -1,6 +1,6 @@
 import type { DemoStep } from '../types'
 
-// Two pins at a time: a word, the eye opened to check it, then the rest.
+// A word, the eye opened to check it, then the rest: the time grows to centuries.
 export const demo: readonly DemoStep[] = [
   { do: 'click', at: { target: '.pw-input' } },
   { do: 'type', text: 'cielo', ms: 110 },
