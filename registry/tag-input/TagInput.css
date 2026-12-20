@@ -5,7 +5,8 @@
    takes a chart hue. The motion runs on springs in the TSX. */
 .tag {
   width: 380px;
-  max-width: 100%;
+  /* the preview tile sizes itself to its content, so cap against the screen */
+  max-width: calc(100vw - 56px);
   text-align: left;
   font-family: var(--cv-font, sans-serif);
   -webkit-tap-highlight-color: transparent;
