@@ -1,0 +1,411 @@
+/* ══ Ghost suggestion ══════════════════════════════════════
+   The "To" line of a new message. Colours come from
+   registry/tokens.css, so it follows the light and dark themes.
+   The input's own text is transparent: the line drawn on top of
+   it shows the typed letters and the ghost, so both can move.
+   The drum is placed row by row from the TSX. */
+.ghost {
+  box-sizing: border-box;
+  width: 340px;
+  /* the preview tile sizes itself to its content, so cap against the screen */
+  max-width: calc(100vw - 56px);
+  padding: 18px 18px 14px;
+  border-radius: 28px;
+  background: var(--cv-raised, #fff);
+  box-shadow:
+    0 0 0 1px var(--cv-edge, rgb(20 24 29 / 0.08)),
+    0 22px 44px -24px color-mix(in srgb, var(--cv-shade, #14181d) 34%, transparent);
+  color: var(--cv-text, #14181d);
+  font-family: var(--cv-font, sans-serif);
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ghost-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ghost-keys {
+  display: flex;
+  gap: 4px;
+}
+
+/* keycaps: flat, with a foot, lit when they would do something */
+.ghost-key {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 7px;
+  background: var(--cv-tile, #eef0f2);
+  box-shadow: inset 0 -1.5px 0 color-mix(in srgb, var(--cv-text, #14181d) 12%, transparent);
+  color: var(--cv-faint, #5a636d);
+  font-size: 11.5px;
+  font-weight: 500;
+  opacity: 0.45;
+  transition:
+    opacity 200ms,
+    color 200ms,
+    translate 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 200ms;
+}
+
+.ghost[data-has] .ghost-key {
+  opacity: 1;
+}
+
+.ghost-key-tab {
+  cursor: pointer;
+}
+
+.ghost-key-tab:active {
+  translate: 0 1px;
+  box-shadow: inset 0 -0.5px 0 color-mix(in srgb, var(--cv-text, #14181d) 12%, transparent);
+}
+
+/* the field: a flat step down from the card */
+.ghost-field {
+  display: flex;
+  align-items: center;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 16px;
+  background: var(--cv-tile, #eef0f2);
+  transition: box-shadow 200ms;
+}
+
+.ghost-field:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--cv-text, #14181d);
+}
+
+.ghost-label {
+  flex: none;
+  color: var(--cv-faint, #5a636d);
+  font-size: 14px;
+}
+
+.ghost-box {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.ghost-input,
+.ghost-line {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 450;
+  letter-spacing: 0;
+}
+
+.ghost-input {
+  width: 100%;
+  height: 100%;
+  padding: 0 0 0 8px;
+  border: 0;
+  background: none;
+  color: transparent;
+  caret-color: var(--cv-text, #14181d);
+  outline: none;
+}
+
+.ghost-input::placeholder {
+  color: var(--cv-faint, #5a636d);
+}
+
+.ghost-input::selection {
+  background: color-mix(in srgb, var(--cv-text, #14181d) 16%, transparent);
+}
+
+.ghost-line {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+  white-space: pre;
+  pointer-events: none;
+}
+
+.ghost-typed,
+.ghost-rest,
+.ghost-leaving {
+  color: var(--cv-text, #14181d);
+}
+
+.ghost-rest {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* with nothing typed the ghost stands in for the placeholder: clicks go to the field */
+.ghost-rest[data-whole] {
+  pointer-events: none;
+}
+
+.ghost-letter {
+  display: inline-block;
+  white-space: pre;
+  opacity: var(--ink);
+  transition: opacity 200ms;
+}
+
+/* a new ghost fades in from the left, letter by letter, out of a blur */
+.ghost-rest[data-enter='fade'] .ghost-letter {
+  animation: ghost-in 320ms calc(var(--i) * 14ms) cubic-bezier(0.2, 0, 0.2, 1) both;
+}
+
+/* rolling the drum: the next ending comes the way the drum turns */
+.ghost-rest[data-enter='below'] .ghost-letter {
+  animation: ghost-from-below 380ms calc(var(--i) * 8ms) cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+.ghost-rest[data-enter='above'] .ghost-letter {
+  animation: ghost-from-above 380ms calc(var(--i) * 8ms) cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+.ghost-leaving {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  margin-left: 8px;
+}
+
+.ghost-leaving[data-kind='dissolve'] .ghost-letter {
+  animation: ghost-dissolve 340ms calc(var(--i) * 12ms) ease-in both;
+}
+
+.ghost-leaving[data-kind='up'] .ghost-letter {
+  animation: ghost-up 300ms calc(var(--i) * 8ms) ease-in both;
+}
+
+.ghost-leaving[data-kind='down'] .ghost-letter {
+  animation: ghost-down 300ms calc(var(--i) * 8ms) ease-in both;
+}
+
+/* Escape: the letters go back into the caret, the last one first */
+.ghost-leaving[data-kind='retract'] .ghost-letter {
+  animation: ghost-retract 260ms calc((var(--n) - var(--i)) * 14ms) ease-in both;
+}
+
+/* accepted: the watered ink darkens from left to right and each letter hops */
+.ghost-ink {
+  display: inline-block;
+  white-space: pre;
+  animation: ghost-ink 420ms calc(var(--i) * 22ms) cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* the drum: three rows in view, the front one on a band; it folds away when empty */
+.ghost-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 380ms cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+
+.ghost[data-open] .ghost-fold {
+  grid-template-rows: 1fr;
+}
+
+.ghost-fold-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ghost-drum {
+  position: relative;
+  height: 120px;
+  margin-top: 8px;
+  overflow: hidden;
+  perspective: 420px;
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+}
+
+.ghost-drum::before {
+  content: '';
+  position: absolute;
+  inset: 40px 0;
+  border-radius: 14px;
+  background: var(--cv-tile, #eef0f2);
+}
+
+.ghost-row {
+  position: absolute;
+  top: 40px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--cv-faint, #5a636d);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  backface-visibility: hidden;
+  /* the axis of the drum: 40px rows, 26° apart, sit on a 87px radius */
+  transform-origin: 50% 50% -87px;
+}
+
+.ghost-row[data-front] {
+  color: var(--cv-text, #14181d);
+}
+
+.ghost-face {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--cv-text, #14181d);
+  color: var(--cv-page, #fff);
+  font-size: 11px;
+  font-weight: 600;
+  transition: background 200ms;
+}
+
+.ghost-row:not([data-front]) .ghost-face {
+  background: color-mix(in srgb, var(--cv-text, #14181d) 35%, transparent);
+}
+
+.ghost-name {
+  flex: none;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.ghost-mail {
+  overflow: hidden;
+  color: var(--cv-faint, #5a636d);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  /* pointing at the field: the ink darkens and Tab rises, ready */
+  .ghost:hover .ghost-rest .ghost-letter {
+    opacity: calc(var(--ink) + 0.18);
+  }
+
+  .ghost[data-has]:hover .ghost-key-tab {
+    color: var(--cv-text, #14181d);
+    translate: 0 -1px;
+    box-shadow: inset 0 -2.5px 0 color-mix(in srgb, var(--cv-text, #14181d) 16%, transparent);
+  }
+
+  .ghost-row:not([data-front]):hover {
+    color: var(--cv-text, #14181d);
+  }
+}
+
+@keyframes ghost-in {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    translate: -4px 0;
+  }
+}
+
+@keyframes ghost-from-below {
+  from {
+    opacity: 0;
+    translate: 0 0.9em;
+    filter: blur(2px);
+  }
+}
+
+@keyframes ghost-from-above {
+  from {
+    opacity: 0;
+    translate: 0 -0.9em;
+    filter: blur(2px);
+  }
+}
+
+@keyframes ghost-dissolve {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+    translate: 10px 0;
+  }
+}
+
+@keyframes ghost-up {
+  to {
+    opacity: 0;
+    translate: 0 -0.9em;
+    filter: blur(2px);
+  }
+}
+
+@keyframes ghost-down {
+  to {
+    opacity: 0;
+    translate: 0 0.9em;
+    filter: blur(2px);
+  }
+}
+
+@keyframes ghost-retract {
+  to {
+    opacity: 0;
+    scale: 0.4;
+    translate: -6px 0;
+  }
+}
+
+@keyframes ghost-ink {
+  0% {
+    opacity: var(--ink);
+    translate: 0 0;
+  }
+  40% {
+    opacity: 1;
+    translate: 0 -3px;
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.ghost-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ghost-letter,
+  .ghost-ink,
+  .ghost-leaving .ghost-letter {
+    animation: none !important;
+  }
+
+  .ghost-leaving {
+    display: none;
+  }
+
+  .ghost-fold,
+  .ghost-key {
+    transition: none;
+  }
+}
