@@ -70,6 +70,7 @@ export const GROUPS = [
       'roll-confirm',
       'wheel-picker',
       'one-time-code',
+      'password-strength',
       'tag-input',
       'wave-slider',
       'signature',
