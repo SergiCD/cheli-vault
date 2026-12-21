@@ -46,7 +46,7 @@
 .pile-print:focus-visible {
   box-shadow:
     0 0 0 3px #fff,
-    0 0 0 6px var(--cv-accent, #c8321a);
+    0 0 0 6px var(--cv-accent, #578200);
 }
 
 .pile-print img,

@@ -37,7 +37,7 @@
 }
 
 .bars[data-down] {
-  --ink: var(--cv-accent, #c8321a);
+  --ink: var(--cv-alert, #c8321a);
 }
 
 .bars-head > span {
@@ -106,7 +106,7 @@
 }
 
 .bars-chart:focus-visible {
-  box-shadow: 0 0 0 2px var(--cv-accent, #c8321a);
+  box-shadow: 0 0 0 2px var(--cv-alert, #c8321a);
 }
 
 .bars-column {

@@ -51,7 +51,7 @@
 .elastic:focus-visible .elastic-pill {
   box-shadow:
     0 0 0 2px var(--cv-page, #fff),
-    0 0 0 4px var(--cv-accent, #c8321a);
+    0 0 0 4px var(--cv-accent, #578200);
 }
 
 .elastic-fill {

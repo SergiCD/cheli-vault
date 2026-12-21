@@ -40,7 +40,7 @@
 }
 
 .ring-stage:focus-visible {
-  box-shadow: 0 0 0 2px var(--cv-accent, #c8321a);
+  box-shadow: 0 0 0 2px var(--cv-accent, #578200);
 }
 
 .ring-stage svg {
@@ -73,7 +73,7 @@
 }
 
 .ring-piece[data-on] {
-  stroke: var(--cv-accent, #c8321a);
+  stroke: var(--cv-accent, #578200);
 }
 
 /* in colour: one hue per expense, by its place in the list, never by its size;

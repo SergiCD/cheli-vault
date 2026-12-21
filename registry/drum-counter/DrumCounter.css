@@ -70,7 +70,7 @@
 .drums-row:focus-visible {
   box-shadow:
     0 0 0 2px var(--cv-raised, #fff),
-    0 0 0 4px var(--cv-accent, #c8321a);
+    0 0 0 4px var(--cv-accent, #578200);
 }
 
 .drums-window {

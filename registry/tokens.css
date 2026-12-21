@@ -1,5 +1,5 @@
 /*
- * The colours of Cheli Vault: "Grafito", cold greys with a vermilion accent.
+ * The colours of Cheli Vault: "Grafito", cold greys with a lime accent.
  * Every value is light first, dark second. The names start with --cv- so they
  * never clash with the page a component is pasted into, and each component
  * carries the light value as a fallback, so it also works without this file.
@@ -22,9 +22,16 @@
   --cv-edge: light-dark(rgb(20 24 29 / 0.08), rgb(242 244 246 / 0.08));
   --cv-shade: light-dark(#14181d, #000000);
 
-  /* The only two colours: where you are, and that it went well. */
-  --cv-accent: light-dark(#c8321a, #ff7a5c);
+  /*
+   * The three signal colours: where you are, that it went well, and careful
+   * (recording, deleting, hanging up, going down). The lime is darker in light
+   * so a ring or a word in it still reads on white; --cv-on-accent is what
+   * goes on top of a lime fill.
+   */
+  --cv-accent: light-dark(#578200, #bfff4f);
+  --cv-on-accent: light-dark(#ffffff, #14181d);
   --cv-good: light-dark(#14784a, #43c98a);
+  --cv-alert: light-dark(#c8321a, #ff7a5c);
 
   /*
    * The charts in colour: five hues of the same weight, so none shouts over

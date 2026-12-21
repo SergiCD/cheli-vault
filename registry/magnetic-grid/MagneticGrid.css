@@ -3,7 +3,7 @@
    outline-color, so it follows light and dark on its own. */
 .magnetic {
   color: var(--cv-text, #14181d);
-  outline-color: var(--cv-accent, #c8321a);
+  outline-color: var(--cv-accent, #578200);
   display: block;
   max-width: 100%;
   height: auto;

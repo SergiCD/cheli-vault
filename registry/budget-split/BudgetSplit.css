@@ -68,8 +68,8 @@
 
 .split-marks i[data-on],
 .split-list li[data-on] {
-  --tone: var(--cv-accent, #c8321a);
-  --on-tone: #fff;
+  --tone: var(--cv-accent, #578200);
+  --on-tone: var(--cv-on-accent, #fff);
 }
 
 /* in colour: one hue per part, by its place, never by its size. The part
@@ -135,7 +135,7 @@
 }
 
 .split-tag[data-on] {
-  color: var(--cv-accent, #c8321a);
+  color: var(--cv-accent, #578200);
 }
 
 .split-tag[data-thin] {
@@ -201,7 +201,7 @@
 }
 
 .split-edge:focus-visible i {
-  background: var(--cv-accent, #c8321a);
+  background: var(--cv-accent, #578200);
 }
 
 .split-list {
@@ -225,7 +225,7 @@
 }
 
 .split-list li[data-on] {
-  background: color-mix(in srgb, var(--cv-accent, #c8321a) 9%, transparent);
+  background: color-mix(in srgb, var(--cv-accent, #578200) 9%, transparent);
 }
 
 .split-list i {

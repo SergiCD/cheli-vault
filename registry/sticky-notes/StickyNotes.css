@@ -101,7 +101,7 @@
 
 .note:focus-visible {
   --peel: 1;
-  box-shadow: 0 0 0 3px var(--cv-accent, #c8321a);
+  box-shadow: 0 0 0 3px var(--cv-accent, #578200);
 }
 
 .note[data-hue='2'] {

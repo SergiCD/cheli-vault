@@ -162,7 +162,7 @@
 .call-bar button:focus-visible {
   box-shadow:
     0 0 0 2px var(--cv-raised, #fff),
-    0 0 0 4px var(--cv-accent, #c8321a);
+    0 0 0 4px var(--cv-alert, #c8321a);
 }
 
 .call-bar button:active svg {
@@ -229,7 +229,7 @@
   gap: 0;
   width: 52px;
   margin-left: -26px;
-  background: var(--cv-accent, #c8321a);
+  background: var(--cv-alert, #c8321a);
   transition:
     width 460ms cubic-bezier(0.3, 1.2, 0.5, 1),
     margin 460ms cubic-bezier(0.3, 1.2, 0.5, 1),
