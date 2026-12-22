@@ -1,7 +1,6 @@
 import { Link } from '@tanstack/react-router'
-import { useRef } from 'react'
 import { Blueprint } from '@/components/Blueprint'
-import { Dial } from '@/components/Brand'
+import { Mark } from '@/components/Mark'
 import { groupComponents } from '@registry/groups'
 import { components } from '@registry/index'
 
@@ -89,40 +88,22 @@ export function SiteFooter() {
   )
 }
 
-/** The vault's dial: it turns back to zero and takes you to the top. */
+/** The mark looks up to where it takes you: the top of the page. */
 function BackToTop() {
-  const dial = useRef<HTMLSpanElement>(null)
-
-  const open = () => {
+  const climb = () => {
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (!calm) {
-      // A quarter turn the wrong way to gather strength, then a spin that overshoots and settles.
-      dial.current?.animate(
-        [
-          { rotate: '0deg', easing: 'cubic-bezier(0.3, 0, 0.3, 1)' },
-          { rotate: '28deg', offset: 0.18, easing: 'cubic-bezier(0.3, 0, 0.1, 1)' },
-          { rotate: '-372deg', offset: 0.78, easing: 'ease-in-out' },
-          { rotate: '-358deg', offset: 0.9, easing: 'ease-in-out' },
-          { rotate: '-360deg' },
-        ],
-        { duration: 1100 },
-      )
-    }
     window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' })
   }
 
   return (
     <button
       type="button"
-      onClick={open}
-      className="group inline-flex shrink-0 items-center gap-3 rounded-full bg-canvas py-2 pr-2 pl-5 font-medium shadow-sm focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:outline-none"
+      onClick={climb}
+      className="inline-flex shrink-0 items-center gap-3 rounded-full bg-canvas py-2 pr-2 pl-5 font-medium shadow-sm focus-visible:ring-2 focus-visible:ring-ink/20 focus-visible:outline-none"
     >
       Volver arriba
-      <span
-        ref={dial}
-        className="transition-transform duration-500 ease-[cubic-bezier(0.34,1.7,0.5,1)] group-hover:rotate-[30deg] motion-reduce:transition-none"
-      >
-        <Dial size={32} round />
+      <span className="grid size-8 place-items-center rounded-full bg-ink text-canvas">
+        <Mark size={20} gaze="up" />
       </span>
     </button>
   )
