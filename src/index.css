@@ -27,9 +27,12 @@ body {
 }
 
 /*
- * The blueprint behind the hero: a 24px grid with a heavier line every 120px,
- * centred, fading out at the edges. The lamp is the same grid in the accent
- * colour, seen only through a circle around the pointer.
+ * The blueprint behind the hero: a 48px grid with a heavier line every 240px,
+ * laid on a floor that runs diagonally into the distance and fades out before
+ * the horizon and at the edges. The lines have soft sides, or far away they
+ * would break into dots. The lamp is the same floor in the accent
+ * colour, seen only through a circle around the pointer; the circle is cut on
+ * the screen, not on the floor, so it stays under the pointer.
  */
 .blueprint {
   position: absolute;
@@ -38,27 +41,39 @@ body {
   overflow: hidden;
   pointer-events: none;
   mask-image:
-    radial-gradient(ellipse 72% 90% at 50% 30%, #000 35%, transparent 100%),
-    linear-gradient(to bottom, #000 55%, transparent);
+    linear-gradient(to right, transparent, #000 22%, #000 78%, transparent),
+    linear-gradient(to bottom, rgb(0 0 0 / 0.25), #000 45%, #000 70%, transparent);
   mask-composite: intersect;
 }
 
-.blueprint-grid {
-  --minor: color-mix(in oklab, var(--cv-text) 7%, transparent);
-  --major: color-mix(in oklab, var(--cv-text) 14%, transparent);
+.blueprint-plan {
+  --minor: color-mix(in oklab, var(--cv-text) 8%, transparent);
+  --major: color-mix(in oklab, var(--cv-text) 18%, transparent);
   position: absolute;
   inset: 0;
+  perspective: 900px;
+  perspective-origin: 50% 20%;
+}
+
+.blueprint-plan::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3360px;
+  height: 3360px;
+  margin: -1680px;
   background-image:
-    linear-gradient(to right, var(--major) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--major) 1px, transparent 1px),
-    linear-gradient(to right, var(--minor) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--minor) 1px, transparent 1px);
+    linear-gradient(to right, transparent, var(--major) 1px 2px, transparent 3px),
+    linear-gradient(to bottom, transparent, var(--major) 1px 2px, transparent 3px),
+    linear-gradient(to right, transparent, var(--minor) 1px 2px, transparent 3px),
+    linear-gradient(to bottom, transparent, var(--minor) 1px 2px, transparent 3px);
   background-size:
-    120px 120px,
-    120px 120px,
-    24px 24px,
-    24px 24px;
-  background-position: center top;
+    240px 240px,
+    240px 240px,
+    48px 48px,
+    48px 48px;
+  transform: rotateX(52deg) rotateZ(-34deg);
 }
 
 .blueprint-lamp {
