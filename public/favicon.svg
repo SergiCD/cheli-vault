@@ -1,16 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Cheli Vault: a soft tile with a vault dial, in ink on light and paper on dark -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200">
+  <!-- Cheli Vault: two gusts crossing, in ink on light and paper on dark -->
   <style>
-    .tile { fill: #14181d; }
-    .mark { fill: none; stroke: #ffffff; stroke-width: 4; stroke-linecap: round; }
-    .dot { fill: #ff8a6b; }
+    path { fill: #14181d; }
     @media (prefers-color-scheme: dark) {
-      .tile { fill: #f2f4f6; }
-      .mark { stroke: #14181d; }
+      path { fill: #f2f4f6; }
     }
   </style>
-  <rect class="tile" width="64" height="64" rx="16" />
-  <circle class="mark" cx="32" cy="32" r="15" />
-  <path class="mark" d="M32 17v6M32 41v6M17 32h6M41 32h6" />
-  <circle class="dot" cx="32" cy="32" r="5" />
+  <path d="M92.1 -91.7C75.6 -59.6 57.7 -31.2 35.1 -11.9C53.4 -8.1 67.4 5.4 70.1 24.5C73.7 50.2 56.4 70.8 30.7 74.5C8.9 77.5 -6.7 67.6 -21.1 65.6C-43.7 62.7 -68.6 72.3 -92.1 91.7C-75.6 59.6 -57.7 31.2 -35.1 11.9C-53.4 8.1 -67.4 -5.4 -70.1 -24.5C-73.7 -50.2 -56.4 -70.8 -30.7 -74.5C-8.9 -77.5 6.7 -67.6 21.1 -65.6C43.7 -62.7 68.6 -72.3 92.1 -91.7Z" />
 </svg>
