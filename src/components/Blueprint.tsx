@@ -5,8 +5,8 @@ import type { CSSProperties } from 'react'
 const REACH = 240
 
 /**
- * A blueprint behind the hero: a fine grid with a heavier line every five
- * squares, fading out towards the edges. Under the mouse a lamp lights the
+ * A blueprint behind the hero: a grid with a heavier line every five squares,
+ * laid diagonally on a floor that runs away from you. Under the mouse a lamp lights the
  * grid in the accent colour and trails the pointer on a spring, so it lags a
  * little and settles. On touch, or with reduced motion, the plan stays still.
  */
@@ -74,8 +74,8 @@ export function Blueprint() {
 
   return (
     <div ref={root} aria-hidden="true" className="blueprint" style={{ '--lamp-reach': `${REACH}px` } as CSSProperties}>
-      <div className="blueprint-grid" />
-      <div className="blueprint-grid blueprint-lamp" />
+      <div className="blueprint-plan" />
+      <div className="blueprint-plan blueprint-lamp" />
     </div>
   )
 }
