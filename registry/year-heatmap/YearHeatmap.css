@@ -97,7 +97,7 @@
 .heat-grid:focus-visible {
   box-shadow:
     0 0 0 6px var(--cv-raised, #fff),
-    0 0 0 8px var(--cv-accent, #c8321a);
+    0 0 0 8px var(--cv-accent, #578200);
 }
 
 .heat-month {

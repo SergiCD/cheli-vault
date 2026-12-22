@@ -61,7 +61,7 @@
 
 .genie-slot:focus-visible,
 .genie-window:focus-visible {
-  outline: 2px solid var(--cv-accent, #c8321a);
+  outline: 2px solid var(--cv-accent, #578200);
   outline-offset: 3px;
 }
 

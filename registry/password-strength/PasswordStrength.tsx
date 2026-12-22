@@ -127,7 +127,7 @@ export function PasswordStrength({ min = 8, label = 'Nueva contraseña', onChang
       if (done) return
       play(
         chips.current[i],
-        [{ boxShadow: 'inset 0 0 0 1.5px var(--cv-accent, #c8321a)' }, { boxShadow: 'inset 0 0 0 1.5px transparent' }],
+        [{ boxShadow: 'inset 0 0 0 1.5px var(--cv-accent, #578200)' }, { boxShadow: 'inset 0 0 0 1.5px transparent' }],
         800,
         i * 50,
       )

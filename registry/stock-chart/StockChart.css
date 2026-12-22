@@ -96,7 +96,7 @@
 }
 
 .stock-chart:focus-visible {
-  box-shadow: 0 0 0 2px var(--cv-accent, #c8321a);
+  box-shadow: 0 0 0 2px var(--cv-accent, #578200);
 }
 
 .stock-chart svg {
@@ -178,7 +178,7 @@
 }
 
 .stock-ranges button:focus-visible {
-  box-shadow: 0 0 0 2px var(--cv-accent, #c8321a);
+  box-shadow: 0 0 0 2px var(--cv-accent, #578200);
 }
 
 @media (prefers-reduced-motion: reduce) {

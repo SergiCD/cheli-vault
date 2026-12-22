@@ -185,7 +185,7 @@
 
 .slip-again:focus-visible,
 .slip-done:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--cv-accent, #c8321a);
+  box-shadow: inset 0 0 0 2px var(--cv-accent, #578200);
 }
 
 .slip-live {

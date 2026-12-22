@@ -23,7 +23,7 @@
 .stories:focus-visible {
   box-shadow:
     0 0 0 2px var(--cv-page, #fff),
-    0 0 0 4px var(--cv-accent, #c8321a);
+    0 0 0 4px var(--cv-accent, #578200);
 }
 
 /* the pictures sit on top of each other; only the active one is opaque */

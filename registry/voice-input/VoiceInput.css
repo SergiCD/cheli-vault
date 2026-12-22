@@ -63,7 +63,7 @@
 }
 
 .voice[data-phase='recording'] .voice-who small {
-  color: var(--cv-accent, #c8321a);
+  color: var(--cv-alert, #c8321a);
 }
 
 /* the thread: what they said, and the notes sent back, newest at the bottom */
@@ -234,7 +234,7 @@
 }
 
 .voice[data-phase='recording'] .voice-mic {
-  background: var(--cv-accent, #c8321a);
+  background: var(--cv-alert, #c8321a);
   color: #fff;
   scale: 1.08;
 }
@@ -252,7 +252,7 @@
 }
 
 .voice[data-phase='denied'] .voice-mic {
-  color: var(--cv-accent, #c8321a);
+  color: var(--cv-alert, #c8321a);
 }
 
 .voice[data-phase='denied'] .voice-cross {
@@ -323,7 +323,7 @@
   height: 8px;
   flex: none;
   border-radius: 999px;
-  background: var(--cv-accent, #c8321a);
+  background: var(--cv-alert, #c8321a);
   animation: voice-live 1.2s ease-in-out infinite;
 }
 
@@ -395,7 +395,7 @@
 }
 
 .voice-bin[data-ready] {
-  color: var(--cv-accent, #c8321a);
+  color: var(--cv-alert, #c8321a);
 }
 
 .voice-lid {
