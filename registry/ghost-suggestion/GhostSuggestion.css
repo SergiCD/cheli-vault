@@ -38,6 +38,7 @@
 /* keycaps: flat, with a foot, lit when they would do something */
 .ghost-key {
   display: grid;
+  box-sizing: border-box;
   place-items: center;
   min-width: 22px;
   height: 22px;

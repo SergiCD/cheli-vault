@@ -190,6 +190,8 @@ export function PixelCompare({
     const motion = m.current
     const c = canvas.current
     const img = new Image()
+    // its pixels are read below, which a photo from another site only allows this way
+    img.crossOrigin = 'anonymous'
     size.current = { block, band }
     img.onload = () => {
       if (!c) return

@@ -146,6 +146,8 @@ export function GenerateReveal({ pace = 5, spread = 60, color = '#2746c9' }: Gen
 
   useEffect(() => {
     const img = new Image()
+    // its pixels are read below, which a photo from another site only allows this way
+    img.crossOrigin = 'anonymous'
     img.onload = () => (photo.current = pixelsOf(img))
     img.src = SRC
     return () => {

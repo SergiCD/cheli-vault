@@ -89,6 +89,7 @@
 
 .irz-icon {
   display: block;
+  box-sizing: border-box;
   width: 18px;
   height: 18px;
   border: 2px solid currentColor;
