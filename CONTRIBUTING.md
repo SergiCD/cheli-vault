@@ -36,6 +36,10 @@ npm run check   # types, lint, formatting and tests: what CI runs
 | `src/`       | The site itself: layout, search, the detail page.                                            |
 | `registry/`  | The library: one folder per component, with its code and its `meta.ts`.                      |
 
+Each component is also published at `/r/<slug>.json`, the file the install
+command downloads. The build makes it from the folder (`registry/install.ts`),
+so there is nothing to write or update by hand.
+
 Imports use `@/…` for `src/` and `@registry/…` for the library.
 
 ## Components from other authors

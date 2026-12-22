@@ -100,7 +100,11 @@ function ComponentDetail({ component }: { component: ComponentMeta }) {
               )}
             </>
           ) : (
-            <CodeView usage={usageSnippet(componentName, component.props, values)} files={files} />
+            <CodeView
+              slug={component.slug}
+              usage={usageSnippet(componentName, component.props, values)}
+              files={files}
+            />
           )}
         </div>
 
